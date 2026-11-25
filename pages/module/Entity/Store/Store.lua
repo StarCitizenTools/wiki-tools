@@ -214,12 +214,12 @@ function p.resolveUuids(uuids)
 	return map
 end
 
---- Rows for the given page titles (vehicle readers): manufacturer, role and
---- image keyed by page name. Batches of UUID_BATCH equalities; a Bucket
---- failure yields an empty map for that batch, contained in `pcall` here
---- rather than left to the caller (unlike resolveUuids).
+--- Rows for the given page titles (vehicle readers): manufacturer, image and the
+--- `vehicle` bucket's role, series and novariant, keyed by page name. Batches of
+--- UUID_BATCH equalities; a Bucket failure yields an empty map for that batch,
+--- contained in `pcall` here rather than left to the caller (unlike resolveUuids).
 --- @param names string[]
---- @return table<string, { name: string|nil, manufacturer: string|nil, role: string|nil, image: string|nil }>
+--- @return table<string, { name: string|nil, manufacturer: string|nil, role: string|nil, image: string|nil, series: string|nil, novariant: boolean|nil }>
 function p.resolvePages(names)
 	local map = {}
 	for start = 1, #names, UUID_BATCH do
@@ -229,7 +229,7 @@ function p.resolvePages(names)
 		end
 		local ok, raw = pcall(function()
 			return bucketLib()(PRIMARY)
-				.select('page_name', 'name', 'manufacturer', 'image', 'vehicle.role')
+				.select('page_name', 'name', 'manufacturer', 'image', 'vehicle.role', 'vehicle.series', 'vehicle.novariant')
 				.join('vehicle', 'vehicle.page_name', PRIMARY .. '.page_name')
 				.where(bucketLib().Or(unpack(conds)))
 				.limit(#conds)
@@ -237,8 +237,14 @@ function p.resolvePages(names)
 		end)
 		for _, r in ipairs((ok and type(raw) == 'table') and raw or {}) do
 			if type(r.page_name) == 'string' then
-				map[r.page_name] =
-					{ name = r.name, manufacturer = r.manufacturer, role = r['vehicle.role'], image = r.image }
+				map[r.page_name] = {
+					name = r.name,
+					manufacturer = r.manufacturer,
+					role = r['vehicle.role'],
+					image = r.image,
+					series = r['vehicle.series'],
+					novariant = r['vehicle.novariant'],
+				}
 			end
 		end
 	end

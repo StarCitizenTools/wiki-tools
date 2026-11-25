@@ -5,6 +5,7 @@ local suite = ScribuntoUnit:new()
 local Module = require('Module:Entity/Item/Module')
 local item = require('Module:Entity/Item')
 local helpers = Module._internal
+local bucketLib = require('mw.ext.bucket')
 
 --- Hook context for direct hook calls (Module:Entity/Types EntityHookContext).
 local function ctx(apiData, args, resolved)
@@ -71,27 +72,78 @@ end
 
 -- getTypeInfo
 
-function suite:testGetTypeInfoSingleVehicle()
-	local info = Module.getTypeInfo(ctx(moduleWithSet(), {}))
-	self:assertEquals('Vehicle module', info.name)
-	self:assertEquals('Aurora Mk II', info.category)
-	self:assertEquals(1, #info.categories)
-	self:assertEquals('Vehicle modules', info.categories[1])
-end
-
-function suite:testGetTypeInfoMultipleVehicles()
+function suite:testGetTypeInfoIsVehicleModules()
 	local info = Module.getTypeInfo(ctx(moduleWithVehicles(), {}))
-	self:assertEquals('Apollo Medivac', info.category)
-	-- Second vehicle rides along as an extra, then the shared bucket.
-	self:assertEquals(2, #info.categories)
-	self:assertEquals('Apollo Triage', info.categories[1])
-	self:assertEquals('Vehicle modules', info.categories[2])
-end
-
-function suite:testGetTypeInfoNoVehicle()
-	local info = Module.getTypeInfo(ctx({ type = 'Module' }, {}))
 	self:assertEquals('Vehicle module', info.name)
 	self:assertEquals('Vehicle modules', info.category)
+	self:assertEquals(nil, info.categories)
+end
+
+-- vehicleCategories
+
+local GALAXY = { name = 'Galaxy', manufacturer = 'Roberts Space Industries', series = 'Galaxy', novariant = true }
+local GHOST = { name = 'F7C-S Hornet Ghost Mk I', manufacturer = 'Anvil Aerospace', series = 'F7 Hornet' }
+
+function suite:testVehicleCategoriesSeriesOnlyWhenNovariant()
+	self:assertDeepEquals(
+		{ 'Roberts Space Industries Galaxy' },
+		helpers.vehicleCategories({ 'Galaxy' }, { Galaxy = GALAXY })
+	)
+end
+
+function suite:testVehicleCategoriesExclusiveModuleKeepsVariant()
+	self:assertDeepEquals(
+		{ 'Anvil Aerospace F7 Hornet', 'F7C-S Hornet Ghost Mk I' },
+		helpers.vehicleCategories({ 'F7C-S Hornet Ghost Mk I' }, { ['F7C-S Hornet Ghost Mk I'] = GHOST })
+	)
+end
+
+function suite:testVehicleCategoriesSharedModuleSeriesOnceNoVariants()
+	local medivac = { name = 'Apollo Medivac', manufacturer = 'Roberts Space Industries', series = 'Apollo' }
+	local triage = { name = 'Apollo Triage', manufacturer = 'Roberts Space Industries', series = 'Apollo' }
+	-- The third vehicle has no page, so no row and nothing from it.
+	self:assertDeepEquals(
+		{ 'Roberts Space Industries Apollo' },
+		helpers.vehicleCategories(
+			{ 'Apollo Medivac', 'Apollo Triage', 'Apollo Triage Wikelo Sneak Special' },
+			{ ['Apollo Medivac'] = medivac, ['Apollo Triage'] = triage }
+		)
+	)
+end
+
+function suite:testVehicleCategoriesNoSeriesVariantOnly()
+	self:assertDeepEquals(
+		{ 'Cutter Scout' },
+		helpers.vehicleCategories({ 'Cutter Scout' }, { ['Cutter Scout'] = { manufacturer = 'Drake Interplanetary' } })
+	)
+end
+
+function suite:testVehicleCategoriesNoRowContributesNothing()
+	self:assertDeepEquals({}, helpers.vehicleCategories({ 'Galaxy' }, {}))
+end
+
+-- getCategories
+
+function suite:testGetCategoriesReadsOwningVehiclesRows()
+	bucketLib._reset()
+	bucketLib._setRows('entity', {
+		{
+			page_name = 'Galaxy',
+			name = 'Galaxy',
+			manufacturer = 'Roberts Space Industries',
+			['vehicle.series'] = 'Galaxy',
+			['vehicle.novariant'] = true,
+		},
+	})
+	local cats = Module.getCategories(ctx({ vehicles = { { name = 'Galaxy' } } }, {}))
+	self:assertDeepEquals({ 'Roberts Space Industries Galaxy' }, cats)
+	bucketLib._reset()
+end
+
+function suite:testGetCategoriesNoVehicleSkipsBucket()
+	bucketLib._reset()
+	self:assertDeepEquals({}, Module.getCategories(ctx({ type = 'Module' }, {})))
+	self:assertEquals(0, #bucketLib._chains)
 end
 
 -- getSections

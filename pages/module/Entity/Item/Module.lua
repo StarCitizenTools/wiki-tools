@@ -4,10 +4,10 @@ require('strict')
 --- Vehicle module subtype. Items with API type=="Module" are equipped to a
 --- vehicle to change its function (e.g. Aurora Mk II combat/cargo modules,
 --- Apollo medical-bay modules, Retaliator front/rear modules). Resolves the
---- owning vehicle(s) and contributes the vehicle link(s), the vehicle
---- category (primary structural bucket) plus a shared `Vehicle modules` type
---- bucket, a "for the <vehicle>" short description, and a queryable `vehicle`
---- structured-data property.
+--- owning vehicle(s) and contributes the vehicle link(s), the `Vehicle modules`
+--- type category plus the owning vehicles' series category, a "for the
+--- <vehicle>" short description, and a queryable `vehicle` structured-data
+--- property.
 ---
 --- JumpDrive / MiningModifier display as "Jump module" / "Mining module" but
 --- carry their own distinct API `type` strings, so only Aurora/Apollo/
@@ -15,6 +15,7 @@ require('strict')
 
 local item = require('Module:Entity/Item')
 local sectionBuilder = require('Module:Entity/SectionBuilder')
+local store = require('Module:Entity/Store')
 
 local p = {}
 
@@ -55,27 +56,63 @@ local function resolveVehicles(apiData)
 	return out
 end
 
---- Display metadata. Each owning vehicle's eponymous category is a structural
---- bucket for the module — the first is primary, any others (variants a module
---- is shared across) ride along as `categories` extras, so the module lands in
---- every owning vehicle's category. Every vehicle module also joins the shared
---- `Vehicle modules` type bucket. A module with no resolvable vehicle falls
---- back to `Vehicle modules` as its primary bucket.
+--- @param ctx EntityHookContext
+--- @return { name: string, category: string }
+function p.getTypeInfo(ctx)
+	return { name = 'Vehicle module', category = 'Vehicle modules' }
+end
+
+--- @param value any
+--- @return boolean
+local function nonEmpty(value)
+	return type(value) == 'string' and value ~= ''
+end
+
+--- The vehicle categories a module joins, from each owning vehicle's stored row
+--- (`rows`, Store.resolvePages' map). Every vehicle's series category,
+--- "<manufacturer> <series>" as Module:Entity/Vehicle builds it, because every
+--- page in a series carries it. A variant category only for a module that fits
+--- exactly one vehicle, and only when that vehicle does not set `novariant`,
+--- since a vehicle that does has no such category. A vehicle with no stored row
+--- contributes nothing, so a vehicle the wiki has no page for (the Apollo Triage
+--- Wikelo Sneak Special) never yields a red category. Pure.
+---
+--- @param vehicles string[]
+--- @param rows table<string, table>
+--- @return string[]
+local function vehicleCategories(vehicles, rows)
+	local cats, seen = {}, {}
+	local function add(name)
+		if not seen[name] then
+			seen[name] = true
+			cats[#cats + 1] = name
+		end
+	end
+	for _, vehicle in ipairs(vehicles) do
+		local row = rows[vehicle]
+		if row and nonEmpty(row.manufacturer) and nonEmpty(row.series) then
+			add(row.manufacturer .. ' ' .. row.series)
+		end
+	end
+	local only = #vehicles == 1 and rows[vehicles[1]]
+	if only and only.novariant ~= true then
+		add(nonEmpty(only.name) and only.name or vehicles[1])
+	end
+	return cats
+end
+
+--- Reads the owning vehicles' stored series and variant settings, which the API
+--- does not carry: a change to a vehicle's series reaches its modules only when
+--- each module page is next parsed.
 ---
 --- @param ctx EntityHookContext
---- @return table { name, category, categories }
-function p.getTypeInfo(ctx)
-	local apiData = ctx.apiData
-	local vehicles = resolveVehicles(apiData)
+--- @return string[]
+function p.getCategories(ctx)
+	local vehicles = resolveVehicles(ctx.apiData)
 	if #vehicles == 0 then
-		return { name = 'Vehicle module', category = 'Vehicle modules' }
+		return {}
 	end
-	local extras = {}
-	for i = 2, #vehicles do
-		extras[#extras + 1] = vehicles[i]
-	end
-	extras[#extras + 1] = 'Vehicle modules'
-	return { name = 'Vehicle module', category = vehicles[1], categories = extras }
+	return vehicleCategories(vehicles, store.resolvePages(vehicles))
 end
 
 --- Adds a Vehicle row linking the owning vehicle(s) to the General section
@@ -136,6 +173,7 @@ end
 -- Test-only exports. Not part of the public API.
 p._internal = {
 	resolveVehicles = resolveVehicles,
+	vehicleCategories = vehicleCategories,
 }
 
 return p

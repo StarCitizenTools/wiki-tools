@@ -244,17 +244,31 @@ function suite:testResolvePagesMapsJoinedFields()
 				manufacturer = 'Aegis Dynamics',
 				image = 'Avenger Titan.png',
 				['vehicle.role'] = 'Combat',
+				['vehicle.series'] = 'Avenger',
+				['vehicle.novariant'] = true,
 			},
 			{ page_name = 'Freelancer', name = 'Freelancer' },
 		})
 		local map = Store.resolvePages({ 'Avenger Titan', 'Freelancer' })
 		local chain = bucketLib._chains[1]
-		self:assertDeepEquals({ 'page_name', 'name', 'manufacturer', 'image', 'vehicle.role' }, chain.select)
+		self:assertDeepEquals({
+			'page_name',
+			'name',
+			'manufacturer',
+			'image',
+			'vehicle.role',
+			'vehicle.series',
+			'vehicle.novariant',
+		}, chain.select)
 		self:assertDeepEquals({ { 'vehicle', 'vehicle.page_name', 'entity.page_name' } }, chain.join)
-		self:assertDeepEquals(
-			{ name = 'Avenger Titan', manufacturer = 'Aegis Dynamics', role = 'Combat', image = 'Avenger Titan.png' },
-			map['Avenger Titan']
-		)
+		self:assertDeepEquals({
+			name = 'Avenger Titan',
+			manufacturer = 'Aegis Dynamics',
+			role = 'Combat',
+			image = 'Avenger Titan.png',
+			series = 'Avenger',
+			novariant = true,
+		}, map['Avenger Titan'])
 		self:assertDeepEquals({ name = 'Freelancer' }, map['Freelancer'])
 	end)
 end
@@ -283,7 +297,7 @@ end
 
 --- Each batch is its own pcall, unlike resolveUuids (loud, contained by its
 --- caller): a Bucket failure on one batch must still yield an empty map, not
---- a red error, since two readers call this directly with no pcall of their own.
+--- a red error, since its readers call it directly with no pcall of their own.
 function suite:testResolvePagesContainsBucketFailure()
 	withManifest(function()
 		bucketLib._failNext = true

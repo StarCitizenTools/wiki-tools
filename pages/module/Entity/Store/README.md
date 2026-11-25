@@ -11,7 +11,7 @@ The generic layer, which table and column a property lives in and how a query is
 - `selfUuid()`: the uuid stored for the current page, nil until its first link update has run.
 - `selfValue(displayName, kind)`: the current page's own stored value of one property, nil until its first link update has run.
 - `resolveUuids(list)`: uuid to `{ page, image }` for any number of uuids, queried in batches of 50.
-- `resolvePages(list)`: page title to `{ name, manufacturer, role, image }` for any number of titles, queried in batches of 50, `role` joined from `vehicle`. A Bucket failure on a batch is contained inside `resolvePages` itself (empty map for that batch), unlike `resolveUuids`, so the two vehicle-list readers that call it need no `pcall` of their own.
+- `resolvePages(list)`: page title to `{ name, manufacturer, role, image, series, novariant }` for any number of titles, queried in batches of 50, `role`, `series` and `novariant` joined from `vehicle`. A Bucket failure on a batch is contained inside `resolvePages` itself (empty map for that batch), unlike `resolveUuids`, so its callers need no `pcall` of their own.
 - `resolve`, `needsKind` and `query` are re-exported from `Module:BucketQuery` so Entity's own callers have one module to reach for.
 
 ### Extending

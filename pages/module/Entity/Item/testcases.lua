@@ -346,10 +346,10 @@ local LEAF_DISPATCH_CASES = {
 	},
 	{
 		path = 'Entity/Item/Module',
-		hook = 'getTypeInfo',
+		hook = 'getSections',
 		ctx = { apiData = { vehicles = { { name = 'Test Vehicle' } } }, args = {} },
 		expect = function(self, result)
-			self:assertEquals('Test Vehicle', result.category)
+			self:assertEquals('[[Test Vehicle]]', result[1].items[1].content)
 		end,
 	},
 	{

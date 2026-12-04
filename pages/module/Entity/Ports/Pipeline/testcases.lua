@@ -227,6 +227,66 @@ function suite:testNormalizeFallsBackToEquippedItemPorts()
 	self:assertEquals('gun_left', r.children[1].name)
 end
 
+--- A tool arm holding a beam through a remote turret, as on the Prowler
+--- Utility, SRV and Zeus CL.
+--- @param beamType string
+--- @param beamName string
+--- @return table  raw API port
+local function toolArmWithBeam(beamType, beamName)
+	return {
+		name = 'hardpoint_tractor_beam_arm',
+		type = 'ToolArm',
+		category_label = 'Mining & Salvage',
+		sizes = { min = 1, max = 2 },
+		editable = false,
+		compatible_types = { { type = 'ToolArm' } },
+		equipped_item = { name = 'Mining Arm' },
+		ports = {
+			{
+				name = 'hardpoint_tractor_beam_turret',
+				type = 'Turret',
+				sub_type = 'Utility',
+				compatible_types = { { type = 'Turret', sub_types = { 'Utility' } } },
+				equipped_item = { name = 'Remote Turret' },
+				ports = {
+					{
+						name = 'hardpoint_tractor_beam',
+						type = beamType,
+						sizes = { min = 2, max = 2 },
+						editable = true,
+						compatible_types = { { type = beamType } },
+						equipped_item = { name = beamName },
+					},
+				},
+			},
+		},
+	}
+end
+
+function suite:testNormalizeLiftsTractorBeamOutOfToolArm()
+	local r = helpers.normalizePort(toolArmWithBeam('TractorBeam', 'SureGrip S2 Tractor Beam'), 1)
+	self:assertEquals('hardpoint_tractor_beam', r.name)
+	self:assertEquals('SureGrip S2 Tractor Beam', r.equippedItem.name)
+	self:assertEquals('Tractor Beams', r.category.label)
+	self:assertEquals(2, r.sizeMin)
+	self:assertEquals(true, r.editable)
+end
+
+function suite:testNormalizeLiftsTowingBeamOutOfToolArm()
+	local r = helpers.normalizePort(toolArmWithBeam('TowingBeam', 'SafeTow S3 Towing Beam'), 1)
+	self:assertEquals('SafeTow S3 Towing Beam', r.equippedItem.name)
+	self:assertEquals('Tractor Beams', r.category.label)
+end
+
+function suite:testProcessListsToolArmBeamUnderTractorBeams()
+	local groups = pipeline.process({ toolArmWithBeam('TractorBeam', 'SureGrip S2 Tractor Beam') }, {
+		narrowChildren = true,
+	})
+	self:assertEquals(1, #groups)
+	self:assertEquals('Tractor Beams', groups[1].label)
+	self:assertEquals('SureGrip S2 Tractor Beam', groups[1].rows[1].representative.equippedItem.name)
+end
+
 function suite:testNormalizeRespectsDepthCap()
 	local function nestedPort(depth)
 		local n = {

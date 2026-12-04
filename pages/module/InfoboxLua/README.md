@@ -2,7 +2,7 @@
 
 Data-driven infobox system: pass a Lua table describing the infobox and get back rendered HTML with collapsible sections, tabbed images and subsections, and multi-column item layouts.
 
-Required by [Module:WearableSet](https://starcitizen.tools/Module:WearableSet), [Module:Entity/Infobox](https://starcitizen.tools/Module:Entity/Infobox), [Module:Company](https://starcitizen.tools/Module:Company), and [Module:CommLink](https://starcitizen.tools/Module:CommLink); not invoked from templates.
+Required by [Module:WearableSet](https://starcitizen.tools/Module:WearableSet), [Module:Entity/Infobox](https://starcitizen.tools/Module:Entity/Infobox), [Module:Company](https://starcitizen.tools/Module:Company), [Module:CommLink](https://starcitizen.tools/Module:CommLink), and [Module:JumpPointMagazine](https://starcitizen.tools/Module:JumpPointMagazine); not invoked from templates.
 
 ## For module editors
 

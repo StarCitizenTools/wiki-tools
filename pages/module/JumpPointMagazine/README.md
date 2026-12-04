@@ -10,7 +10,7 @@ Editors reach the infobox through `{{JumpPointMagazine}}` and the tables through
 
 - `p.main(frame)`: the infobox. Reads the `{{JumpPointMagazine}}` arguments, renders through [Module:InfoboxNeue](https://starcitizen.tools/Module:InfoboxNeue), stores the row, and appends the issue's categories.
 - `p.table(frame)`: one volume's table. Delegates to [Module:DataGrid/Static](https://starcitizen.tools/Module:DataGrid/Static) with `primary` set to this module's bucket, and takes that module's arguments unchanged.
-- `p.buildRow(args)`: the stored row from a set of infobox arguments, pure so the mapping is testable without a page.
+- `p.buildRow(values)`: the stored row from the values `p.main` has already normalised (an ISO `published` date, numeric counts), so the row and the infobox cannot disagree. Pure, so the mapping is testable without a page.
 
 ### Extending
 

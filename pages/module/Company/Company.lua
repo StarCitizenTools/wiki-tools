@@ -93,9 +93,8 @@ end
 
 --- Display helper for multi-value fields: a semicolon list with 2+ items renders
 --- as a Module:list unbulleted list with a hanging indent; a single item renders
---- plain. Calls Module:list directly (rather than the {{Unbulleted indent list}}
---- wrapper) to avoid re-parsing a template invocation per field — items pass as
---- Lua values, so piped links need no {{!}} escaping.
+--- plain. Items pass to Module:list as Lua values, so piped links need no {{!}}
+--- escaping.
 --- @param value string|nil
 --- @return string|nil
 local function multiList(value)
@@ -106,7 +105,6 @@ local function multiList(value)
 	if #items <= 1 then
 		return value
 	end
-	-- Hanging indent matches Template:Unbulleted indent list's default.
 	items.list_style = 'margin-left:1em;text-indent:-1em'
 	return makeList('unbulleted', items)
 end

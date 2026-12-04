@@ -22,6 +22,7 @@ local p = {}
 local LOC_EMPTY = '@LOC_EMPTY'
 -- Defensive recursion guard. Real data tops out at depth 4.
 local MAX_DEPTH = 4
+local BEAM_TYPES = { TractorBeam = true, TowingBeam = true }
 
 --- Apiunto puts placeholder text in equipped-item names sometimes
 --- ("<= PLACEHOLDER =>"). Fall back to `class_name`, then to a generic
@@ -115,6 +116,46 @@ local function collectCompatibleTypes(rawPort)
 	return out
 end
 
+--- A raw port's child ports. Apiunto v3 puts them at `port.ports` (a
+--- sibling of equipped_item); older / item-endpoint responses used
+--- `equipped_item.ports`, read when the v3 location is empty.
+---
+--- @param rawPort table
+--- @return table[]|nil
+local function rawChildPorts(rawPort)
+	if type(rawPort.ports) == 'table' and #rawPort.ports > 0 then
+		return rawPort.ports
+	end
+	local equipped = rawPort.equipped_item
+	if type(equipped) == 'table' and type(equipped.ports) == 'table' then
+		return equipped.ports
+	end
+	return nil
+end
+
+--- The first tractor or towing beam port under a raw port, depth-first.
+---
+--- @param rawPort table
+--- @param depth integer
+--- @return table|nil
+local function findBeamPort(rawPort, depth)
+	if depth >= MAX_DEPTH then
+		return nil
+	end
+	for _, child in ipairs(rawChildPorts(rawPort) or {}) do
+		if type(child) == 'table' then
+			if BEAM_TYPES[child.type] then
+				return child
+			end
+			local found = findBeamPort(child, depth + 1)
+			if found then
+				return found
+			end
+		end
+	end
+	return nil
+end
+
 --- Walks one raw port node and returns its normalized form, recursing
 --- into the child `ports` array. Returns nil when the port should be
 --- skipped entirely (engine-internal mounts with no compat types and
@@ -127,6 +168,20 @@ local function normalizePort(rawPort, depth)
 	depth = depth or 1
 	if type(rawPort) ~= 'table' then
 		return nil
+	end
+	-- The API files every tool arm under Mining & Salvage, and CIG names
+	-- most of those carrying a tractor or towing beam "Mining Arm". The
+	-- beam takes the arm's place, filed under Tractor Beams like a
+	-- directly mounted one.
+	if rawPort.type == 'ToolArm' then
+		local beam = findBeamPort(rawPort, depth)
+		if beam then
+			local node = normalizePort(beam, depth)
+			if node then
+				node.category = categories.lookup('Tractor Beams')
+			end
+			return node
+		end
 	end
 	local compatibleTypes = collectCompatibleTypes(rawPort)
 	local equipped = rawPort.equipped_item
@@ -147,15 +202,7 @@ local function normalizePort(rawPort, depth)
 		sizeMax = tonumber(rawPort.size) or sizeMin
 	end
 
-	-- Apiunto v3 puts child ports at `port.ports` (a sibling of equipped_item).
-	-- Older / item-endpoint responses may have used `equipped_item.ports` instead;
-	-- fall back to that when the v3 location is empty.
-	local childPorts
-	if type(rawPort.ports) == 'table' and #rawPort.ports > 0 then
-		childPorts = rawPort.ports
-	elseif type(equipped) == 'table' and type(equipped.ports) == 'table' then
-		childPorts = equipped.ports
-	end
+	local childPorts = rawChildPorts(rawPort)
 
 	-- A docked vehicle's own ports (the collar's `attached_vehicle`
 	-- internals: fuel/relay/screen mounts) are noise on the carrier's

@@ -9,7 +9,8 @@
 	border: var(--border-base);
 	border-radius: var(--border-radius-medium);
 	font-size: var(--font-size-small);
-	line-height: var(--line-height-xx-small);
+	/* The icon margin below is computed from this token: change both together. */
+	line-height: var(--line-height-small);
 }
 
 .t-mbox__header {
@@ -25,11 +26,14 @@
 	min-width: 0;
 }
 
-/* Both are 1em boxes; the margin centres them on the first line of a title that wraps. */
+/*
+ * Both are 1em boxes; the margin centres them on the first line of a title that wraps.
+ * Citizen's line-height tokens are rem lengths, not ratios, so subtract 1em, not 1.
+ */
 .t-mbox__icon,
 .t-mbox__indicator {
 	flex-shrink: 0;
-	margin-block: calc( ( var(--line-height-xx-small) - 1 ) * 0.5em );
+	margin-block: calc( ( var(--line-height-small) - 1em ) * 0.5 );
 }
 
 .t-mbox--notice > .t-mbox__header > .t-mbox__icon {

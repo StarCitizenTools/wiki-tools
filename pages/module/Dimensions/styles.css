@@ -23,7 +23,7 @@
 	border: var( --border-base );
 	border-radius: var( --border-radius-medium );
 	font-size: var( --font-size-small );
-	line-height: var( --line-height-xx-small );
+	line-height: var( --line-height-small );
 	overflow: hidden;
 }
 
@@ -213,7 +213,7 @@
 .t-dimensions-text-label {
 	color: var( --color-subtle );
 	font-size: var( --font-size-x-small );
-	line-height: var( --line-height-xx-small );
+	line-height: var( --line-height-x-small );
 	font-weight: var( --font-weight-medium );
 }
 
@@ -225,7 +225,7 @@
 .t-dimensions-value-subtle {
 	color: var( --color-subtle );
 	font-size: var( --font-size-x-small );
-	line-height: var( --line-height-xx-small );
+	line-height: var( --line-height-x-small );
 }
 
 .t-dimensions-text--length {

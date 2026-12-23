@@ -24,13 +24,71 @@ local LOC_EMPTY = '@LOC_EMPTY'
 local MAX_DEPTH = 4
 local BEAM_TYPES = { TractorBeam = true, TowingBeam = true }
 
+-- Equipped types that are parts of the hull, not items with a page of their
+-- own. CIG gives them one generic name across hundreds of records ("Relay",
+-- "Internal Tank"), so a link guessed from the name is always a redlink.
+-- ToolArm is left out: refueling booms are ToolArms named after a real item
+-- (RN-7s).
+local FIXTURE_TYPES = {
+	AttachedPart = true,
+	Cargo = true,
+	ControlPanel = true,
+	DockingAnimator = true,
+	DockingCollar = true,
+	Door = true,
+	FuelIntake = true,
+	FuelTank = true,
+	MainThruster = true,
+	ManneuverThruster = true, -- CIG's spelling
+	QuantumFuelTank = true,
+	Relay = true,
+	SalvageFillerStation = true,
+	Seat = true,
+	SeatAccess = true,
+	SeatDashboard = true,
+	SelfDestruct = true,
+	TargetSelector = true,
+	Usable = true,
+}
+
+-- Generic names on types that also hold real, individually named items.
+local GENERIC_NAMES = {
+	['Mining Arm'] = true,
+	['Missile Rack'] = true,
+	['Remote Turret'] = true,
+	['Salvage Arm Left'] = true,
+	['Salvage Arm Right'] = true,
+	['Tractor Turret'] = true,
+	['Turret'] = true,
+}
+
+--- Whether an equipped item is a hull fixture rather than an item a page
+--- could be written about. FlightController is the one controller type
+--- holding real items (flight blades).
+---
+--- @param equipped table
+--- @return boolean
+local function isFixture(equipped)
+	if GENERIC_NAMES[equipped.name] then
+		return true
+	end
+	local itemType = equipped.type
+	if type(itemType) ~= 'string' then
+		return false
+	end
+	return FIXTURE_TYPES[itemType] == true or (itemType:find('Controller$') ~= nil and itemType ~= 'FlightController')
+end
+
 --- Apiunto puts placeholder text in equipped-item names sometimes
 --- ("<= PLACEHOLDER =>"). Fall back to `class_name`, then to a generic
 --- "Unknown item". When the resolved name is a placeholder, suppress
---- the wikilink so we don't redlink to nonsense titles.
+--- the wikilink so we don't redlink to nonsense titles. Untranslated
+--- internal names ("radr_gnrp_s03_idris_temp") and hull fixtures lose the
+--- link too; `keepName` marks a fixture's name as a usable label should its
+--- UUID resolve to a page after all.
 ---
 --- @param equipped table|nil
---- @return { name: string, pageLink: string, size: number|nil }|nil
+--- @return { name: string, pageLink: string, size: number|nil, keepName: boolean|nil }|nil
 local function equippedItemDisplay(equipped)
 	if type(equipped) ~= 'table' then
 		return nil
@@ -42,6 +100,12 @@ local function equippedItemDisplay(equipped)
 		local fallback = (type(equipped.class_name) == 'string' and equipped.class_name ~= '') and equipped.class_name
 			or 'Unknown item'
 		return { name = fallback, pageLink = '', size = size }
+	end
+	if raw:find('^[%l%d]+_[%l%d_]+$') then
+		return { name = raw, pageLink = '', size = size }
+	end
+	if isFixture(equipped) then
+		return { name = raw, pageLink = '', size = size, keepName = true }
 	end
 	return { name = raw, pageLink = '[[' .. raw .. ']]', size = size }
 end
@@ -603,7 +667,7 @@ function p.applyResolvedLinks(groups, map)
 		local uuid = node and node._equippedUuid
 		if item and type(uuid) == 'string' and map[uuid] and map[uuid].page then
 			local page = map[uuid].page
-			if item.pageLink == '' then
+			if item.pageLink == '' and not item.keepName then
 				item.pageLink = '[[' .. page .. ']]'
 			else
 				item.pageLink = '[[' .. page .. '|' .. item.name .. ']]'

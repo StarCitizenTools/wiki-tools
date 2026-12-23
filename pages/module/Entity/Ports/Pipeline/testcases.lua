@@ -28,6 +28,44 @@ function suite:testEquippedPlaceholderNoClassFallsBackToUnknown()
 	self:assertEquals('', r.pageLink)
 end
 
+function suite:testEquippedFixtureTypesHaveNoLink()
+	for name, itemType in pairs({
+		WEAPONS = 'WeaponController',
+		LIGHTS = 'LightController',
+		['TRGT. STATUS'] = 'Seat',
+		['Internal Tank'] = 'QuantumFuelTank',
+		['Self Destruct Unit'] = 'SelfDestruct',
+	}) do
+		local r = helpers.equippedItemDisplay({ name = name, type = itemType })
+		self:assertEquals(name, r.name)
+		self:assertEquals('', r.pageLink)
+	end
+end
+
+function suite:testEquippedGenericNameHasNoLinkButNamedSiblingDoes()
+	self:assertEquals('', helpers.equippedItemDisplay({ name = 'Remote Turret', type = 'Turret' }).pageLink)
+	self:assertEquals(
+		'[[Anvil Arrow Turret]]',
+		helpers.equippedItemDisplay({ name = 'Anvil Arrow Turret', type = 'Turret' }).pageLink
+	)
+end
+
+function suite:testEquippedInternalNameHasNoLink()
+	local r = helpers.equippedItemDisplay({ name = 'radr_gnrp_s03_idris_temp', type = 'Radar' })
+	self:assertEquals('radr_gnrp_s03_idris_temp', r.name)
+	self:assertEquals('', r.pageLink)
+end
+
+function suite:testEquippedRealItemsKeepTheirRedlink()
+	for name, itemType in pairs({
+		['Anvil Decoy Launcher'] = 'WeaponDefensive',
+		['Constellation Mk IV Aquila Standard Flight Blade'] = 'FlightController',
+		['RN-7s'] = 'ToolArm',
+	}) do
+		self:assertEquals('[[' .. name .. ']]', helpers.equippedItemDisplay({ name = name, type = itemType }).pageLink)
+	end
+end
+
 function suite:testEquippedNil()
 	self:assertEquals(nil, helpers.equippedItemDisplay(nil))
 end
@@ -1082,6 +1120,13 @@ function suite:testApplyResolvedLinksUnresolvedUntouched()
 	local groups = fakeGroups()
 	pipeline.applyResolvedLinks(groups, {})
 	self:assertEquals('[[M2C "Swarm"]]', groups[1].rows[1].representative.equippedItem.pageLink)
+end
+
+function suite:testApplyResolvedLinksFixtureKeepsItsName()
+	local item = helpers.equippedItemDisplay({ name = 'Internal Tank', type = 'FuelTank' })
+	local groups = { { rows = { { representative = { equippedItem = item, _equippedUuid = 'uuid-t' } } } } }
+	pipeline.applyResolvedLinks(groups, { ['uuid-t'] = { page = 'Some tank' } })
+	self:assertEquals('[[Some tank|Internal Tank]]', item.pageLink)
 end
 
 function suite:testApplyResolvedLinksPlaceholderUsesPageLabel()

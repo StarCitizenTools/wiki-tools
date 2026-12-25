@@ -156,6 +156,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-blame](mediawiki/blame) | Shows who wrote each part of an article: "Blame this page" in the Tools menu colours every word by the editor who last changed it. |
 | [Gadget-dimensions](mediawiki/dimensions) | Lets readers click a Module:Dimensions diagram to open a full 3D view of the object's size. |
 | [Gadget-dimensionsDialog](mediawiki/dimensionsDialog) | A 3D view of an object's size, opened by Gadget-dimensions. |
+| [Gadget-instantDiffs](mediawiki/instantDiffs) | Opens diffs and revisions in a dialog on the current page. |
 | [Gadget-mainpage](mediawiki/mainpage) | Adds the moving parts of the main page that Module:Mainpage renders. |
 | [Gadget-orbitCamera](mediawiki/orbitCamera) | A library that lets readers turn, zoom and pan a 3D scene built with CSS. |
 | [Gadget-purge](mediawiki/purge) | Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data. |

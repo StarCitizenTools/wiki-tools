@@ -1,0 +1,10 @@
+/* Citizen's "Last modified" link in the page aside keeps its quiet button look */
+.citizen-page-aside .instantDiffs-link {
+	/* Codex's quiet button padding, which .instantDiffs-link--styled overrides */
+	padding-inline: 11px;
+	background-color: transparent;
+}
+
+.citizen-page-aside .instantDiffs-link::after {
+	display: none;
+}

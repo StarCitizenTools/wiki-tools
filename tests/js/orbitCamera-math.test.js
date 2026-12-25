@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const M = require( '../../pages/mediawiki/Gadget-orbitCamera-math.js' );
+const M = require( '../../pages/mediawiki/orbitCamera/Gadget-orbitCamera-math.js' );
 
 const PRESETS = {
 	iso: { tilt: 58, spin: -38 },

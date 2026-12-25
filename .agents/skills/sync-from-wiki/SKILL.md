@@ -78,8 +78,10 @@ For each row, classify into one of four buckets:
    - `Template:<Name>/<Sub...>.css` → `pages/template/<Name>/<Sub...>.css`
    - `Template:<Name>/doc` → **flag, don't pull** (same reason)
 
-   **MediaWiki namespace (gadget sources, flat — no per-page directory):**
-   - `MediaWiki:<Name>` → `pages/mediawiki/<Name>` (e.g. `MediaWiki:Gadget-aggridRenderers.js` → `pages/mediawiki/Gadget-aggridRenderers.js`)
+   **MediaWiki namespace (gadget sources, one directory per gadget):**
+   - `MediaWiki:Gadgets-definition` → `pages/mediawiki/Gadgets-definition.wikitext`. After pulling it, update the registry line quoted in the README of each mirrored gadget whose line changed; lint fails until they match.
+   - `MediaWiki:Gadget-<file>` → `pages/mediawiki/<gadget>/Gadget-<file>`, where `<gadget>` is the gadget whose registry line names `<file>`, not a guess from the filename (e.g. `MediaWiki:Gadget-dimensions-geometry.js` → `pages/mediawiki/dimensionsDialog/Gadget-dimensions-geometry.js`)
+   - `MediaWiki:Gadget-<gadget>` with no extension is the gadget's description → `pages/mediawiki/<gadget>/Gadget-<gadget>.wikitext`
    - Only pull pages we already mirror or that are clearly ours; the MediaWiki namespace is full of interface messages this repo does not own.
 
 3. `mkdir -p` any new directory, then `Write` the file.

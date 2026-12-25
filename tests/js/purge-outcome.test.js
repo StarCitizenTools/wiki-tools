@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const P = require( '../../pages/mediawiki/Gadget-purge-outcome.js' );
+const P = require( '../../pages/mediawiki/purge/Gadget-purge-outcome.js' );
 
 const RATE_LIMITED = { code: 'ratelimited', text: 'You\'ve exceeded your rate limit. Please wait some time and try again.', module: 'purge' };
 

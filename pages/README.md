@@ -6,11 +6,11 @@ A mirror of the [Star Citizen Wiki](https://starcitizen.tools), one directory pe
 |---|---|---|
 | `module/` | `Module:` | Scribunto modules (`.lua`) with their TemplateStyles (`.css`), JSON data, and `testcases.lua` suites. |
 | `template/` | `Template:` | Templates (`.wikitext`) and their TemplateStyles. |
-| `mediawiki/` | `MediaWiki:` | Gadgets and the gadget registry. See [`mediawiki/README.md`](mediawiki/README.md). |
+| `mediawiki/` | `MediaWiki:` | Gadgets, one directory each, and the gadget registry. See [`mediawiki/README.md`](mediawiki/README.md). |
 
-A page's path is its title: `module/Entity/Entity.lua` is `Module:Entity`, `module/Entity/Base.lua` is `Module:Entity/Base`, `template/Badge/Badge.wikitext` is `Template:Badge`, and `module/Rarity/styles.css` is `Module:Rarity/styles.css`. A page with subpages lives in its own directory next to them, and the file extension sets the content model. `AGENTS.md` at the repository root has the full rules and the conventions for editing modules.
+A page's path is its title: `module/Entity/Entity.lua` is `Module:Entity`, `module/Entity/Base.lua` is `Module:Entity/Base`, `template/Badge/Badge.wikitext` is `Template:Badge`, and `module/Rarity/styles.css` is `Module:Rarity/styles.css`. A page with subpages lives in its own directory next to them, and the file extension sets the content model. Gadgets are the exception: the directory only groups a gadget's files, so `mediawiki/blame/Gadget-blame.js` is `MediaWiki:Gadget-blame.js`. `AGENTS.md` at the repository root has the full rules and the conventions for editing modules.
 
-The `README.md` beside a page is the source of its live `/doc` page: `module/Entity/README.md` becomes `Module:Entity/doc`, converted on deploy. Every top-level module and template directory has one, and the catalog below is generated from them by `mise run docindex` (title from the H1, summary from the first sentence); `mise run lint` fails while it is stale.
+The `README.md` beside a page is the source of its live `/doc` page: `module/Entity/README.md` becomes `Module:Entity/doc`, converted on deploy. A gadget's README stays in the repository and says how to install it. Every top-level module and template directory and every gadget has one, and the catalog below is generated from them by `mise run docindex` (title from the H1, summary from the first sentence); `mise run lint` fails while it is stale.
 
 ## Pages
 
@@ -145,5 +145,19 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Template:Third-party logo](template/Third-party%20logo) ([doc](https://starcitizen.tools/Template:Third-party_logo/doc)) | License tag for the logo of a community site or another third party, shown on the wiki only to identify that party's site. |
 | [Template:UEC](template/UEC) ([doc](https://starcitizen.tools/Template:UEC/doc)) | Formats an in-game money value in United Earth Credit (UEC): the UEC glyph followed by the amount with thousands separators. |
 | [Template:Vehicle](template/Vehicle) ([doc](https://starcitizen.tools/Template:Vehicle/doc)) | Renders a ship or ground-vehicle infobox through the same `Module:Entity` engine as `{{Entity}}`, with the editing form scoped to vehicle parameters. |
+
+### Gadgets
+
+| Page | Summary |
+|---|---|
+| [Gadget-Confetti](mediawiki/Confetti) | Fires a burst of confetti after each saved edit. |
+| [Gadget-aggridRenderers](mediawiki/aggridRenderers) | Column types for tables built with Extension:AGGrid: cards, badges, stacked numbers, signed bars, yes/no icons and text that sorts numbers correctly. |
+| [Gadget-blame](mediawiki/blame) | Shows who wrote each part of an article: "Blame this page" in the Tools menu colours every word by the editor who last changed it. |
+| [Gadget-dimensions](mediawiki/dimensions) | Lets readers click a Module:Dimensions diagram to open a full 3D view of the object's size. |
+| [Gadget-dimensionsDialog](mediawiki/dimensionsDialog) | A 3D view of an object's size, opened by Gadget-dimensions. |
+| [Gadget-mainpage](mediawiki/mainpage) | Adds the moving parts of the main page that Module:Mainpage renders. |
+| [Gadget-orbitCamera](mediawiki/orbitCamera) | A library that lets readers turn, zoom and pan a 3D scene built with CSS. |
+| [Gadget-purge](mediawiki/purge) | Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data. |
+| [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to the placeholder in an infobox that has no image. |
 
 <!-- docindex:end -->

@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const T = require( '../../pages/mediawiki/Gadget-blame-text.js' );
+const T = require( '../../pages/mediawiki/blame/Gadget-blame-text.js' );
 
 test( 'decodeEntities: numeric, named, and &amp; last', () => {
 	// &#160; is a real non-breaking space; only normaliseText folds it to U+0020.

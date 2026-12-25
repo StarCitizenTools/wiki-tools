@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const S = require( '../../pages/mediawiki/Gadget-dimensions-spaces.js' );
+const S = require( '../../pages/mediawiki/dimensionsDialog/Gadget-dimensions-spaces.js' );
 
 const SHIPS = S.GROUPS.find( ( group ) => group.id === 'ships' );
 

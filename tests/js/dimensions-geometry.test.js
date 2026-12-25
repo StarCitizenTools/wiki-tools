@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const G = require( '../../pages/mediawiki/Gadget-dimensions-geometry.js' );
+const G = require( '../../pages/mediawiki/dimensionsDialog/Gadget-dimensions-geometry.js' );
 
 const M4A_STOWED = { length: 3.32, width: 0.45, height: 0.8 };
 const CUTLASS = { length: 37.5, width: 26.5, height: 11.5 };

@@ -27,6 +27,11 @@ func fixture(t *testing.T) string {
 	writeFile(t, filepath.Join(root, "module", "Entity", "Facet", "Armor.lua"), "return {}\n")
 	writeFile(t, filepath.Join(root, "template", "Data table", "README.md"),
 		"# Template:Data table\n\n<!-- a comment -->\n\nBrowse table for a category.\n")
+	writeFile(t, filepath.Join(root, "mediawiki", "README.md"), "# MediaWiki namespace: gadgets\n\nNot a page.\n")
+	writeFile(t, filepath.Join(root, "mediawiki", "Gadgets-definition.wikitext"),
+		"== browsing ==\n* blame[ResourceLoader|package]|blame.js\n* unmirrored [ResourceLoader]|unmirrored.js\n")
+	writeFile(t, filepath.Join(root, "mediawiki", "blame", "README.md"),
+		"# Gadget-blame\n\nGit blame for articles.\n\n```text\n* blame[ResourceLoader|package]|blame.js\n```\n")
 	return root
 }
 
@@ -43,6 +48,7 @@ func TestScanCollectsSortedEntries(t *testing.T) {
 		"Module:Entity | module/Entity | Renders the entity infobox.",
 		"Module:Entity/Location | module/Entity/Location | Kind for systems, e.g. Stanton, with a `|` pipe.",
 		"Template:Data table | template/Data table | Browse table for a category.",
+		"Gadget-blame | mediawiki/blame | Git blame for articles.",
 	}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("entries:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -55,6 +61,25 @@ func TestScanRequiresTopLevelReadme(t *testing.T) {
 	_, err := Scan(root)
 	if err == nil || !strings.Contains(err.Error(), "module/Orphan") {
 		t.Fatalf("expected a missing-README error naming pages/module/Orphan, got %v", err)
+	}
+}
+
+func TestScanRejectsStaleGadgetLine(t *testing.T) {
+	root := fixture(t)
+	writeFile(t, filepath.Join(root, "mediawiki", "Gadgets-definition.wikitext"),
+		"* blame[ResourceLoader|package|rights=edit]|blame.js\n")
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "rights=edit") {
+		t.Fatalf("expected an error quoting the current registry line, got %v", err)
+	}
+}
+
+func TestScanRejectsUnregisteredGadget(t *testing.T) {
+	root := fixture(t)
+	writeFile(t, filepath.Join(root, "mediawiki", "ghost", "README.md"), "# Gadget-ghost\n\nLead.\n")
+	_, err := Scan(root)
+	if err == nil || !strings.Contains(err.Error(), "ghost") {
+		t.Fatalf("expected an error naming the unregistered gadget, got %v", err)
 	}
 }
 
@@ -91,6 +116,8 @@ func TestRenderAndSplice(t *testing.T) {
 	for _, want := range []string{
 		"### Module pages",
 		"### Template pages",
+		"### Gadgets",
+		"| [Gadget-blame](mediawiki/blame) | Git blame for articles. |",
 		"| [Module:Entity](module/Entity) ([doc](https://starcitizen.tools/Module:Entity/doc)) | Renders the entity infobox. |",
 		"| [Template:Data table](template/Data%20table) ([doc](https://starcitizen.tools/Template:Data_table/doc)) |",
 		"with a `\\|` pipe.",

@@ -1,11 +1,11 @@
 ---
 name: deploy-to-wiki
-description: Use when deploying a module or template from the local pages/ directory to the Star Citizen Wiki. Triggered by requests like "deploy Details", "push module to wiki", "sync InfoboxLua to wiki", or "deploy Template:Entity/Description".
+description: Use when deploying a module, template or gadget from the local pages/ directory to the Star Citizen Wiki. Triggered by requests like "deploy Details", "push module to wiki", "sync InfoboxLua to wiki", "deploy Template:Entity/Description", or "deploy the blame gadget".
 ---
 
 # Deploy Page to Wiki
 
-Deploy a single module or template from `pages/<namespace>/<Name>/` to the Star Citizen Wiki using the MediaWiki MCP server.
+Deploy a single module, template or gadget from `pages/<namespace>/<Name>/` to the Star Citizen Wiki using the MediaWiki MCP server.
 
 ## Steps
 
@@ -15,7 +15,7 @@ Pass `wiki: "starcitizen.tools"` explicitly on **every** MCP call in this workfl
 
 ### 2. Scan Local Files
 
-Determine the namespace from the path (`pages/module/...` → `Module:`, `pages/template/...` → `Template:`, `pages/bucket/...` → `Bucket:`). Read all files in `pages/<namespace>/<Name>/`. Map each file to a wiki page title and content model.
+Determine the namespace from the path (`pages/module/...` → `Module:`, `pages/template/...` → `Template:`, `pages/bucket/...` → `Bucket:`, `pages/mediawiki/...` → `MediaWiki:`). Read all files in `pages/<namespace>/<Name>/`. Map each file to a wiki page title and content model.
 
 **Module namespace (`pages/module/<Name>/`):**
 
@@ -40,6 +40,14 @@ Determine the namespace from the path (`pages/module/...` → `Module:`, `pages/
 **Bucket namespace (`pages/bucket/`):**
 
 - `<Name>.json` → `Bucket:<Name>` — content model: `json`. These are generated (`mise run bucket:schemas`); deploy them only from a clean tree. Saving creates or alters the table (adding a field is non-destructive); deleting the page drops the table. The deploying account needs `editbucket` (Alistar Bot has it). `README.md` in this directory is repo documentation, not a wiki page.
+
+**MediaWiki namespace (`pages/mediawiki/<gadget>/`):** the directory is not part of the title.
+
+- `Gadget-*.js` → `MediaWiki:<filename>` — content model: `javascript`
+- `Gadget-*.css` → `MediaWiki:<filename>` — content model: `css`
+- `Gadget-<gadget>.wikitext` → `MediaWiki:Gadget-<gadget>` (the gadget's description) — content model: `wikitext`
+- `README.md` → **skip** — repository documentation, never a `/doc` page. Step 5 does not apply.
+- `pages/mediawiki/Gadgets-definition.wikitext` → `MediaWiki:Gadgets-definition` — content model: `wikitext`. Deploy it last and only when a registry line changed: it reaches every reader at once, so byte-verify the pushed gadget files first.
 
 ### 3. Choose the Edit Summary
 
@@ -68,7 +76,7 @@ For each non-README file:
    - Ask the user to confirm before updating.
    - If confirmed, call `update-page` with the local content, the `latestId` from step 2 (required to prevent edit conflicts), and the edit summary.
 
-### 5. Deploy README.md as /doc
+### 5. Deploy README.md as /doc (modules and templates)
 
 Invoke the `doc-page-from-readme` skill to convert the README to wikitext. Pass:
 

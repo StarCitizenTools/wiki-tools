@@ -6,7 +6,7 @@ Wiki pages, Scribunto modules, templates, gadgets, and automation for the [Star 
 
 | Path | Contents |
 |---|---|
-| `pages/` | Mirror of the wiki, one directory per namespace. See [`pages/README.md`](pages/README.md) for the path rules and the catalog of every module and template. |
+| `pages/` | Mirror of the wiki, one directory per namespace. See [`pages/README.md`](pages/README.md) for the path rules and the catalog of every module, template and gadget. |
 | `scripts/` | Go programs that generate wiki content from data the wiki does not maintain by hand, and report how it differs from the live wiki. See [`scripts/README.md`](scripts/README.md). |
 | `tests/` | The local test layers. See [`tests/README.md`](tests/README.md). |
 | `tools/` | Audit and migration helpers kept from past content migrations. See [`tools/README.md`](tools/README.md). |

@@ -41,7 +41,7 @@ mise run test:lua:manifest
 ## Gadget JavaScript
 
 `tests/js/` holds Node's built-in `node:test` suites for gadget JavaScript. They
-`require()` the gadget source straight out of `pages/mediawiki/`, with no build
+`require()` the gadget source straight out of `pages/mediawiki/<gadget>/`, with no build
 step and no dependencies, so a gadget file under test must stay CommonJS,
 side-effect free, and free of the DOM and `mw` — `MediaWiki:Gadget-blame-text.js`
 is split out from the gadget entry point for exactly that reason.

@@ -13,7 +13,8 @@ Wiki pages, modules, and automation for [Star Citizen Wiki](https://starcitizen.
   - `Module:InfoboxLua` → `pages/module/InfoboxLua/InfoboxLua.lua`
   - `Module:Entity` → `pages/module/Entity/Entity.lua`, with `Module:Entity/Base` at `pages/module/Entity/Base.lua`
   - `Template:Entity` → `pages/template/Entity/Entity.wikitext`, with `Template:Entity/Description` at `pages/template/Entity/Description.wikitext`
-- File extensions track content model: `.lua` for Scribunto modules, `.wikitext` for template/wikitext pages, `.css` for TemplateStyles.
+- A gadget's files share a directory named as in `MediaWiki:Gadgets-definition`, and that directory is not part of the title: `MediaWiki:Gadget-blame-text.js` → `pages/mediawiki/blame/Gadget-blame-text.js`. A file belongs to the gadget whose registry line names it.
+- File extensions track content model: `.lua` for Scribunto modules, `.wikitext` for template/wikitext pages, `.css` for TemplateStyles and gadget styles, `.js` for gadget scripts.
 
 ## Architecture Patterns
 
@@ -35,9 +36,10 @@ Wiki pages, modules, and automation for [Star Citizen Wiki](https://starcitizen.
 The `README.md` beside a module or template is the source of its on-wiki `/doc` page (`Module:X/doc`, `Template:X/doc`), converted by the `doc-page-from-readme` and `templatedata-from-readme` skills and pushed by `deploy-to-wiki`. The README's first paragraph becomes the TemplateData description VisualEditor shows, so keep it to what the template is and where to use it, two sentences at most.
 
 - **Two audiences, never in one section.** Wiki editors read the template doc page: lead, `## Usage`, `## Parameters` (the table the converter turns into TemplateData), `## Behavior`, `## See also`. Module maintainers read `## For module editors` (`### API`, `### Extending`, `### Gotchas`, `### Styles` only for a real contract) on the module page, whose editor-facing content is one pointer sentence naming exactly the templates or pages that reach it. A Lua-only library names its `require` callers instead.
+- **A gadget README stands on its own for someone installing the gadget on any wiki**, and is not deployed. H1 `# Gadget-<name>`, a lead, `## Installation` (the registry line verbatim, then everything it assumes about this wiki: rights, categories, templates, modules, extensions, skin tokens), `## Usage` for calling it from code or `## Markup` for the elements it looks for, `## Gotchas`. Changing a registry line means updating the quoted copy; lint fails when they differ.
 - **Only what is unexpected or not obvious, and durable.** Cut anything derivable from the invocation, the parameter table, or the code; no history ("previously", "now"), no evidence counts, no task or PR references. No em dashes in wiki prose. The first mention of a MediaWiki extension on a page links to `https://www.mediawiki.org/wiki/Extension:<Name>`; later mentions stay plain.
 - **Verify every behavioural sentence against the current code before keeping it.** Inherited README text is the main source of untrue docs: a value described as not stored that is, a clamp in the wrong direction, a limit that does not exist. Read the code, not the old README, and cite the line in the commit or report.
-- **The page catalog in `pages/README.md` is generated.** `mise run docindex` rebuilds it from each page's README (H1 = title, first sentence = summary), and `mise run lint` fails while it is stale or a top-level module or template directory has no README. Never edit the block between the `docindex` markers by hand.
+- **The page catalog in `pages/README.md` is generated.** `mise run docindex` rebuilds it from each page's README (H1 = title, first sentence = summary), and `mise run lint` fails while it is stale or a top-level module, template or gadget directory has no README. Never edit the block between the `docindex` markers by hand.
 - **The repo is a partial mirror of the wiki.** A page can exist on the wiki with no mirror here (`Module:Manufacturer` does), and a mirror can lag the wiki. Before documenting a file or calling a missing `require` target a defect, diff the local copy against `https://starcitizen.tools/<Title>?action=raw` and sync it first if it drifted.
 
 ## Wiki URL paths

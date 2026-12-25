@@ -10,7 +10,7 @@
 * Wikitext-Extension-VSCodeInsiders[ResourceLoader|dependencies=mediawiki.util]|Wikitext-Extension.js|Wikitext-Extension.css
 * Wikitext-Extension-VSCodium[ResourceLoader|dependencies=mediawiki.util]|Wikitext-Extension.js|Wikitext-Extension.css
 == appearance ==
-* CommentsInLocalTime[ResourceLoader|default|dependencies=mediawiki.util,moment]|CommentsInLocalTime.js|CommentsInLocalTime.css
+* CommentsInLocalTime[ResourceLoader|default|namespaces=1,3,4,5,7,9,11,13,15,461,829,3001,3003,3005,3007,3009,3017,9593,30001]|CommentsInLocalTime.js|CommentsInLocalTime.css
 * Confetti[ResourceLoader|default|dependencies=mediawiki.util|rights=edit]|Confetti.js|Lib-Canvas-Confetti.js
 == grids ==
 * aggridRenderers[ResourceLoader|default|hidden|categories=Pages using AG Grid|dependencies=mediawiki.base]|aggridRenderers.js|aggridRenderers.css

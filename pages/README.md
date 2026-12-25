@@ -150,6 +150,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 
 | Page | Summary |
 |---|---|
+| [Gadget-CommentsInLocalTime](mediawiki/CommentsInLocalTime) | Shows the times in talk page signatures in the reader's own time zone and date format. |
 | [Gadget-Confetti](mediawiki/Confetti) | Fires a burst of confetti after each saved edit. |
 | [Gadget-aggridRenderers](mediawiki/aggridRenderers) | Column types for tables built with Extension:AGGrid: cards, badges, stacked numbers, signed bars, yes/no icons and text that sorts numbers correctly. |
 | [Gadget-blame](mediawiki/blame) | Shows who wrote each part of an article: "Blame this page" in the Tools menu colours every word by the editor who last changed it. |

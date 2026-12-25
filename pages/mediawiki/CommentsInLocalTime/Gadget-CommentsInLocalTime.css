@@ -1,0 +1,6 @@
+.gadget-commentsinlocaltime {
+	margin: 0 8px;
+	color: var( --color-subtle, #54595d );
+	font-size: var( --font-size-small, 0.875rem );
+	border-bottom: 1px dotted;
+}

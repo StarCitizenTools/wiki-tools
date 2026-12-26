@@ -17,3 +17,8 @@
 * dimensions[ResourceLoader|default|hidden|package|categories=Pages using dimensions gadget|codexIcons=cdxIconFullscreen]|dimensions.js|dimensions.css
 * dimensionsDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.orbitCamera|codexIcons=cdxIconAdd,cdxIconCheck,cdxIconClose,cdxIconNext,cdxIconPrevious,cdxIconSearch]|dimensionsDialog.js|dimensions-geometry.js|dimensions-spaces.js|dimensionsDialog.css
 * orbitCamera[ResourceLoader|hidden|package]|orbitCamera.js|orbitCamera-math.js
+== suggestions ==
+* suggestChange[ResourceLoader|hidden|supportsUrlLoad|namespaces=0|categories=Ships|actions=view|dependencies=mediawiki.util,mediawiki.page.ready]|suggestChange.js|suggestChange.css
+* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
+* suggestChangeReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestChangeCore,mediawiki.api,mediawiki.Title]|suggestChangeReview.js|suggestChangeReview-wikitext.js|suggestChangeReview.css
+* suggestChangeCore[ResourceLoader|hidden|package|dependencies=mediawiki.api]|suggestChangeCore.js|suggestChangeCore.css

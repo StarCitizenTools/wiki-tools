@@ -2,7 +2,7 @@
 
 Renders a single inline icon, either as a rasterised `[[File:]]` thumbnail or as a CSS mask filled with `currentColor` (so it recolours with the surrounding text). Optionally linked.
 
-Required by [Module:BadgeLua](https://starcitizen.tools/Module:BadgeLua), [Module:Boolean](https://starcitizen.tools/Module:Boolean), [Module:IconText](https://starcitizen.tools/Module:IconText), [Module:IconLink](https://starcitizen.tools/Module:IconLink), and [Module:AGGridColumns](https://starcitizen.tools/Module:AGGridColumns)' `Kind/BadgeList` and `Kind/Boolean`; not invoked from templates.
+Required by [Module:BadgeLua](https://starcitizen.tools/Module:BadgeLua), [Module:Boolean](https://starcitizen.tools/Module:Boolean), [Module:IconText](https://starcitizen.tools/Module:IconText), [Module:IconLink](https://starcitizen.tools/Module:IconLink), [Module:SuggestedChange](https://starcitizen.tools/Module:SuggestedChange), and [Module:AGGridColumns](https://starcitizen.tools/Module:AGGridColumns)' `Kind/BadgeList` and `Kind/Boolean`; not invoked from templates.
 
 ## For module editors
 

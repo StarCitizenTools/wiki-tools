@@ -1,0 +1,76 @@
+/*
+ * Gadget: suggestChangeCore — buttons and fields shared by suggestChangeDialog
+ * and suggestChangeReview.
+ *
+ * [[MediaWiki:Gadget-suggestChangeCore.js]]
+ * [[MediaWiki:Gadget-suggestChangeCore.css]]
+ */
+
+/* Codex sets a size of its own; these follow the box they are in. */
+.gadget-suggestchange-button.cdx-button {
+	font-size: inherit;
+}
+
+.gadget-suggestchange-input:focus-visible {
+	outline: 2px solid var( --color-progressive, #36c );
+	outline-offset: 1px;
+}
+
+.gadget-suggestchange-input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 32px;
+	margin: 0;
+	padding: 4px 8px;
+	background-color: var( --background-color-base, #fff );
+	color: var( --color-base, #202122 );
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: var( --border-radius-base, 2px );
+	font: inherit;
+}
+
+textarea.gadget-suggestchange-input {
+	resize: vertical;
+}
+
+.gadget-suggestchange-label {
+	display: block;
+	margin: 8px 0 4px;
+	font-weight: var( --font-weight-semi-bold, 600 );
+}
+
+.gadget-suggestchange-hint {
+	margin: 4px 0 0;
+	color: var( --color-subtle, #54595d );
+	font-size: var( --font-size-x-small, 0.75rem );
+	line-height: var( --line-height-x-small, 1.25rem );
+}
+
+.gadget-suggestchange-error {
+	color: var( --color-error, #bf3c2c );
+	font-size: var( --font-size-small, 0.875rem );
+}
+
+.gadget-suggestchange-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+@media ( pointer: coarse ) {
+	.gadget-suggestchange-button.cdx-button,
+	.gadget-suggestchange-input {
+		min-height: 44px;
+	}
+
+	.gadget-suggestchange-button.cdx-button--icon-only {
+		min-width: 44px;
+	}
+
+	/* iOS zooms the page when a field with smaller text gets focus. */
+	.gadget-suggestchange-input {
+		font-size: 16px;
+	}
+}

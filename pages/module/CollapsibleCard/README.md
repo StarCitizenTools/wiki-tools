@@ -2,7 +2,7 @@
 
 A [Module:CardLua](https://starcitizen.tools/Module:CardLua) card with a "summary line + expandable detail" shape: header (title + optional description), a collapsible body, and an optional footer that stays visible when collapsed. Falls back to a static card with no collapse affordance when `content` is nil or empty.
 
-Required by [Module:SystemMap](https://starcitizen.tools/Module:SystemMap), [Module:Entity/Commodity/Mining](https://starcitizen.tools/Module:Entity/Commodity/Mining), [Module:Entity/Availability](https://starcitizen.tools/Module:Entity/Availability), [Module:Entity/Blueprints](https://starcitizen.tools/Module:Entity/Blueprints), [Module:Entity/Ports/Render](https://starcitizen.tools/Module:Entity/Ports/Render), and [Module:Entity/Related](https://starcitizen.tools/Module:Entity/Related); not invoked from templates.
+Required by [Module:SystemMap](https://starcitizen.tools/Module:SystemMap), [Module:Entity/Commodity/Mining](https://starcitizen.tools/Module:Entity/Commodity/Mining), [Module:Entity/Availability](https://starcitizen.tools/Module:Entity/Availability), [Module:Entity/Blueprints](https://starcitizen.tools/Module:Entity/Blueprints), [Module:Entity/Ports/Render](https://starcitizen.tools/Module:Entity/Ports/Render), [Module:Entity/Related](https://starcitizen.tools/Module:Entity/Related), and [Module:SuggestedChange](https://starcitizen.tools/Module:SuggestedChange); not invoked from templates.
 
 ## For module editors
 

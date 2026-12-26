@@ -162,8 +162,8 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-mainpage](mediawiki/mainpage) | Adds the moving parts of the main page that Module:Mainpage renders. |
 | [Gadget-orbitCamera](mediawiki/orbitCamera) | A library that lets readers turn, zoom and pan a 3D scene built with CSS. |
 | [Gadget-purge](mediawiki/purge) | Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data. |
-| [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to the placeholder in an infobox that has no image. |
-| [Gadget-selectionChips](mediawiki/selectionChips) | A small bar beside selected article text, with one button for each gadget that registers one. |
+| [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to infoboxes that have no image. |
+| [Gadget-selectionChips](mediawiki/selectionChips) | Shows a small bar beside text you select on a page, with buttons from other gadgets such as Suggest change. |
 | [Gadget-suggest](mediawiki/suggest) | Adds a "Suggest change" button to articles, for readers who spot a mistake but would rather not edit. |
 | [Gadget-suggestCore](mediawiki/suggestCore) | A library shared by Gadget-suggestDialog and Gadget-suggestReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. |
 | [Gadget-suggestDialog](mediawiki/suggestDialog) | Suggestion mode, opened by Gadget-suggest. |

@@ -1,0 +1,1 @@
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/instantDiffs Instant Diffs]''': Opens diffs and revisions in a dialog on the current page.

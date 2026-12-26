@@ -1,6 +1,6 @@
 # Gadget-selectionChips
 
-A small bar beside selected article text, with one button for each gadget that registers one. It shows nothing by itself; [Gadget-suggest](../suggest) and [Gadget-blame](../blame) use it when it is installed.
+Shows a small bar beside text you select on a page, with buttons from other gadgets such as Suggest change. It shows nothing by itself; [Gadget-suggest](../suggest) and [Gadget-blame](../blame) use it when it is installed.
 
 ## Installation
 

@@ -1,0 +1,1 @@
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/purge Purge]''': Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data.

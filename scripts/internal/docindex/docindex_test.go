@@ -32,6 +32,8 @@ func fixture(t *testing.T) string {
 		"== browsing ==\n* blame[ResourceLoader|package]|blame.js\n* unmirrored [ResourceLoader]|unmirrored.js\n")
 	writeFile(t, filepath.Join(root, "mediawiki", "blame", "README.md"),
 		"# Gadget-blame\n\nGit blame for articles.\n\n```text\n* blame[ResourceLoader|package]|blame.js\n```\n")
+	writeFile(t, filepath.Join(root, "mediawiki", "blame", "Gadget-blame.wikitext"),
+		"'''["+gadgetSource+"blame Blame]''': Git blame for articles.\n")
 	return root
 }
 
@@ -71,6 +73,34 @@ func TestScanRejectsStaleGadgetLine(t *testing.T) {
 	_, err := Scan(root)
 	if err == nil || !strings.Contains(err.Error(), "rights=edit") {
 		t.Fatalf("expected an error quoting the current registry line, got %v", err)
+	}
+}
+
+func TestScanChecksGadgetDescription(t *testing.T) {
+	root := fixture(t)
+	path := filepath.Join(root, "mediawiki", "blame", "Gadget-blame.wikitext")
+	writeFile(t, path, "'''["+gadgetSource+"blame Blame]''': Something else.\n")
+	if _, err := Scan(root); err == nil || !strings.Contains(err.Error(), "Git blame for articles.") {
+		t.Fatalf("expected an error giving the README's summary, got %v", err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Scan(root); err == nil || !strings.Contains(err.Error(), "Gadget-blame.wikitext") {
+		t.Fatalf("expected an error naming the missing description, got %v", err)
+	}
+}
+
+func TestScanAllowsHiddenGadgetWithoutDescription(t *testing.T) {
+	root := fixture(t)
+	line := "* blame[ResourceLoader|hidden]|blame.js"
+	writeFile(t, filepath.Join(root, "mediawiki", "Gadgets-definition.wikitext"), line+"\n")
+	writeFile(t, filepath.Join(root, "mediawiki", "blame", "README.md"), "# Gadget-blame\n\nLead.\n\n"+line+"\n")
+	if err := os.Remove(filepath.Join(root, "mediawiki", "blame", "Gadget-blame.wikitext")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Scan(root); err != nil {
+		t.Fatal(err)
 	}
 }
 

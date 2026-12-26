@@ -1,1 +1,1 @@
-'''Suggest change''': point out a mistake in an article without editing it. Adds a "Suggest change" button to articles, and "Suggest" to the bar beside text you select. Suggestions are posted on the article's talk page.
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/suggest Suggest change]''': Adds a "Suggest change" button to articles, for readers who spot a mistake but would rather not edit.

@@ -1,0 +1,1 @@
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/quantumUpload QuantumUpload]''': Adds an "Add image" button to infoboxes that have no image.

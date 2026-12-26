@@ -24,6 +24,7 @@ const (
 
 	gadgetDir      = "mediawiki"
 	gadgetRegistry = "Gadgets-definition.wikitext"
+	gadgetSource   = "https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/"
 )
 
 // Namespaces are the pages/ subdirectories that carry documented pages, in
@@ -55,8 +56,9 @@ var (
 
 // Scan walks pages/<namespace> for README.md files and returns one Entry per
 // file, sorted by title within namespace order. It fails when a top-level
-// module, template or gadget directory has no README, or when a gadget's README
-// does not quote its registry line.
+// module, template or gadget directory has no README, when a gadget's README
+// does not quote its registry line, or when its description on the preferences
+// page is not the README's summary.
 func Scan(pagesDir string) ([]Entry, error) {
 	var entries []Entry
 	var missing []string
@@ -108,7 +110,8 @@ func Scan(pagesDir string) ([]Entry, error) {
 
 // checkGadgets verifies that each gadget directory is named after a gadget in
 // the registry and that its README quotes that gadget's registry line, which
-// other wikis copy to install it.
+// other wikis copy to install it. A gadget listed in preferences also needs a
+// description, without which MediaWiki shows a raw message key.
 func checkGadgets(root string) error {
 	registry, err := os.ReadFile(filepath.Join(root, gadgetRegistry))
 	if err != nil {
@@ -141,6 +144,48 @@ func checkGadgets(root string) error {
 		if !strings.Contains("\n"+string(readme)+"\n", "\n"+line+"\n") {
 			return fmt.Errorf("%s: must quote the gadget's line from %s:\n  %s", path, gadgetRegistry, line)
 		}
+		if isHidden(line) {
+			continue
+		}
+		entry, err := readEntry(path, "Gadget-"+d.Name())
+		if err != nil {
+			return err
+		}
+		if err := checkDescription(filepath.Join(root, d.Name(), "Gadget-"+d.Name()+".wikitext"), d.Name(), entry.Summary); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// isHidden reports whether a registry line keeps its gadget off the preferences
+// page.
+func isHidden(line string) bool {
+	_, rest, _ := strings.Cut(line, "[")
+	options, _, _ := strings.Cut(rest, "]")
+	for _, option := range strings.Split(options, "|") {
+		if strings.TrimSpace(option) == "hidden" {
+			return true
+		}
+	}
+	return false
+}
+
+// checkDescription verifies that a gadget's preferences text is its display
+// name, linked to its directory, followed by the README's summary.
+func checkDescription(path, name, summary string) error {
+	text, err := os.ReadFile(path)
+	if err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	got := strings.TrimSpace(string(text))
+	head, tail := "'''["+gadgetSource+name+" ", "]''': "+summary
+	label, ok := strings.CutPrefix(got, head)
+	if ok {
+		label, ok = strings.CutSuffix(label, tail)
+	}
+	if !ok || label == "" || strings.ContainsAny(label, "[]\n") {
+		return fmt.Errorf("%s: must be the gadget's name and its README's first sentence:\n  %s<Name>%s", path, head, tail)
 	}
 	return nil
 }

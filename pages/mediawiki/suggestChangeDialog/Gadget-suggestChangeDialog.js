@@ -14,12 +14,10 @@
 	const text = require( './suggestChange-text.js' );
 	const icons = require( './icons.json' );
 	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestChangeCore' );
+	const { keepSelection, pause, ROOT_SELECTOR, SKIP_SELECTOR } = require( 'ext.gadget.selectionChips' );
 	const teleportTarget = require( 'mediawiki.page.ready' ).teleportTarget;
 
 	const P = 'gadget-suggestchange';
-	// A talk page header has a .mw-parser-output of its own inside #mw-content-text.
-	const ROOT_SELECTOR = '#mw-content-text > .mw-parser-output';
-	const SKIP_SELECTOR = 'style, script, sup.reference, .mw-editsection, .mw-cite-backlink, [aria-hidden="true"]';
 	// This wiki's template and module components all use t- classes.
 	const TEMPLATE_SELECTOR = '[class^="t-"], [class*=" t-"]';
 	// Long enough for a double or triple click to finish selecting.
@@ -208,9 +206,7 @@
 		const pill = button( '', () => openSelection(), 'primary' );
 		pill.classList.add( `${ P }-pill` );
 		pill.hidden = true;
-		// Pressing the button must not clear the selection it acts on.
-		pill.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
-		pill.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
+		keepSelection( pill );
 		const card = el( 'div', { class: `${ P }-card`, role: 'dialog', 'aria-labelledby': `${ P }-title`, tabindex: -1, hidden: true } );
 		const layer = el( 'div', { class: `${ P }-layer` }, pill, card, toast );
 		teleportTarget.append( layer );
@@ -498,6 +494,7 @@
 		ui = ui || build();
 		opener = from;
 		opener.setAttribute( 'aria-pressed', 'true' );
+		pause( true );
 		root.classList.add( `${ P }-picking` );
 		listen( 'addEventListener' );
 		ui.toast.hidden = false;
@@ -525,6 +522,7 @@
 		ui.toast.hidden = true;
 		ui.pill.hidden = true;
 		opener.removeAttribute( 'aria-pressed' );
+		pause( false );
 		if ( range ) {
 			focusPassage( range );
 		} else {

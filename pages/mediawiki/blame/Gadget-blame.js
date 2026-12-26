@@ -21,6 +21,7 @@
 	'use strict';
 
 	const text = require( './blame-text.js' );
+	const { register, ROOT_SELECTOR } = require( 'ext.gadget.selectionChips' );
 	const teleportTarget = require( 'mediawiki.page.ready' ).teleportTarget;
 
 	// Time-based, not every N revisions: per-revision cost varies by orders of
@@ -28,6 +29,11 @@
 	const SLICE_MS = 16;
 	const PALETTE_SIZE = 8;
 	const HIDDEN = '(hidden)';
+	const PASSAGE = 'gadget-blame-passage';
+	// A selection of the whole page can have hundreds of parts.
+	const MAX_PARTS = 20;
+	// More than fits on the one line a quote gets.
+	const QUOTE_WORDS = 40;
 	// Past the cap the unmatched middle is credited to the newer revision, so a
 	// cap below a plausible scattered sweep hands one editor text they never
 	// wrote. Myers costs O(cap^2) once exhausted.
@@ -54,7 +60,10 @@
 		return;
 	}
 
-	let historyPromise = null;
+	// The page's blame, worked out once for each revision shown.
+	let blamed = null;
+	// Boxes to show its progress in.
+	const waiting = new Set();
 	const page = { on: false, token: 0, painted: [], legend: null, revById: null };
 
 	function el( tag, attrs, children ) {
@@ -120,7 +129,7 @@
 	}
 
 	function contentRoot() {
-		return document.querySelector( '#mw-content-text .mw-parser-output' );
+		return document.querySelector( ROOT_SELECTOR );
 	}
 
 	function tick() {
@@ -205,19 +214,12 @@
 	}
 
 	function loadHistory() {
-		if ( !historyPromise ) {
-			historyPromise = fetchExport()
-				.catch( fetchViaApi )
-				.then( ( revs ) => (
-					// $wgExportAllowHistory=false: a one-revision export with a parent.
-					revs.length === 1 && revs[ 0 ].parentid > 0 ? fetchViaApi() : revs
-				) )
-				.catch( ( e ) => {
-					historyPromise = null;
-					throw e;
-				} );
-		}
-		return historyPromise;
+		return fetchExport()
+			.catch( fetchViaApi )
+			.then( ( revs ) => (
+				// $wgExportAllowHistory=false: a one-revision export with a parent.
+				revs.length === 1 && revs[ 0 ].parentid > 0 ? fetchViaApi() : revs
+			) );
 	}
 
 	function setBody( body, children ) {
@@ -242,12 +244,25 @@
 	// placement is ours: CSS anchor positioning would do it declaratively but is
 	// not yet in Firefox or Safari.
 	let popoverEl = null;
+	// A painted run, or the Range of a selected passage.
 	let popoverAnchor = null;
 
-	function setActive( on ) {
-		if ( popoverAnchor ) {
-			popoverAnchor.classList.toggle( 'gadget-blame-w--active', on );
+	function mark( on ) {
+		if ( !( popoverAnchor instanceof Range ) ) {
+			if ( popoverAnchor ) {
+				popoverAnchor.classList.toggle( 'gadget-blame-w--active', on );
+			}
+		} else if ( window.Highlight && on ) {
+			CSS.highlights.set( PASSAGE, new Highlight( popoverAnchor ) );
+		} else if ( window.Highlight ) {
+			CSS.highlights.delete( PASSAGE );
 		}
+	}
+
+	function setAnchor( anchor ) {
+		mark( false );
+		popoverAnchor = anchor;
+		mark( true );
 	}
 
 	function place() {
@@ -257,9 +272,12 @@
 		const gap = 8;
 		const a = popoverAnchor.getBoundingClientRect();
 		const p = popoverEl.getBoundingClientRect();
+		const lowest = window.innerHeight - gap - p.height;
+		const above = a.top - gap - p.height;
 		let top = a.bottom + gap;
-		if ( top + p.height > window.innerHeight - gap && a.top - gap - p.height > gap ) {
-			top = a.top - gap - p.height;
+		if ( top > lowest ) {
+			// A passage taller than the window: over it, so it stays in view.
+			top = above > gap ? above : lowest;
 		}
 		const left = Math.max( gap, Math.min( a.left, window.innerWidth - p.width - gap ) );
 		popoverEl.style.top = Math.max( gap, top ) + 'px';
@@ -277,26 +295,25 @@
 		} else {
 			popoverEl.classList.remove( 'gadget-blame-popover--open' );
 		}
-		setActive( false );
-		popoverAnchor = null;
+		setAnchor( null );
 	}
 
 	function ensurePopoverEl() {
 		if ( popoverEl ) {
 			return popoverEl;
 		}
-		popoverEl = el( 'div', { class: 'gadget-blame-popover', role: 'dialog', 'aria-label': 'Revision' } );
+		popoverEl = el( 'div', { class: 'gadget-blame-popover', role: 'dialog', 'aria-label': 'Revision', tabindex: '-1' } );
 		if ( 'popover' in popoverEl ) {
 			popoverEl.setAttribute( 'popover', 'auto' );
 			// Light dismissal bypasses hidePopover, so the ring is cleared here.
 			popoverEl.addEventListener( 'toggle', ( e ) => {
 				if ( e.newState === 'closed' ) {
-					setActive( false );
-					popoverAnchor = null;
+					setAnchor( null );
 				}
 			} );
 		} else {
-			document.addEventListener( 'click', ( e ) => {
+			// Before the click, which may be the one that opens it.
+			document.addEventListener( 'pointerdown', ( e ) => {
 				if ( popoverAnchor && !popoverEl.contains( e.target ) && !e.target.closest( '.gadget-blame-w' ) ) {
 					hidePopover();
 				}
@@ -307,6 +324,10 @@
 				}
 			} );
 		}
+		// Its content loads, and rows open and close.
+		if ( window.ResizeObserver ) {
+			new ResizeObserver( place ).observe( popoverEl );
+		}
 		// The anchor is inline text, so it moves with the page.
 		window.addEventListener( 'scroll', place, true );
 		window.addEventListener( 'resize', place );
@@ -314,30 +335,35 @@
 		return popoverEl;
 	}
 
-	function card( rev ) {
-		if ( !rev ) {
-			return [ message( 'notice', [ 'Not written on this page — template or module output.' ] ) ];
-		}
-		const isIp = mw.util.isIPAddress ? mw.util.isIPAddress( rev.user ) : false;
-		const who = rev.user ?
-			link( mw.util.getUrl( ( isIp ? 'Special:Contributions/' : 'User:' ) + rev.user ), rev.user, 'gadget-blame__user' ) :
-			el( 'span', { class: 'gadget-blame__meta', text: HIDDEN } );
-		return [ el( 'div', { class: 'gadget-blame__card' }, [
-			el( 'div', { class: 'gadget-blame__date', text: formatDate( rev.timestamp ) } ),
-			el( 'div', null, [ who ] ),
+	function details( rev ) {
+		return [
 			rev.comment ? el( 'div', { class: 'gadget-blame__summary', text: rev.comment } ) : null,
 			el( 'div', { class: 'gadget-blame__links' }, [
 				link( mw.util.getUrl( 'Special:Diff/' + rev.id ), 'Diff' ),
 				link( mw.util.getUrl( 'Special:PermanentLink/' + rev.id ), 'Revision ' + rev.id )
 			] )
-		] ) ];
+		];
 	}
 
-	function showPopover( anchor, rev ) {
+	function card( rev ) {
+		if ( !rev ) {
+			return message( 'notice', [ 'Not written on this page — template or module output.' ] );
+		}
+		return el( 'div', { class: 'gadget-blame__card' }, [
+			el( 'div', { class: 'gadget-blame__date', text: formatDate( rev.timestamp ) } ),
+			el( 'div', null, [ userLink( rev.user ) ] )
+		].concat( details( rev ) ) );
+	}
+
+	/**
+	 * @param {HTMLElement|Range} anchor
+	 * @param {Node[]} children
+	 */
+	function showPopover( anchor, children ) {
 		const node = ensurePopoverEl();
-		setActive( false );
-		popoverAnchor = anchor;
-		setBody( node, card( rev ) );
+		setAnchor( anchor );
+		node.classList.toggle( 'gadget-blame-popover--passage', anchor instanceof Range );
+		setBody( node, children );
 		if ( node.showPopover ) {
 			if ( node.matches( ':popover-open' ) ) {
 				node.hidePopover();
@@ -346,7 +372,6 @@
 		} else {
 			node.classList.add( 'gadget-blame-popover--open' );
 		}
-		setActive( true );
 		place();
 	}
 
@@ -394,7 +419,7 @@
 						end: Math.min( to, sgm.end ) - sgm.start
 					} );
 				}
-				out.push( { pieces, norm } );
+				out.push( { pieces, norm, block } );
 			}
 			joined = '';
 			segments = [];
@@ -433,21 +458,9 @@
 			const frag = document.createDocumentFragment();
 			const added = [];
 			let pos = 0;
-			let k = 0;
-			while ( k < pieces.length ) {
-				const c = pieces[ k ].c;
-				const key = c ? c.rev : -1;
-				const start = pieces[ k ].start;
-				let end = pieces[ k ].end;
-				let next = k + 1;
-				while ( next < pieces.length ) {
-					const cn = pieces[ next ].c;
-					if ( ( cn ? cn.rev : -1 ) !== key ) {
-						break;
-					}
-					end = pieces[ next ].end;
-					next++;
-				}
+			text.groupRuns( pieces.map( ( { c } ) => c && c.rev ) ).forEach( ( run ) => {
+				const { c, start } = pieces[ run.start ];
+				const { end } = pieces[ run.end - 1 ];
 				if ( start > pos ) {
 					added.push( frag.appendChild( document.createTextNode( s.slice( pos, start ) ) ) );
 				}
@@ -462,8 +475,7 @@
 				}
 				added.push( frag.appendChild( span ) );
 				pos = end;
-				k = next;
-			}
+			} );
 			if ( pos < s.length ) {
 				added.push( frag.appendChild( document.createTextNode( s.slice( pos ) ) ) );
 			}
@@ -561,6 +573,21 @@
 		return n + ' ' + word + ( n === 1 ? '' : 's' );
 	}
 
+	/** What the reader should know before trusting a name. */
+	function caveats( { capped, gaps, alignCapped } ) {
+		const notes = [];
+		if ( capped ) {
+			notes.push( plural( capped, 'revision' ) + ' changed too much to trace word by word' );
+		}
+		if ( gaps ) {
+			notes.push( 'Text older than this history, or from a hidden revision, is credited to the oldest revision that shows it' );
+		}
+		if ( alignCapped ) {
+			notes.push( 'This page and its source differ too much to line up, so nothing could be attributed' );
+		}
+		return notes;
+	}
+
 	function renderLegend( body, stats ) {
 		const rows = stats.authors.slice( 0, PALETTE_SIZE ).map( ( pair, idx ) => legendRow(
 			'gadget-blame-a' + idx,
@@ -579,15 +606,7 @@
 		if ( stats.reused ) {
 			notes.push( plural( stats.reused, 'revision' ) + ' restored an earlier version' );
 		}
-		if ( stats.capped ) {
-			notes.push( plural( stats.capped, 'revision' ) + ' changed too much to trace word by word' );
-		}
-		if ( stats.gaps ) {
-			notes.push( 'text older than this history, or from a hidden revision, is credited to the oldest revision that shows it' );
-		}
-		if ( stats.alignCapped ) {
-			notes.push( 'this page and its source differ too much to line up, so nothing could be attributed' );
-		}
+		notes.push( ...caveats( stats ) );
 		rows.push( el( 'div', {
 			class: 'gadget-blame__footer',
 			text: notes.join( '. ' ) + '. Click a word for its revision, or tab into the text and use the arrow keys.'
@@ -597,12 +616,13 @@
 
 	// One revision at a time: only the previous token stream is ever needed, and
 	// holding every stream at once runs to hundreds of megabytes.
-	async function buildOrigins( revs, body, token ) {
+	async function buildOrigins( revs ) {
 		const pageName = config.wgPageName.replace( /_/g, ' ' );
 		const blamer = text.makeBlamer(
 			text.duplicateSha1s( revs.map( ( r ) => r.sha1 ) ),
 			MAX_D_REVISION
 		);
+		const words = ( r ) => text.tokenize( text.wikitextToText( r.text, { pageName } ) );
 		const intern = text.makeInterner();
 		let reused = 0;
 		let slice = performance.now();
@@ -611,18 +631,106 @@
 			if ( blamer.reuse( r.sha1 ) ) {
 				reused++;
 			} else {
-				blamer.push( intern( text.tokenize( text.wikitextToText( r.text, { pageName } ) ) ), i, r.sha1 );
+				blamer.push( intern( words( r ) ), i, r.sha1 );
 			}
 			if ( performance.now() - slice > SLICE_MS ) {
-				loading( body, 'Blaming ' + ( i + 1 ) + ' of ' + revs.length + ' revisions…' );
+				waiting.forEach( ( body ) => loading( body, 'Blaming ' + ( i + 1 ) + ' of ' + revs.length + ' revisions…' ) );
 				await tick();
-				if ( token !== page.token ) {
-					return null;
-				}
 				slice = performance.now();
 			}
 		}
-		return { intern, origins: blamer.origins, stream: blamer.stream, capped: blamer.capped, reused };
+		// A fresh interner: the other one keeps the text of the whole history alive.
+		const internLast = text.makeInterner();
+		return {
+			intern: internLast,
+			stream: internLast( words( revs[ revs.length - 1 ] ) ),
+			origins: blamer.origins,
+			capped: blamer.capped,
+			reused
+		};
+	}
+
+	/**
+	 * @param {number} revision
+	 * @return {Promise<Object|null>} who wrote each word of the page's source; null
+	 *  when no revision can be read
+	 */
+	async function blameSource( revision ) {
+		const visible = ( await loadHistory() ).filter( ( r ) => r.id <= ( revision || Infinity ) );
+		const revs = visible.filter( ( r ) => r.text !== null );
+		if ( !revs.length ) {
+			return null;
+		}
+		// Text this history cannot account for: revisions hidden inside it, or a
+		// history not starting at the page's creation.
+		const gaps = ( visible.length - revs.length ) + ( revs[ 0 ].parentid > 0 ? 1 : 0 );
+		const built = await buildOrigins( revs );
+		// Tens of megabytes on a long history; only popover metadata is kept.
+		revs.forEach( ( r ) => {
+			r.text = null;
+		} );
+		return Object.assign( built, { revs, gaps } );
+	}
+
+	/**
+	 * The page's blame, from memory when it was worked out before.
+	 *
+	 * @param {HTMLElement} body shows the progress
+	 * @return {Promise<Object|null>} see blameSource()
+	 */
+	function loadBlame( body ) {
+		// Read here, because an edit saved without a reload changes it.
+		const revision = mw.config.get( 'wgRevisionId' ) || mw.config.get( 'wgCurRevisionId' );
+		if ( !blamed || blamed.revision !== revision ) {
+			const entry = { revision, promise: blameSource( revision ) };
+			entry.promise.catch( () => {
+				if ( blamed === entry ) {
+					blamed = null;
+				}
+			} );
+			blamed = entry;
+		}
+		loading( body, 'Fetching history…' );
+		waiting.add( body );
+		return blamed.promise.finally( () => waiting.delete( body ) );
+	}
+
+	/**
+	 * Lines the page's words up with its source.
+	 *
+	 * @param {Object} source from blameSource()
+	 * @return {{tokens: Object[], revs: Array<Object|null>, authors: Array, colours: Map, alignCapped: boolean}}
+	 *  revs has the revision that wrote each token, null for template output
+	 */
+	function align( source ) {
+		// The nodes are different ones once the page is painted, the words are not.
+		const tokens = renderedTokens( contentRoot() );
+		const norms = tokens.map( ( t ) => t.norm );
+		const key = norms.join( ' ' );
+		if ( !source.aligned || source.aligned.key !== key ) {
+			const stats = {};
+			const map = text.dropPunctuationOnlyRuns(
+				text.diffMap( source.stream, source.intern( norms ), MAX_D_ALIGN, stats ),
+				norms
+			);
+			const revs = Array.from( map, ( w ) => ( w < 0 ? null : source.revs[ source.origins[ w ] ] ) );
+			const counts = new Map();
+			revs.forEach( ( r ) => {
+				if ( r ) {
+					const u = r.user || HIDDEN;
+					counts.set( u, ( counts.get( u ) || 0 ) + 1 );
+				}
+			} );
+			const authors = Array.from( counts.entries() ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] );
+			const colours = new Map();
+			authors.forEach( ( pair, idx ) => colours.set( pair[ 0 ], idx < PALETTE_SIZE ? String( idx ) : 'x' ) );
+			source.aligned = { key, revs, authors, colours, alignCapped: !!stats.capped };
+		}
+		return Object.assign( { tokens }, source.aligned );
+	}
+
+	function unreadable() {
+		return message( 'warning', [ 'No readable revisions to blame on this page.' ] );
 	}
 
 	async function blamePage() {
@@ -630,77 +738,38 @@
 			turnOff();
 			return;
 		}
-		const root = contentRoot();
-		if ( !root ) {
+		if ( !contentRoot() ) {
 			return;
 		}
 		page.on = true;
 		const token = ++page.token;
 		const body = openLegend();
-		loading( body, 'Fetching history…' );
 		try {
-			const all = await loadHistory();
+			const source = await loadBlame( body );
 			if ( token !== page.token ) {
 				return;
 			}
-			const upTo = config.wgRevisionId || config.wgCurRevisionId || Infinity;
-			const visible = all.filter( ( r ) => r.id <= upTo );
-			const revs = visible.filter( ( r ) => r.text !== null );
-			if ( !revs.length ) {
-				setBody( body, [ message( 'warning', [ 'No readable revisions to blame on this page.' ] ) ] );
+			if ( !source ) {
+				setBody( body, [ unreadable() ] );
 				return;
 			}
-			// Text this history cannot account for: revisions hidden inside it, or a
-			// history not starting at the page's creation.
-			const gaps = ( visible.length - revs.length ) + ( revs[ 0 ].parentid > 0 ? 1 : 0 );
-			const built = await buildOrigins( revs, body, token );
-			if ( !built ) {
-				return;
-			}
-			const toks = renderedTokens( root );
-			const alignStats = {};
-			const norms = toks.map( ( t ) => t.norm );
-			const map = text.dropPunctuationOnlyRuns(
-				text.diffMap( built.stream, built.intern( norms ), MAX_D_ALIGN, alignStats ),
-				norms
-			);
-			const counts = new Map();
-			let aligned = 0;
-			for ( let k = 0; k < toks.length; k++ ) {
-				if ( map[ k ] >= 0 ) {
-					aligned++;
-					const u = revs[ built.origins[ map[ k ] ] ].user || HIDDEN;
-					counts.set( u, ( counts.get( u ) || 0 ) + 1 );
-				}
-			}
-			const authors = Array.from( counts.entries() ).sort( ( a, b ) => b[ 1 ] - a[ 1 ] );
-			const cls = new Map();
-			authors.forEach( ( pair, idx ) => cls.set( pair[ 0 ], idx < PALETTE_SIZE ? String( idx ) : 'x' ) );
-			page.revById = new Map( revs.map( ( r ) => [ r.id, r ] ) );
-			paint( toks, ( k ) => {
-				const w = map[ k ];
-				if ( w < 0 ) {
-					return null;
-				}
-				const r = revs[ built.origins[ w ] ];
-				return { cls: cls.get( r.user || HIDDEN ), rev: r.id, who: r.user || HIDDEN };
+			const { tokens, revs, authors, colours, alignCapped } = align( source );
+			page.revById = new Map( source.revs.map( ( r ) => [ r.id, r ] ) );
+			paint( tokens, ( k ) => {
+				const r = revs[ k ];
+				return r && { cls: colours.get( r.user || HIDDEN ), rev: r.id, who: r.user || HIDDEN };
 			} );
-			setTabStop( toks.length ? contentRoot().querySelector( '.gadget-blame-w' ) : null );
+			setTabStop( tokens.length ? contentRoot().querySelector( '.gadget-blame-w' ) : null );
 			renderLegend( body, {
 				authors,
-				total: toks.length,
-				template: toks.length - aligned,
-				revisions: revs.length,
-				reused: built.reused,
-				capped: built.capped,
-				alignCapped: !!alignStats.capped,
-				gaps
+				total: tokens.length,
+				template: revs.filter( ( r ) => !r ).length,
+				revisions: source.revs.length,
+				reused: source.reused,
+				capped: source.capped,
+				alignCapped,
+				gaps: source.gaps
 			} );
-			// Tens of megabytes on a long history; only popover metadata is kept.
-			revs.forEach( ( r ) => {
-				r.text = null;
-			} );
-			historyPromise = null;
 		} catch ( err ) {
 			if ( token === page.token ) {
 				renderError( body, err );
@@ -708,10 +777,138 @@
 		}
 	}
 
+	/**
+	 * @param {Object} first token from renderedTokens()
+	 * @param {Object} last
+	 * @return {Range}
+	 */
+	function rangeOf( first, last ) {
+		const range = document.createRange();
+		const end = last.pieces[ last.pieces.length - 1 ];
+		range.setStart( first.pieces[ 0 ].node, first.pieces[ 0 ].start );
+		range.setEnd( end.node, end.end );
+		return range;
+	}
+
+	/**
+	 * @param {Range} range
+	 * @return {number[]} which of the page's words are in it, whole or in part
+	 */
+	function wordsIn( range ) {
+		// No Range for each word: every later change to the page updates live ranges.
+		const hits = new Map();
+		const inside = ( { node, start, end } ) => {
+			if ( !hits.has( node ) ) {
+				hits.set( node, range.intersectsNode( node ) );
+			}
+			return hits.get( node ) &&
+				( node !== range.startContainer || end > range.startOffset ) &&
+				( node !== range.endContainer || start < range.endOffset );
+		};
+		const picked = [];
+		renderedTokens( contentRoot() ).forEach( ( t, k ) => {
+			if ( t.pieces.some( inside ) ) {
+				picked.push( k );
+			}
+		} );
+		return picked;
+	}
+
+	/**
+	 * @param {Object[]} tokens from renderedTokens()
+	 * @return {string} the start of their text, within the first block
+	 */
+	function quote( tokens ) {
+		const inBlock = tokens.slice( 0, QUOTE_WORDS ).filter( ( t ) => t.block === tokens[ 0 ].block );
+		const copy = rangeOf( inBlock[ 0 ], inBlock[ inBlock.length - 1 ] ).cloneContents();
+		copy.querySelectorAll( UNPAINTED ).forEach( ( n ) => n.remove() );
+		return copy.textContent.replace( /\s+/g, ' ' ).trim();
+	}
+
+	function passageRow( rev, words, colour ) {
+		const head = [
+			el( 'span', { class: 'gadget-blame__quote', text: '“' + words + '”' } ),
+			el( 'span', { class: 'gadget-blame__by' }, [
+				el( 'span', { class: 'gadget-blame-swatch ' + ( rev ? 'gadget-blame-a' + colour : 'gadget-blame-w--template' ) } ),
+				el( 'span', { text: rev ? rev.user || HIDDEN : 'Template output' } ),
+				rev && el( 'span', { class: 'gadget-blame__meta', text: formatDate( rev.timestamp ) } )
+			] )
+		];
+		return rev ?
+			el( 'details', { class: 'gadget-blame__part', name: 'gadget-blame-part' }, [ el( 'summary', null, head ) ].concat( details( rev ) ) ) :
+			el( 'div', { class: 'gadget-blame__part' }, head );
+	}
+
+	/**
+	 * @param {number[]} picked from wordsIn()
+	 * @param {Object} source from blameSource()
+	 * @param {Object} aligned from align()
+	 * @return {Node[]} a card when one revision wrote the passage, else a row for each part
+	 */
+	function passageContent( picked, source, { tokens, revs, colours, alignCapped } ) {
+		// Punctuation alone would be a row of its own, or cut one in two.
+		const parts = text.groupRuns( picked.map( ( k ) => ( text.WORD_CHAR.test( tokens[ k ].norm ) ? revs[ k ] : undefined ) ) );
+		const content = [];
+		if ( parts.length > 1 ) {
+			parts.slice( 0, MAX_PARTS ).forEach( ( { origin, start, end } ) => content.push( passageRow(
+				origin,
+				quote( picked.slice( start, end ).map( ( k ) => tokens[ k ] ) ),
+				origin && colours.get( origin.user || HIDDEN )
+			) ) );
+			if ( parts.length > MAX_PARTS ) {
+				content.push( el( 'div', { class: 'gadget-blame__meta', text: plural( parts.length - MAX_PARTS, 'more part' ) + ' not shown.' } ) );
+			}
+		} else if ( !alignCapped ) {
+			content.push( card( parts.length ? parts[ 0 ].origin : null ) );
+		}
+		const notes = caveats( { capped: source.capped, gaps: source.gaps, alignCapped } );
+		if ( notes.length ) {
+			content.push( el( 'div', { class: 'gadget-blame__note', text: notes.join( '. ' ) + '.' } ) );
+		}
+		return content;
+	}
+
+	function blamePageButton() {
+		const button = el( 'button', { type: 'button', class: 'gadget-blame__whole', text: 'Blame this page' } );
+		button.addEventListener( 'click', () => {
+			hidePopover();
+			blamePage();
+		} );
+		return el( 'div', { class: 'gadget-blame__more' }, [ button ] );
+	}
+
+	/** Who wrote the selected text, without painting the page. */
+	async function blamePassage( range ) {
+		showPopover( range, [] );
+		popoverEl.focus( { preventScroll: true } );
+		try {
+			// By number, because painting the page meanwhile replaces the nodes in range.
+			const picked = wordsIn( range );
+			const source = await loadBlame( popoverEl );
+			// The reader may have closed it, or opened it for other text.
+			if ( popoverAnchor !== range ) {
+				return;
+			}
+			if ( !source ) {
+				setBody( popoverEl, [ unreadable() ] );
+				return;
+			}
+			const aligned = align( source );
+			setBody( popoverEl, passageContent( picked, source, aligned ).concat( page.on ? [] : blamePageButton() ) );
+			if ( picked.length ) {
+				setAnchor( rangeOf( aligned.tokens[ picked[ 0 ] ], aligned.tokens[ picked[ picked.length - 1 ] ] ) );
+			}
+		} catch ( err ) {
+			if ( popoverAnchor === range ) {
+				renderError( popoverEl, err );
+			}
+		}
+	}
+
 	function openRun( w ) {
 		setTabStop( w );
 		const id = w.getAttribute( 'data-gadget-blame-revid' );
-		showPopover( w, id === null ? null : page.revById.get( Number( id ) ) );
+		showPopover( w, [ card( id === null ? null : page.revById.get( Number( id ) ) ) ] );
 	}
 
 	// While blame is on, a run inside a link opens its revision instead of
@@ -724,7 +921,10 @@
 		if ( w.closest( 'a' ) ) {
 			e.preventDefault();
 		}
-		openRun( w );
+		// Selecting text ends with a click too.
+		if ( getSelection().isCollapsed ) {
+			openRun( w );
+		}
 	} );
 
 	document.addEventListener( 'keydown', ( e ) => {
@@ -751,4 +951,13 @@
 			blamePage();
 		} );
 	}
+
+	register( {
+		label: 'Blame',
+		title: 'See who wrote this',
+		// The markup Citizen renders for its own icons.
+		icon: el( 'span', { class: 'citizen-ui-icon mw-ui-icon-userAvatar mw-ui-icon-wikimedia-userAvatar' } ),
+		order: 20,
+		run: blamePassage
+	} );
 }() );

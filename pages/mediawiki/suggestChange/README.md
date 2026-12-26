@@ -8,12 +8,12 @@ Adds a "Suggest a change" button to articles and beside text the reader selects,
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestChange[ResourceLoader|default|namespaces=0|actions=view|dependencies=mediawiki.util,mediawiki.page.ready]|suggestChange.js|suggestChange.css
+* suggestChange[ResourceLoader|default|namespaces=0|actions=view|dependencies=ext.gadget.selectionChips,mediawiki.util]|suggestChange.js
 ```
 
 Before you use it:
 
-- Install [Gadget-suggestChangeDialog](../suggestChangeDialog) and [Gadget-suggestChangeCore](../suggestChangeCore) too, and [Gadget-suggestChangeReview](../suggestChangeReview) for the people who answer suggestions.
+- Install [Gadget-selectionChips](../selectionChips), [Gadget-suggestChangeDialog](../suggestChangeDialog) and [Gadget-suggestChangeCore](../suggestChangeCore) too, and [Gadget-suggestChangeReview](../suggestChangeReview) for the people who answer suggestions.
 - With this line everyone gets the button on every article. Logged-in users can turn it off in their preferences, where `MediaWiki:Gadget-suggestChange` is its description.
 - Add `categories=` to limit it to the articles in some categories.
 - The page button goes in the `p-views` menu. The icons need the Citizen skin; other skins show the label only.

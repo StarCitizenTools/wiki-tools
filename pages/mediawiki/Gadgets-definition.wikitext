@@ -1,6 +1,6 @@
 == browsing ==
 * Navigation-Popups[ResourceLoader|dependencies=mediawiki.api,mediawiki.user,mediawiki.util,user.options,mediawiki.jqueryMsg|type=general]|Navigation-Popups.js|Navigation-Popups.css
-* blame[ResourceLoader|default|package|dependencies=mediawiki.util,mediawiki.api,mediawiki.page.ready|rights=verified-edit]|blame.js|blame-text.js|blame.css
+* blame[ResourceLoader|default|package|dependencies=ext.gadget.selectionChips,mediawiki.util,mediawiki.api,mediawiki.page.ready|rights=verified-edit]|blame.js|blame-text.js|blame.css
 
 == editing ==
 * instantDiffs [ResourceLoader|default|dependencies=site,mediawiki.api,mediawiki.util,mediawiki.storage,mediawiki.notification,mediawiki.Title,oojs|rights=viewmywatchlist]|instantDiffs-config.js|instantDiffs.js|instantDiffs-citizen.css
@@ -17,8 +17,10 @@
 * dimensions[ResourceLoader|default|hidden|package|categories=Pages using dimensions gadget|codexIcons=cdxIconFullscreen]|dimensions.js|dimensions.css
 * dimensionsDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.orbitCamera|codexIcons=cdxIconAdd,cdxIconCheck,cdxIconClose,cdxIconNext,cdxIconPrevious,cdxIconSearch]|dimensionsDialog.js|dimensions-geometry.js|dimensions-spaces.js|dimensionsDialog.css
 * orbitCamera[ResourceLoader|hidden|package]|orbitCamera.js|orbitCamera-math.js
+== selection ==
+* selectionChips[ResourceLoader|hidden|package|dependencies=mediawiki.page.ready,mediawiki.util]|selectionChips.js|selectionChips.css
 == suggestions ==
-* suggestChange[ResourceLoader|default|namespaces=0|actions=view|dependencies=mediawiki.util,mediawiki.page.ready]|suggestChange.js|suggestChange.css
-* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
+* suggestChange[ResourceLoader|default|namespaces=0|actions=view|dependencies=ext.gadget.selectionChips,mediawiki.util]|suggestChange.js
+* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,ext.gadget.selectionChips,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
 * suggestChangeReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestChangeCore,mediawiki.api,mediawiki.Title]|suggestChangeReview.js|suggestChangeReview-wikitext.js|suggestChangeReview.css
 * suggestChangeCore[ResourceLoader|hidden|package|dependencies=mediawiki.api]|suggestChangeCore.js|suggestChangeCore.css

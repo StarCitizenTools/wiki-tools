@@ -8,12 +8,12 @@ Suggestion mode, opened by [Gadget-suggestChange](../suggestChange). The reader 
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
+* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,ext.gadget.selectionChips,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
 ```
 
 Before you use it:
 
-- Install [Gadget-suggestChangeCore](../suggestChangeCore).
+- Install [Gadget-suggestChangeCore](../suggestChangeCore) and [Gadget-selectionChips](../selectionChips).
 - Optional: install [Gadget-Confetti](../Confetti) for a burst of confetti when a suggestion is sent. It is skipped for readers who ask their device for less motion.
 - Install [Template:Suggested change](../../template/Suggested%20change), which displays the suggestion.
 - Check that your version of [Extension:Gadgets](https://www.mediawiki.org/wiki/Extension:Gadgets) supports the `codexIcons` option.

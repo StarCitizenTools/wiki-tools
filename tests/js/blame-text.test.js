@@ -287,3 +287,15 @@ test( 'makeBlamer: counts revisions whose diff hit the cap', () => {
 		{ sha1: 'b', text: 'one two four' }
 	], 100 ).capped, 0 );
 } );
+
+test( 'groupRuns: joins one origin across undefined words, and keeps null apart', () => {
+	const a = { id: 1 };
+	const b = { id: 2 };
+	assert.deepEqual( T.groupRuns( [ undefined, a, a, undefined, a, b, null, null, b ] ), [
+		{ origin: a, start: 1, end: 5 },
+		{ origin: b, start: 5, end: 6 },
+		{ origin: null, start: 6, end: 8 },
+		{ origin: b, start: 8, end: 9 }
+	] );
+	assert.deepEqual( T.groupRuns( [ undefined ] ), [] );
+} );

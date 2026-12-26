@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const T = require( '../../pages/mediawiki/suggestChangeDialog/Gadget-suggestChange-text.js' );
+const T = require( '../../pages/mediawiki/suggestDialog/Gadget-suggest-text.js' );
 
 const draft = ( extra ) => Object.assign( {
 	quote: 'specially designed Pisces snub',

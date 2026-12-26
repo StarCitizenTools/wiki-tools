@@ -1,28 +1,28 @@
 /*
- * Gadget: suggestChangeDialog — suggestion mode's message, form and highlight.
+ * Gadget: suggestDialog — suggestion mode's message, form and highlight.
  *
- * [[MediaWiki:Gadget-suggestChangeDialog.js]]
- * [[MediaWiki:Gadget-suggestChange-text.js]]
- * [[MediaWiki:Gadget-suggestChangeDialog.css]]
+ * [[MediaWiki:Gadget-suggestDialog.js]]
+ * [[MediaWiki:Gadget-suggest-text.js]]
+ * [[MediaWiki:Gadget-suggestDialog.css]]
  */
 
-::highlight( gadget-suggestchange ) {
+::highlight( gadget-suggest ) {
 	background-color: oklch( 0.85 0.15 95 / 0.5 );
 }
 
-.gadget-suggestchange-picking {
+.gadget-suggest-picking {
 	cursor: text;
 }
 
 /* A selection cannot start on a link, and a double click would follow it. Links
  * within the page still work, since a passage may be behind a tab. */
-.gadget-suggestchange-picking a:not( [ href^='#' ] ) {
+.gadget-suggest-picking a:not( [ href^='#' ] ) {
 	pointer-events: none;
 }
 
 /* Everything sits in this layer, so boxes scroll with the passage they belong
  * to and never move the article. */
-.gadget-suggestchange-layer {
+.gadget-suggest-layer {
 	position: absolute;
 	top: 0;
 	left: 0;
@@ -31,52 +31,52 @@
 	line-height: var( --line-height-small, 1.375rem );
 }
 
-.gadget-suggestchange-layer [ hidden ] {
+.gadget-suggest-layer [ hidden ] {
 	display: none;
 }
 
 /* The same fade as the button beside selected text. The message is centred with
  * transform, so the movement is in translate. */
-.gadget-suggestchange-layer > * {
+.gadget-suggest-layer > * {
 	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete;
 }
 
-.gadget-suggestchange-layer > [ hidden ] {
+.gadget-suggest-layer > [ hidden ] {
 	opacity: 0;
 	translate: 0 4px;
 	pointer-events: none;
 }
 
 /* It opens under the passage, so it comes from there. */
-.gadget-suggestchange-layer > .gadget-suggestchange-card[ hidden ] {
+.gadget-suggest-layer > .gadget-suggest-card[ hidden ] {
 	translate: 0 -4px;
 }
 
 @starting-style {
-	.gadget-suggestchange-layer > :not( [ hidden ] ) {
+	.gadget-suggest-layer > :not( [ hidden ] ) {
 		opacity: 0;
 		translate: 0 4px;
 	}
 
-	.gadget-suggestchange-layer > .gadget-suggestchange-card:not( [ hidden ] ) {
+	.gadget-suggest-layer > .gadget-suggest-card:not( [ hidden ] ) {
 		translate: 0 -4px;
 	}
 }
 
 @media ( prefers-reduced-motion: reduce ) {
-	.gadget-suggestchange-layer > * {
+	.gadget-suggest-layer > * {
 		transition: none;
 	}
 }
 
-.gadget-suggestchange-pill {
+.gadget-suggest-pill {
 	position: absolute;
 	white-space: nowrap;
 	box-shadow: var( --box-shadow-drop-medium, 0 2px 8px rgba( 0, 0, 0, 0.25 ) );
 }
 
-.gadget-suggestchange-card,
-.gadget-suggestchange-toast {
+.gadget-suggest-card,
+.gadget-suggest-toast {
 	box-sizing: border-box;
 	background-color: var( --background-color-base, #fff );
 	border: 1px solid var( --border-color-base, #a2a9b1 );
@@ -85,18 +85,18 @@
 }
 
 /* The same look as the blame gadget's panel and popover. */
-.gadget-suggestchange-card {
+.gadget-suggest-card {
 	position: absolute;
 	width: min( 22rem, calc( 100vw - 24px ) );
 	/* Clear of a sticky header when it is scrolled into view. */
 	scroll-margin: 72px 0 12px;
 }
 
-.gadget-suggestchange-card:focus {
+.gadget-suggest-card:focus {
 	outline: 0;
 }
 
-.gadget-suggestchange-header {
+.gadget-suggest-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -105,11 +105,11 @@
 	border-bottom: 1px solid var( --border-color-subtle, #c8ccd1 );
 }
 
-.gadget-suggestchange-header .gadget-suggestchange-button.cdx-button:not( :hover ) {
+.gadget-suggest-header .gadget-suggest-button.cdx-button:not( :hover ) {
 	color: var( --color-subtle, #54595d );
 }
 
-.gadget-suggestchange-layer .gadget-suggestchange-title {
+.gadget-suggest-layer .gadget-suggest-title {
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -120,21 +120,21 @@
 }
 
 /* The first label or paragraph adds the other 8px at the top. */
-.gadget-suggestchange-body {
+.gadget-suggest-body {
 	padding: 8px 16px 16px;
 }
 
-.gadget-suggestchange-body p {
+.gadget-suggest-body p {
 	margin-top: 8px;
 }
 
-.gadget-suggestchange-body .gadget-suggestchange-footer {
+.gadget-suggest-body .gadget-suggest-footer {
 	margin-top: 16px;
 	padding-top: 8px;
 	border-top: 1px solid var( --border-color-subtle, #c8ccd1 );
 }
 
-.gadget-suggestchange-diff {
+.gadget-suggest-diff {
 	padding: 8px;
 	max-height: 12rem;
 	overflow: auto;
@@ -143,22 +143,22 @@
 	overflow-wrap: anywhere;
 }
 
-.gadget-suggestchange-diff del + ins {
+.gadget-suggest-diff del + ins {
 	margin-inline-start: 4px;
 }
 
-.gadget-suggestchange-diff ins {
+.gadget-suggest-diff ins {
 	background-color: var( --background-color-success-subtle, #dff2eb );
 	color: var( --color-success, #177860 );
 	text-decoration: none;
 }
 
-.gadget-suggestchange-diff del {
+.gadget-suggest-diff del {
 	background-color: var( --background-color-error-subtle, #ffe9e5 );
 	color: var( --color-error, #bf3c2c );
 }
 
-.gadget-suggestchange-sources {
+.gadget-suggest-sources {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px 16px;
@@ -168,14 +168,14 @@
 	border: 0;
 }
 
-.gadget-suggestchange-sources .gadget-suggestchange-label {
+.gadget-suggest-sources .gadget-suggest-label {
 	margin-top: 0;
 	padding: 0;
 	color: inherit;
 	font-size: inherit;
 }
 
-.gadget-suggestchange-choice {
+.gadget-suggest-choice {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -183,7 +183,7 @@
 	cursor: pointer;
 }
 
-.gadget-suggestchange-toast {
+.gadget-suggest-toast {
 	position: fixed;
 	bottom: 24px;
 	left: 50%;
@@ -196,19 +196,19 @@
 	transform: translateX( -50% );
 }
 
-.gadget-suggestchange-toast .gadget-suggestchange-button {
+.gadget-suggest-toast .gadget-suggest-button {
 	flex: none;
 }
 
 /* Several skins put a fixed navigation bar along the bottom edge when narrow. */
 @media ( max-width: 640px ) {
-	.gadget-suggestchange-toast {
+	.gadget-suggest-toast {
 		bottom: 76px;
 	}
 }
 
 @media ( pointer: coarse ) {
-	.gadget-suggestchange-choice {
+	.gadget-suggest-choice {
 		min-height: 44px;
 	}
 }

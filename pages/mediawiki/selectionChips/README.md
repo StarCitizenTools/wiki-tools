@@ -1,37 +1,37 @@
 # Gadget-selectionChips
 
-A small bar beside selected article text, with one button for each gadget that registers one. It shows nothing by itself; [Gadget-suggestChange](../suggestChange) and [Gadget-blame](../blame) use it.
+A small bar beside selected article text, with one button for each gadget that registers one. It shows nothing by itself; [Gadget-suggest](../suggest) and [Gadget-blame](../blame) use it when it is installed.
 
 ## Installation
 
-1. Copy each `Gadget-*` file in this directory to the `MediaWiki:` page with the same name.
+1. Copy each `Gadget-*` file in this directory to the `MediaWiki:` page with the same name. The exception is `Gadget-selectionChips.wikitext`, which goes to `MediaWiki:Gadget-selectionChips`: it is the description readers see in their preferences.
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* selectionChips[ResourceLoader|hidden|package|dependencies=mediawiki.page.ready,mediawiki.util]|selectionChips.js|selectionChips.css
+* selectionChips[ResourceLoader|default|actions=view|dependencies=mediawiki.page.ready,mediawiki.util]|selectionChips.js|selectionChips.css
 ```
+
+The icons are sized for the Citizen skin's own icon markup.
 
 ## Usage
 
-Add `ext.gadget.selectionChips` to your gadget's `dependencies=`, then:
-
 ```js
-require( 'ext.gadget.selectionChips' ).register( {
+mw.hook( 'selectionChips.ready' ).add( ( chips ) => chips.register( {
   label: 'Suggest',
   title: 'Suggest a change',
   icon: iconElement,
   order: 10,
   oneBlock: true,
   run: ( range ) => {}
-} );
+} ) );
 ```
+
+It does not matter which gadget loads first, and your gadget needs no dependency on this one. Without the bar the callback never runs, so give readers another way to reach the same tool.
 
 - `order` decides the place in the bar, lowest first. Suggest uses 10 and Blame 20.
 - `oneBlock` is optional. It leaves the button out when the text spans more than one paragraph, list item or cell.
 - `run` gets a copy of the selected range. The selection itself is cleared before it runs.
-- Call `pause( true )` while your gadget has its own use for selected text, and `pause( false )` after. No button shows in between.
-- `keepSelection( element )` stops a press on your own button from clearing the selection.
-- `ROOT_SELECTOR` and `SKIP_SELECTOR` are exported too: the article's element, and the parts inside it that do not count as its text.
+- Call `chips.pause( true )` while your gadget has its own use for selected text, and `chips.pause( false )` after. No button shows in between.
 
 ## Gotchas
 

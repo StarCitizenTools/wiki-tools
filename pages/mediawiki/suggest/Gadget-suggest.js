@@ -1,18 +1,17 @@
 /*
- * Gadget: suggestChange — a "Suggest a change" button on articles, and the same
- * button beside text the reader selects, for readers who spot a mistake but
+ * Gadget: suggest — a "Suggest change" button on articles, and in the selection bar
+ * where the selectionChips gadget is on, for readers who spot a mistake but
  * would rather not edit. This part only adds the buttons: picking a passage,
- * the form and sending it are the hidden suggestChangeDialog gadget, loaded on
+ * the form and sending it are the hidden suggestDialog gadget, loaded on
  * the first click, so readers who never use it download a few lines of script.
  *
- * [[MediaWiki:Gadget-suggestChange.js]]
+ * [[MediaWiki:Gadget-suggest.js]]
  */
 ( function () {
 	'use strict';
 
-	const { keepSelection, register } = require( 'ext.gadget.selectionChips' );
-	const DIALOG = 'ext.gadget.suggestChangeDialog';
-	const LABEL = 'Suggest a change';
+	const DIALOG = 'ext.gadget.suggestDialog';
+	const LABEL = 'Suggest change';
 	const LOAD_TIMEOUT = 10000;
 
 	const config = mw.config.get( [ 'wgArticleId', 'wgRevisionId', 'wgCurRevisionId', 'wgDiffNewId' ] );
@@ -30,7 +29,7 @@
 	}
 
 	$( () => {
-		const item = mw.util.addPortletLink( 'p-views', '#', LABEL, 'ca-suggest-change', 'Point out a mistake without editing the page' );
+		const item = mw.util.addPortletLink( 'p-views', '#', LABEL, 'ca-suggest', 'Suggest a change without editing the page' );
 		if ( !item ) {
 			return;
 		}
@@ -61,7 +60,9 @@
 				loading = false;
 			} );
 		};
-		keepSelection( link );
+		// Pressing the button must not clear the passage the reader selected.
+		link.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
+		link.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
 		link.addEventListener( 'click', ( event ) => {
 			event.preventDefault();
 			open();
@@ -73,13 +74,13 @@
 				link.click();
 			}
 		} );
-		register( {
+		mw.hook( 'selectionChips.ready' ).add( ( chips ) => chips.register( {
 			label: 'Suggest',
 			title: LABEL,
 			icon: icon(),
 			order: 10,
 			oneBlock: true,
 			run: open
-		} );
+		} ) );
 	} );
 }() );

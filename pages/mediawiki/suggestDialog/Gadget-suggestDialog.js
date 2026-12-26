@@ -1,23 +1,25 @@
 /*
- * Gadget: suggestChangeDialog — suggestion mode: the reader picks a passage,
+ * Gadget: suggestDialog — suggestion mode: the reader picks a passage,
  * says what it should be, and the suggestion becomes a topic on the article's
- * talk page. Hidden; the suggestChange gadget loads it on the first click.
+ * talk page. Hidden; the suggest gadget loads it on the first click.
  * Exports toggle( opener, range ).
  *
- * [[MediaWiki:Gadget-suggestChangeDialog.js]]
- * [[MediaWiki:Gadget-suggestChange-text.js]]
- * [[MediaWiki:Gadget-suggestChangeDialog.css]]
+ * [[MediaWiki:Gadget-suggestDialog.js]]
+ * [[MediaWiki:Gadget-suggest-text.js]]
+ * [[MediaWiki:Gadget-suggestDialog.css]]
  */
 ( function () {
 	'use strict';
 
-	const text = require( './suggestChange-text.js' );
+	const text = require( './suggest-text.js' );
 	const icons = require( './icons.json' );
-	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestChangeCore' );
-	const { keepSelection, pause, ROOT_SELECTOR, SKIP_SELECTOR } = require( 'ext.gadget.selectionChips' );
+	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestCore' );
 	const teleportTarget = require( 'mediawiki.page.ready' ).teleportTarget;
 
-	const P = 'gadget-suggestchange';
+	const P = 'gadget-suggest';
+	// A talk page header has a .mw-parser-output of its own inside #mw-content-text.
+	const ROOT_SELECTOR = '#mw-content-text > .mw-parser-output';
+	const SKIP_SELECTOR = 'style, script, sup.reference, .mw-editsection, .mw-cite-backlink, [aria-hidden="true"]';
 	// This wiki's template and module components all use t- classes.
 	const TEMPLATE_SELECTOR = '[class^="t-"], [class*=" t-"]';
 	// Long enough for a double or triple click to finish selecting.
@@ -206,7 +208,9 @@
 		const pill = button( '', () => openSelection(), 'primary' );
 		pill.classList.add( `${ P }-pill` );
 		pill.hidden = true;
-		keepSelection( pill );
+		// Pressing the button must not clear the selection it acts on.
+		pill.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
+		pill.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
 		const card = el( 'div', { class: `${ P }-card`, role: 'dialog', 'aria-labelledby': `${ P }-title`, tabindex: -1, hidden: true } );
 		const layer = el( 'div', { class: `${ P }-layer` }, pill, card, toast );
 		teleportTarget.append( layer );
@@ -454,7 +458,7 @@
 			ui.pill.hidden = !picked || ( pointer === 'mouse' && !picked.crossesBlocks );
 			if ( !ui.pill.hidden ) {
 				ui.pill.disabled = !!picked.crossesBlocks;
-				ui.pill.textContent = picked.crossesBlocks ? 'Select within one paragraph' : 'Suggest a change';
+				ui.pill.textContent = picked.crossesBlocks ? 'Select within one paragraph' : 'Suggest change';
 				place( ui.pill, getSelection().getRangeAt( 0 ) );
 			}
 		}, 150 );
@@ -486,6 +490,11 @@
 		window[ method ]( 'resize', onResize );
 	}
 
+	/** The selection bar, if there is one, would offer its buttons for the same text. */
+	function pauseBar( on ) {
+		mw.hook( 'selectionChips.ready' ).add( ( chips ) => chips.pause( on ) );
+	}
+
 	function enter( from, range ) {
 		root = document.querySelector( ROOT_SELECTOR );
 		if ( !root ) {
@@ -494,7 +503,7 @@
 		ui = ui || build();
 		opener = from;
 		opener.setAttribute( 'aria-pressed', 'true' );
-		pause( true );
+		pauseBar( true );
 		root.classList.add( `${ P }-picking` );
 		listen( 'addEventListener' );
 		ui.toast.hidden = false;
@@ -522,7 +531,7 @@
 		ui.toast.hidden = true;
 		ui.pill.hidden = true;
 		opener.removeAttribute( 'aria-pressed' );
-		pause( false );
+		pauseBar( false );
 		if ( range ) {
 			focusPassage( range );
 		} else {

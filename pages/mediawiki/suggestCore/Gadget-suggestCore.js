@@ -1,15 +1,15 @@
 /*
- * Gadget: suggestChangeCore — what suggestChangeDialog and suggestChangeReview
+ * Gadget: suggestCore — what suggestDialog and suggestReview
  * share: saving to a talk page, the captcha question when the wiki asks one,
  * and the look of the buttons and fields. Hidden.
  *
- * [[MediaWiki:Gadget-suggestChangeCore.js]]
- * [[MediaWiki:Gadget-suggestChangeCore.css]]
+ * [[MediaWiki:Gadget-suggestCore.js]]
+ * [[MediaWiki:Gadget-suggestCore.css]]
  */
 ( function () {
 	'use strict';
 
-	const P = 'gadget-suggestchange';
+	const P = 'gadget-suggest';
 	const LOGGED_OUT = 'You are no longer logged in. Log in again in another tab, then try again here.';
 	const MESSAGES = {
 		http: 'The wiki could not be reached. Please try again.',

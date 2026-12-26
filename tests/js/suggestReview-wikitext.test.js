@@ -2,7 +2,7 @@
 
 const { test } = require( 'node:test' );
 const assert = require( 'node:assert/strict' );
-const { setStatus } = require( '../../pages/mediawiki/suggestChangeReview/Gadget-suggestChangeReview-wikitext.js' );
+const { setStatus } = require( '../../pages/mediawiki/suggestReview/Gadget-suggestReview-wikitext.js' );
 
 const SIGN = '~~' + '~~';
 const TOPIC = '== Suggestion: "x" ==\n{{Suggested change\n|status=open\n|original=a &#124;status=open\n|suggested=\n}} [[User:A|A]] 12:00\n: Looks right. [[User:B|B]]\n\n';

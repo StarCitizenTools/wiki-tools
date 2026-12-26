@@ -1,9 +1,9 @@
 /*
- * Gadget: suggestChangeDialog — the text work: comparing two versions of a
+ * Gadget: suggestDialog — the text work: comparing two versions of a
  * passage and writing the talk page topic. No DOM and no mw, so the tests in
  * tests/js/ run it in Node.
  *
- * [[MediaWiki:Gadget-suggestChange-text.js]]
+ * [[MediaWiki:Gadget-suggest-text.js]]
  */
 ( function () {
 	'use strict';
@@ -143,7 +143,7 @@
 	function topicWikitext( draft ) {
 		const changed = isChanged( draft );
 		return [
-			// suggestChangeReview rewrites status in place, so it has to be written even while open.
+			// suggestReview rewrites status in place, so it has to be written even while open.
 			'{{Suggested change',
 			'|status=open',
 			`|revision=${ draft.revision }`,

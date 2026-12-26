@@ -138,7 +138,7 @@ local function renderContent(args, article)
 	end
 
 	local foot =
-		mw.html.create('div'):addClass('t-suggested-change__foot'):attr('data-gadget-suggestchangereview-buttons', '')
+		mw.html.create('div'):addClass('t-suggested-change__foot'):attr('data-gadget-suggestreview-buttons', '')
 	local links = foot:tag('div'):addClass('t-suggested-change__links plainlinks')
 	if original then
 		links:tag('span'):wikitext(string.format('[%s Show in article]', showUrl(article, section, original)))
@@ -149,7 +149,7 @@ local function renderContent(args, article)
 	end
 	links
 		:tag('span')
-		:attr('data-gadget-suggestchangereview-section', section and mw.text.decode(section) or '')
+		:attr('data-gadget-suggestreview-section', section and mw.text.decode(section) or '')
 		:wikitext(string.format('[%s Edit article]', article:fullUrl({ action = 'edit' })))
 
 	return tostring(body) .. tostring(foot)
@@ -164,7 +164,7 @@ local function render(args, title)
 	local root = mw.html
 		.create('div')
 		:addClass('t-suggested-change')
-		:attr('data-gadget-suggestchangereview-status', key)
+		:attr('data-gadget-suggestreview-status', key)
 		:wikitext(CollapsibleCard.render({
 			title = Icon.render({
 				icon = status.icon,

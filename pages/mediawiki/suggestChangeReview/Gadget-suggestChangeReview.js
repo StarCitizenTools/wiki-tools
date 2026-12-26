@@ -14,6 +14,7 @@
 	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestChangeCore' );
 
 	const P = 'gadget-suggestchangereview';
+	const ASKING = `${ P }--asking`;
 	const REASONS = [ 'Needs a source', 'Already correct', 'Doesn\'t fit the wiki' ];
 
 	const config = mw.config.get( [ 'wgPageName', 'wgRevisionId', 'wgCurRevisionId', 'wgIsProbablyEditable' ] );
@@ -78,23 +79,50 @@
 		const status = el( 'div', { class: 'gadget-suggestchange-error', role: 'alert' } );
 		const row = el( 'div', { class: 'gadget-suggestchange-actions' } );
 		const panel = el( 'div', { class: P }, row, status );
+		const details = box.querySelector( 'details' );
+		const closed = box.dataset.gadgetSuggestchangereviewStatus !== 'open';
+		const reopen = closed && button( 'Reopen', ( event ) => {
+			// It sits in the header, where a click also folds the suggestion.
+			event.preventDefault();
+			run( 'open', 'Reopened this suggestion.' );
+		} );
+
+		/**
+		 * @param {boolean} asking hides the links beside the buttons, to make room
+		 * @param {...(Node|string)} content
+		 */
+		function fill( asking, ...content ) {
+			row.replaceChildren( ...content );
+			panel.classList.toggle( ASKING, asking );
+		}
+
+		/** Unfolds a closed suggestion, whose questions and errors would be out of sight. */
+		function reveal() {
+			panel.hidden = false;
+			if ( details ) {
+				details.open = true;
+			}
+		}
 
 		function run( newStatus, reply ) {
 			const shown = Array.from( row.childNodes );
-			const controls = Array.from( row.querySelectorAll( 'button, input' ) );
+			const asking = panel.classList.contains( ASKING );
+			const controls = Array.from( row.querySelectorAll( 'button, input' ) ).concat( reopen || [] );
 			const focused = document.activeElement;
 			status.textContent = '';
 			controls.forEach( ( control ) => {
 				control.disabled = true;
 			} );
 			change( section, newStatus, reply, ( form, input ) => {
-				row.replaceChildren( form );
+				reveal();
+				fill( true, form );
 				input.focus();
 			} ).then( () => {
 				location.reload();
 			}, ( error ) => {
 				// The same controls again, so a reason typed for declining is kept.
-				row.replaceChildren( ...shown );
+				reveal();
+				fill( asking, ...shown );
 				controls.forEach( ( control ) => {
 					control.disabled = false;
 				} );
@@ -107,7 +135,8 @@
 
 		function askReason() {
 			status.textContent = '';
-			row.replaceChildren(
+			fill(
+				true,
 				el( 'span', null, 'Why?' ),
 				...REASONS.map( ( reason ) => button( reason, () => run( 'declined', `Declined: ${ reason[ 0 ].toLowerCase() }${ reason.slice( 1 ) }.` ) ) ),
 				button( 'Other', askCustomReason ),
@@ -125,7 +154,7 @@
 				maxlength: 500
 			} );
 			const send = button( 'Decline', null, 'primary' );
-			row.replaceChildren( el( 'form', {
+			fill( true, el( 'form', {
 				class: `${ P }-reason`,
 				onsubmit: ( event ) => {
 					event.preventDefault();
@@ -142,18 +171,31 @@
 		}
 
 		function start() {
-			if ( box.dataset.gadgetSuggestchangereviewStatus === 'open' ) {
-				row.replaceChildren(
-					button( 'Mark done', () => run( 'done', 'Done, thank you!' ) ),
-					button( 'Decline', askReason )
-				);
-			} else {
-				row.replaceChildren( button( 'Reopen', () => run( 'open', 'Reopened this suggestion.' ) ) );
-			}
+			fill(
+				false,
+				button( 'Mark done', () => run( 'done', 'Done, thank you!' ) ),
+				button( 'Decline', askReason )
+			);
 		}
 
-		start();
-		( box.querySelector( '.t-card' ) || box ).append( panel );
+		if ( closed ) {
+			panel.hidden = true;
+			const header = box.querySelector( 'summary' );
+			if ( header ) {
+				reopen.classList.add( `${ P }-reopen` );
+				header.lastElementChild.before( reopen );
+			} else {
+				box.append( reopen );
+			}
+		} else {
+			start();
+		}
+		const buttons = box.querySelector( '[data-gadget-suggestchangereview-buttons]' );
+		if ( buttons ) {
+			buttons.prepend( panel );
+		} else {
+			box.append( panel );
+		}
 	}
 
 	/**

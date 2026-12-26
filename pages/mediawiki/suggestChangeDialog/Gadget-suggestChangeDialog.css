@@ -47,9 +47,10 @@
 	background-color: var( --background-color-base, #fff );
 	border: 1px solid var( --border-color-base, #a2a9b1 );
 	border-radius: var( --border-radius-base, 2px );
-	box-shadow: var( --box-shadow-drop-xx-large, 0 20px 48px 0 rgba( 0, 0, 0, 0.2 ) );
+	box-shadow: var( --box-shadow-drop-medium, 0 2px 8px rgba( 0, 0, 0, 0.25 ) );
 }
 
+/* The same look as the blame gadget's panel and popover. */
 .gadget-suggestchange-card {
 	position: absolute;
 	width: min( 22rem, calc( 100vw - 24px ) );
@@ -66,7 +67,12 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	padding: 4px 4px 0 12px;
+	padding: 4px 4px 4px 16px;
+	border-bottom: 1px solid var( --border-color-subtle, #c8ccd1 );
+}
+
+.gadget-suggestchange-header .gadget-suggestchange-button.cdx-button:not( :hover ) {
+	color: var( --color-subtle, #54595d );
 }
 
 .gadget-suggestchange-layer .gadget-suggestchange-title {
@@ -74,17 +80,24 @@
 	padding: 0;
 	border: 0;
 	font-family: inherit;
-	font-size: var( --font-size-medium, 1rem );
-	line-height: var( --line-height-medium, 1.625rem );
+	font-size: inherit;
+	line-height: inherit;
 	font-weight: var( --font-weight-semi-bold, 600 );
 }
 
+/* The first label or paragraph adds the other 8px at the top. */
 .gadget-suggestchange-body {
-	padding: 0 12px 12px;
+	padding: 8px 16px 16px;
 }
 
 .gadget-suggestchange-body p {
 	margin-top: 8px;
+}
+
+.gadget-suggestchange-body .gadget-suggestchange-footer {
+	margin-top: 16px;
+	padding-top: 8px;
+	border-top: 1px solid var( --border-color-subtle, #c8ccd1 );
 }
 
 .gadget-suggestchange-diff {
@@ -116,12 +129,13 @@
 	flex-wrap: wrap;
 	gap: 4px 16px;
 	min-width: 0;
-	margin: 0 0 8px;
+	margin: 8px 0;
 	padding: 0;
 	border: 0;
 }
 
 .gadget-suggestchange-sources .gadget-suggestchange-label {
+	margin-top: 0;
 	padding: 0;
 	color: inherit;
 	font-size: inherit;

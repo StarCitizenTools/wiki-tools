@@ -12,11 +12,13 @@
 }
 
 .gadget-suggestchange-input:focus-visible {
-	outline: 2px solid var( --color-progressive, #36c );
-	outline-offset: 1px;
+	border-color: var( --border-color-progressive--focus, #36c );
+	outline: var( --outline-base--focus, 1px solid transparent );
+	box-shadow: var( --box-shadow-inset-small, inset 0 0 0 1px ) var( --box-shadow-color-progressive--focus, #36c );
 }
 
 .gadget-suggestchange-input {
+	display: block;
 	box-sizing: border-box;
 	width: 100%;
 	min-height: 32px;

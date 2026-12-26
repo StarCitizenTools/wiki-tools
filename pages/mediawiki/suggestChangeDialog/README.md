@@ -14,6 +14,7 @@ Suggestion mode, opened by [Gadget-suggestChange](../suggestChange). The reader 
 Before you use it:
 
 - Install [Gadget-suggestChangeCore](../suggestChangeCore).
+- Optional: install [Gadget-Confetti](../Confetti) for a burst of confetti when a suggestion is sent. It is skipped for readers who ask their device for less motion.
 - Install [Template:Suggested change](../../template/Suggested%20change), which displays the suggestion.
 - Check that your version of [Extension:Gadgets](https://www.mediawiki.org/wiki/Extension:Gadgets) supports the `codexIcons` option.
 - Text inside an element with a `t-` class is marked as shown by a template. Change `TEMPLATE_SELECTOR` if your templates use other classes.

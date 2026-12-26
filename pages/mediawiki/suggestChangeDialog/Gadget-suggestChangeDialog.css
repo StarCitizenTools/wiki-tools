@@ -35,6 +35,40 @@
 	display: none;
 }
 
+/* The same fade as the button beside selected text. The message is centred with
+ * transform, so the movement is in translate. */
+.gadget-suggestchange-layer > * {
+	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete;
+}
+
+.gadget-suggestchange-layer > [ hidden ] {
+	opacity: 0;
+	translate: 0 4px;
+	pointer-events: none;
+}
+
+/* It opens under the passage, so it comes from there. */
+.gadget-suggestchange-layer > .gadget-suggestchange-card[ hidden ] {
+	translate: 0 -4px;
+}
+
+@starting-style {
+	.gadget-suggestchange-layer > :not( [ hidden ] ) {
+		opacity: 0;
+		translate: 0 4px;
+	}
+
+	.gadget-suggestchange-layer > .gadget-suggestchange-card:not( [ hidden ] ) {
+		translate: 0 -4px;
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.gadget-suggestchange-layer > * {
+		transition: none;
+	}
+}
+
 .gadget-suggestchange-pill {
 	position: absolute;
 	white-space: nowrap;

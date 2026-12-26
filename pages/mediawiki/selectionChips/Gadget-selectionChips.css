@@ -1,12 +1,15 @@
 /*
- * Gadget: suggestChange — the button shown beside selected text.
+ * Gadget: selectionChips — the bar beside selected text.
  *
- * [[MediaWiki:Gadget-suggestChange.js]]
- * [[MediaWiki:Gadget-suggestChange.css]]
+ * [[MediaWiki:Gadget-selectionChips.js]]
+ * [[MediaWiki:Gadget-selectionChips.css]]
  */
 
-.gadget-suggestchange-chip {
+.gadget-selectionchips {
 	position: absolute;
+	display: flex;
+	/* The divider, with the bar's own padding on both sides of it. */
+	gap: 7px;
 	padding: 3px;
 	background-color: var( --background-color-base, #fff );
 	border: 1px solid var( --border-color-base, #a2a9b1 );
@@ -15,7 +18,7 @@
 	transition: opacity 150ms ease-out, transform 150ms ease-out, display 150ms allow-discrete;
 }
 
-.gadget-suggestchange-chip[ hidden ] {
+.gadget-selectionchips[ hidden ] {
 	display: none;
 	opacity: 0;
 	transform: translateY( 4px );
@@ -23,13 +26,14 @@
 }
 
 @starting-style {
-	.gadget-suggestchange-chip:not( [ hidden ] ) {
+	.gadget-selectionchips:not( [ hidden ] ) {
 		opacity: 0;
 		transform: translateY( 4px );
 	}
 }
 
-.gadget-suggestchange-chip-button {
+.gadget-selectionchips-button {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -48,19 +52,28 @@
 	cursor: pointer;
 }
 
-.gadget-suggestchange-chip-button:hover {
+.gadget-selectionchips-button + .gadget-selectionchips-button::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: -4px;
+	width: 1px;
+	height: 16px;
+	background-color: var( --border-color-base, #a2a9b1 );
+}
+
+.gadget-selectionchips-button:hover {
 	background-color: var( --background-color-interactive-subtle--hover, #eaecf0 );
 }
 
-.gadget-suggestchange-chip-button:active {
+.gadget-selectionchips-button:active {
 	background-color: var( --background-color-interactive-subtle--active, #dadde3 );
 }
 
-.gadget-suggestchange-chip-button:focus-visible {
+.gadget-selectionchips-button:focus-visible {
 	outline: 2px solid var( --color-progressive, #36c );
 }
 
-.gadget-suggestchange-chip-button .citizen-ui-icon {
+.gadget-selectionchips-button .citizen-ui-icon {
 	width: 16px;
 	min-width: 0;
 	height: 16px;
@@ -69,19 +82,19 @@
 }
 
 @media ( pointer: coarse ) {
-	.gadget-suggestchange-chip-button {
+	.gadget-selectionchips-button {
 		min-height: 36px;
 	}
 }
 
 @media ( prefers-reduced-motion: reduce ) {
-	.gadget-suggestchange-chip {
+	.gadget-selectionchips {
 		transition: none;
 	}
 }
 
 @media print {
-	.gadget-suggestchange-chip {
+	.gadget-selectionchips {
 		display: none;
 	}
 }

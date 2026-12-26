@@ -530,17 +530,42 @@
 		};
 	}
 
+	/**
+	 * Groups neighbouring words of one origin.
+	 *
+	 * @param {Array<Object|number|null|undefined>} origins one for each word; null is an
+	 *  origin of its own, undefined joins whatever is around it
+	 * @return {Array<{origin: Object|number|null, start: number, end: number}>} end is exclusive
+	 */
+	function groupRuns( origins ) {
+		const runs = [];
+		origins.forEach( ( origin, i ) => {
+			const last = runs[ runs.length - 1 ];
+			if ( origin === undefined ) {
+				return;
+			}
+			if ( last && last.origin === origin ) {
+				last.end = i + 1;
+			} else {
+				runs.push( { origin, start: i, end: i + 1 } );
+			}
+		} );
+		return runs;
+	}
+
 	module.exports = {
 		decodeEntities,
 		normaliseText,
 		wikitextToText,
 		TOKEN_RE,
+		WORD_CHAR,
 		tokenize,
 		makeInterner,
 		diffMap,
 		dropPunctuationOnlyRuns,
 		duplicateSha1s,
 		blameStep,
-		makeBlamer
+		makeBlamer,
+		groupRuns
 	};
 }() );

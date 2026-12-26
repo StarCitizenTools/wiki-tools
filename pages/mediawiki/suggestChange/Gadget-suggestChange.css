@@ -36,7 +36,7 @@
 	min-height: 28px;
 	margin: 0;
 	padding: 0 8px;
-	background-color: var( --background-color-interactive-subtle, #f8f9fa );
+	background-color: transparent;
 	color: var( --color-base, #202122 );
 	border: 0;
 	border-radius: var( --border-radius-medium, 8px );

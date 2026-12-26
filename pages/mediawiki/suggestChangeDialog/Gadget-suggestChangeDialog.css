@@ -1,0 +1,166 @@
+/*
+ * Gadget: suggestChangeDialog — suggestion mode's message, form and highlight.
+ *
+ * [[MediaWiki:Gadget-suggestChangeDialog.js]]
+ * [[MediaWiki:Gadget-suggestChange-text.js]]
+ * [[MediaWiki:Gadget-suggestChangeDialog.css]]
+ */
+
+::highlight( gadget-suggestchange ) {
+	background-color: oklch( 0.85 0.15 95 / 0.5 );
+}
+
+.gadget-suggestchange-picking {
+	cursor: text;
+}
+
+/* A selection cannot start on a link, and a double click would follow it. Links
+ * within the page still work, since a passage may be behind a tab. */
+.gadget-suggestchange-picking a:not( [ href^='#' ] ) {
+	pointer-events: none;
+}
+
+/* Everything sits in this layer, so boxes scroll with the passage they belong
+ * to and never move the article. */
+.gadget-suggestchange-layer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	color: var( --color-base, #202122 );
+	font-size: var( --font-size-small, 0.875rem );
+	line-height: var( --line-height-small, 1.375rem );
+}
+
+.gadget-suggestchange-layer [ hidden ] {
+	display: none;
+}
+
+.gadget-suggestchange-pill {
+	position: absolute;
+	white-space: nowrap;
+	box-shadow: var( --box-shadow-drop-medium, 0 2px 8px rgba( 0, 0, 0, 0.25 ) );
+}
+
+.gadget-suggestchange-card,
+.gadget-suggestchange-toast {
+	box-sizing: border-box;
+	background-color: var( --background-color-base, #fff );
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: var( --border-radius-base, 2px );
+	box-shadow: var( --box-shadow-drop-xx-large, 0 20px 48px 0 rgba( 0, 0, 0, 0.2 ) );
+}
+
+.gadget-suggestchange-card {
+	position: absolute;
+	width: min( 22rem, calc( 100vw - 24px ) );
+	/* Clear of a sticky header when it is scrolled into view. */
+	scroll-margin: 72px 0 12px;
+}
+
+.gadget-suggestchange-card:focus {
+	outline: 0;
+}
+
+.gadget-suggestchange-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 4px 0 12px;
+}
+
+.gadget-suggestchange-layer .gadget-suggestchange-title {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-family: inherit;
+	font-size: var( --font-size-medium, 1rem );
+	line-height: var( --line-height-medium, 1.625rem );
+	font-weight: var( --font-weight-semi-bold, 600 );
+}
+
+.gadget-suggestchange-body {
+	padding: 0 12px 12px;
+}
+
+.gadget-suggestchange-body p {
+	margin-top: 8px;
+}
+
+.gadget-suggestchange-diff {
+	padding: 8px;
+	max-height: 12rem;
+	overflow: auto;
+	background-color: var( --background-color-neutral-subtle, #f8f9fa );
+	border-radius: var( --border-radius-base, 2px );
+	overflow-wrap: anywhere;
+}
+
+.gadget-suggestchange-diff del + ins {
+	margin-inline-start: 4px;
+}
+
+.gadget-suggestchange-diff ins {
+	background-color: var( --background-color-success-subtle, #dff2eb );
+	color: var( --color-success, #177860 );
+	text-decoration: none;
+}
+
+.gadget-suggestchange-diff del {
+	background-color: var( --background-color-error-subtle, #ffe9e5 );
+	color: var( --color-error, #bf3c2c );
+}
+
+.gadget-suggestchange-sources {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	min-width: 0;
+	margin: 0 0 8px;
+	padding: 0;
+	border: 0;
+}
+
+.gadget-suggestchange-sources .gadget-suggestchange-label {
+	padding: 0;
+	color: inherit;
+	font-size: inherit;
+}
+
+.gadget-suggestchange-choice {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 28px;
+	cursor: pointer;
+}
+
+.gadget-suggestchange-toast {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: max-content;
+	max-width: calc( 100vw - 16px );
+	padding: 6px 6px 6px 12px;
+	transform: translateX( -50% );
+}
+
+.gadget-suggestchange-toast .gadget-suggestchange-button {
+	flex: none;
+}
+
+/* Several skins put a fixed navigation bar along the bottom edge when narrow. */
+@media ( max-width: 640px ) {
+	.gadget-suggestchange-toast {
+		bottom: 76px;
+	}
+}
+
+@media ( pointer: coarse ) {
+	.gadget-suggestchange-choice {
+		min-height: 44px;
+	}
+}

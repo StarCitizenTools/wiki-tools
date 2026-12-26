@@ -96,6 +96,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Module:ReputationStyler](module/ReputationStyler) ([doc](https://starcitizen.tools/Module:ReputationStyler/doc)) | Renders a reputation rank as its rank icon followed by the rank name, for the reputation scopes listed in its `config.json`. |
 | [Module:ScribuntoUnit](module/ScribuntoUnit) ([doc](https://starcitizen.tools/Module:ScribuntoUnit/doc)) | Unit testing framework for Scribunto modules: write test functions with assertions, run them from a wiki page or the Lua console, and get a pass/fail report. |
 | [Module:StatTiles](module/StatTiles) ([doc](https://starcitizen.tools/Module:StatTiles/doc)) | A strip of small stat tiles, a prominent value over an overline-style label per tile. |
+| [Module:SuggestedChange](module/SuggestedChange) ([doc](https://starcitizen.tools/Module:SuggestedChange/doc)) | Renders a reader's suggested change to an article: its status, the original and suggested text with the differing words marked, the reason and the source. |
 | [Module:SystemMap](module/SystemMap) ([doc](https://starcitizen.tools/Module:SystemMap/doc)) | Backs `{{System map}}`, which draws one star system as a horizontal orbit rail: the star or stars, the planets and belts orbiting them, and the moons and rings orbiting those. |
 | [Module:TabbedCard](module/TabbedCard) ([doc](https://starcitizen.tools/Module:TabbedCard/doc)) | A card whose body is a set of tabs: the Module:CardLua shell wrapped around a TabberNeue tabber, for a group of alternative readings of one thing that would otherwise stack as several separate boxes. |
 | [Module:TableLua](module/TableLua) ([doc](https://starcitizen.tools/Module:TableLua/doc)) | A Lua interface for building a sortable wiki table without writing wikitext table syntax, modeled after the Codex Table component: the caller passes a `props` table describing columns and rows, and gets back a `<table class="t-table wikitable">` with bundled TemplateStyles. |
@@ -141,6 +142,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Template:Removed](template/Removed) ([doc](https://starcitizen.tools/Template:Removed/doc)) | Notice marking a page or section that describes content removed from ''Star Citizen'', and the categoriser that tracks it. |
 | [Template:Removed contract](template/Removed%20contract) ([doc](https://starcitizen.tools/Template:Removed_contract/doc)) | Infobox for a contract that has been removed from ''Star Citizen''. |
 | [Template:RentalVehicleGrid](template/RentalVehicleGrid) ([doc](https://starcitizen.tools/Template:RentalVehicleGrid/doc)) | Renders the ship rental price list as a sortable, filterable AG Grid data table. |
+| [Template:Suggested change](template/Suggested%20change) ([doc](https://starcitizen.tools/Template:Suggested_change/doc)) | Shows a change a reader suggested for an article, on the article's talk page. |
 | [Template:System map](template/System%20map) ([doc](https://starcitizen.tools/Template:System_map/doc)) | Renders the star, planet, and moon hierarchy of one star system as a horizontal orbit rail. |
 | [Template:Third-party logo](template/Third-party%20logo) ([doc](https://starcitizen.tools/Template:Third-party_logo/doc)) | License tag for the logo of a community site or another third party, shown on the wiki only to identify that party's site. |
 | [Template:UEC](template/UEC) ([doc](https://starcitizen.tools/Template:UEC/doc)) | Formats an in-game money value in United Earth Credit (UEC): the UEC glyph followed by the amount with thousands separators. |
@@ -161,5 +163,9 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-orbitCamera](mediawiki/orbitCamera) | A library that lets readers turn, zoom and pan a 3D scene built with CSS. |
 | [Gadget-purge](mediawiki/purge) | Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data. |
 | [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to the placeholder in an infobox that has no image. |
+| [Gadget-suggestChange](mediawiki/suggestChange) | Adds a "Suggest a change" button to articles and beside text the reader selects, for readers who spot a mistake but would rather not edit. |
+| [Gadget-suggestChangeCore](mediawiki/suggestChangeCore) | A library shared by Gadget-suggestChangeDialog and Gadget-suggestChangeReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. |
+| [Gadget-suggestChangeDialog](mediawiki/suggestChangeDialog) | Suggestion mode, opened by Gadget-suggestChange. |
+| [Gadget-suggestChangeReview](mediawiki/suggestChangeReview) | Adds Mark done, Decline and Reopen buttons to the suggestions on a talk page. |
 
 <!-- docindex:end -->

@@ -1,6 +1,6 @@
 # Gadget-quantumUpload
 
-Adds an "Add image" button to the placeholder in an infobox that has no image. An editor picks or drops a file, checks the preview and publishes it without leaving the page.
+Adds an "Add image" button to infoboxes that have no image. An editor picks or drops a file, checks the preview and publishes it without leaving the page.
 
 The gadget then purges the page so that the infobox can find the new file.
 

@@ -1,0 +1,1 @@
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/CommentsInLocalTime Comments in local time]''': Shows the times in talk page signatures in the reader's own time zone and date format.

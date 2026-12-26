@@ -1,0 +1,1 @@
+'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/Confetti Confetti]''': Fires a burst of confetti after each saved edit.

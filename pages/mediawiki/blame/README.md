@@ -4,7 +4,7 @@ Shows who wrote each part of an article: "Blame this page" in the Tools menu col
 
 Click a word to see its revision, date, edit summary and a link to the diff. With the keyboard, tab into the text, move with the arrow keys and press Enter. Words that come from a template or module are hatched, because the page's own history does not say who wrote them.
 
-To see who wrote only some of the text, select it and press Blame in the bar that appears. Text by several editors is listed part by part.
+With [Gadget-selectionChips](../selectionChips) installed, select some text and press Blame in the bar that appears to see who wrote just that text. Text by several editors is listed part by part.
 
 ## Installation
 
@@ -12,12 +12,12 @@ To see who wrote only some of the text, select it and press Blame in the bar tha
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* blame[ResourceLoader|default|package|dependencies=ext.gadget.selectionChips,mediawiki.util,mediawiki.api,mediawiki.page.ready|rights=verified-edit]|blame.js|blame-text.js|blame.css
+* blame[ResourceLoader|default|package|dependencies=mediawiki.util,mediawiki.api,mediawiki.page.ready|rights=verified-edit]|blame.js|blame-text.js|blame.css
 ```
 
 Before you use it:
 
-- Install [Gadget-selectionChips](../selectionChips).
+- Optional: install [Gadget-selectionChips](../selectionChips) for the Blame button beside selected text.
 - Change `rights=verified-edit` to a right your wiki has. `verified-edit` is specific to the Star Citizen Wiki. To offer the gadget to everyone, remove `rights=`.
 - The interface text is in English, written directly in the script.
 

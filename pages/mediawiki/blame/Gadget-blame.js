@@ -21,7 +21,6 @@
 	'use strict';
 
 	const text = require( './blame-text.js' );
-	const { register, ROOT_SELECTOR } = require( 'ext.gadget.selectionChips' );
 	const teleportTarget = require( 'mediawiki.page.ready' ).teleportTarget;
 
 	// Time-based, not every N revisions: per-revision cost varies by orders of
@@ -129,7 +128,8 @@
 	}
 
 	function contentRoot() {
-		return document.querySelector( ROOT_SELECTOR );
+		// A talk page header has a .mw-parser-output of its own inside #mw-content-text.
+		return document.querySelector( '#mw-content-text > .mw-parser-output, #mw-imagepage-content > .mw-parser-output' );
 	}
 
 	function tick() {
@@ -952,12 +952,12 @@
 		} );
 	}
 
-	register( {
+	mw.hook( 'selectionChips.ready' ).add( ( chips ) => chips.register( {
 		label: 'Blame',
 		title: 'See who wrote this',
 		// The markup Citizen renders for its own icons.
 		icon: el( 'span', { class: 'citizen-ui-icon mw-ui-icon-userAvatar mw-ui-icon-wikimedia-userAvatar' } ),
 		order: 20,
 		run: blamePassage
-	} );
+	} ) );
 }() );

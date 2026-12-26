@@ -164,9 +164,9 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-purge](mediawiki/purge) | Adds a Purge item to the page's More menu, which refreshes the page along with its links, categories and stored data. |
 | [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to the placeholder in an infobox that has no image. |
 | [Gadget-selectionChips](mediawiki/selectionChips) | A small bar beside selected article text, with one button for each gadget that registers one. |
-| [Gadget-suggestChange](mediawiki/suggestChange) | Adds a "Suggest a change" button to articles and beside text the reader selects, for readers who spot a mistake but would rather not edit. |
-| [Gadget-suggestChangeCore](mediawiki/suggestChangeCore) | A library shared by Gadget-suggestChangeDialog and Gadget-suggestChangeReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. |
-| [Gadget-suggestChangeDialog](mediawiki/suggestChangeDialog) | Suggestion mode, opened by Gadget-suggestChange. |
-| [Gadget-suggestChangeReview](mediawiki/suggestChangeReview) | Adds Mark done, Decline and Reopen buttons to the suggestions on a talk page. |
+| [Gadget-suggest](mediawiki/suggest) | Adds a "Suggest change" button to articles, for readers who spot a mistake but would rather not edit. |
+| [Gadget-suggestCore](mediawiki/suggestCore) | A library shared by Gadget-suggestDialog and Gadget-suggestReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. |
+| [Gadget-suggestDialog](mediawiki/suggestDialog) | Suggestion mode, opened by Gadget-suggest. |
+| [Gadget-suggestReview](mediawiki/suggestReview) | Adds Mark done, Decline and Reopen buttons to the suggestions on a talk page. |
 
 <!-- docindex:end -->

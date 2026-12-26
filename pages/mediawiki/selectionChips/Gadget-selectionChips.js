@@ -1,6 +1,7 @@
 /*
  * Gadget: selectionChips — a small bar beside selected article text, with one
- * button for each gadget that registers one. Hidden; loads with those gadgets.
+ * button for each gadget that registers one. Gadgets find it through the
+ * selectionChips.ready hook, so they also work without it.
  *
  * [[MediaWiki:Gadget-selectionChips.js]]
  * [[MediaWiki:Gadget-selectionChips.css]]
@@ -98,17 +99,13 @@
 		bar.style.left = `${ Math.max( 12, Math.min( center, limit ) ) - base.left }px`;
 	}
 
-	/** Pressing a button must not clear the text the reader selected. */
-	function keepSelection( button ) {
-		button.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
-		button.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
-	}
-
 	function build() {
 		bar = document.createElement( 'div' );
 		bar.className = P;
 		bar.hidden = true;
-		keepSelection( bar );
+		// Pressing a button must not clear the text the reader selected.
+		bar.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
+		bar.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
 		teleportTarget.append( bar );
 
 		const schedule = mw.util.debounce( update, SELECT_DELAY );
@@ -181,5 +178,6 @@
 		}
 	}
 
-	module.exports = { register, pause, keepSelection, ROOT_SELECTOR, SKIP_SELECTOR };
+	// Fired once: a hook repeats only its last call to gadgets that load later.
+	mw.hook( 'selectionChips.ready' ).fire( { register, pause } );
 }() );

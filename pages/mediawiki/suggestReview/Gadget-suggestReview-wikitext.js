@@ -1,8 +1,8 @@
 /*
- * Gadget: suggestChangeReview — changes to a suggestion's wikitext. No DOM and
+ * Gadget: suggestReview — changes to a suggestion's wikitext. No DOM and
  * no mw, so the tests in tests/js/ run it in Node.
  *
- * [[MediaWiki:Gadget-suggestChangeReview-wikitext.js]]
+ * [[MediaWiki:Gadget-suggestReview-wikitext.js]]
  */
 ( function () {
 	'use strict';

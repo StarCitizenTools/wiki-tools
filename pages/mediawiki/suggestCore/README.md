@@ -1,6 +1,6 @@
-# Gadget-suggestChangeCore
+# Gadget-suggestCore
 
-A library shared by [Gadget-suggestChangeDialog](../suggestChangeDialog) and [Gadget-suggestChangeReview](../suggestChangeReview): it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. It does nothing by itself.
+A library shared by [Gadget-suggestDialog](../suggestDialog) and [Gadget-suggestReview](../suggestReview): it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. It does nothing by itself.
 
 ## Installation
 
@@ -8,7 +8,7 @@ A library shared by [Gadget-suggestChangeDialog](../suggestChangeDialog) and [Ga
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestChangeCore[ResourceLoader|hidden|package|dependencies=mediawiki.api]|suggestChangeCore.js|suggestChangeCore.css
+* suggestCore[ResourceLoader|hidden|package|dependencies=mediawiki.api]|suggestCore.js|suggestCore.css
 ```
 
 The buttons are [Codex](https://doc.wikimedia.org/codex/latest/) CSS-only buttons, and need a skin that loads those styles on every page, as Citizen does.
@@ -18,7 +18,7 @@ Only captchas that ask a written question work, such as QuestyCaptcha from [Exte
 ## Usage
 
 ```js
-const { saveWithCaptcha } = require( 'ext.gadget.suggestChangeCore' );
+const { saveWithCaptcha } = require( 'ext.gadget.suggestCore' );
 
 saveWithCaptcha( { title, section: 'new', sectiontitle, text }, ( form, input ) => {
   container.replaceChildren( form );

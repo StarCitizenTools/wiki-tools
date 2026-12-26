@@ -1,23 +1,23 @@
 /*
- * Gadget: suggestChangeCore — buttons and fields shared by suggestChangeDialog
- * and suggestChangeReview.
+ * Gadget: suggestCore — buttons and fields shared by suggestDialog
+ * and suggestReview.
  *
- * [[MediaWiki:Gadget-suggestChangeCore.js]]
- * [[MediaWiki:Gadget-suggestChangeCore.css]]
+ * [[MediaWiki:Gadget-suggestCore.js]]
+ * [[MediaWiki:Gadget-suggestCore.css]]
  */
 
 /* Codex sets a size of its own; these follow the box they are in. */
-.gadget-suggestchange-button.cdx-button {
+.gadget-suggest-button.cdx-button {
 	font-size: inherit;
 }
 
-.gadget-suggestchange-input:focus-visible {
+.gadget-suggest-input:focus-visible {
 	border-color: var( --border-color-progressive--focus, #36c );
 	outline: var( --outline-base--focus, 1px solid transparent );
 	box-shadow: var( --box-shadow-inset-small, inset 0 0 0 1px ) var( --box-shadow-color-progressive--focus, #36c );
 }
 
-.gadget-suggestchange-input {
+.gadget-suggest-input {
 	display: block;
 	box-sizing: border-box;
 	width: 100%;
@@ -31,29 +31,29 @@
 	font: inherit;
 }
 
-textarea.gadget-suggestchange-input {
+textarea.gadget-suggest-input {
 	resize: vertical;
 }
 
-.gadget-suggestchange-label {
+.gadget-suggest-label {
 	display: block;
 	margin: 8px 0 4px;
 	font-weight: var( --font-weight-semi-bold, 600 );
 }
 
-.gadget-suggestchange-hint {
+.gadget-suggest-hint {
 	margin: 4px 0 0;
 	color: var( --color-subtle, #54595d );
 	font-size: var( --font-size-x-small, 0.75rem );
 	line-height: var( --line-height-x-small, 1.25rem );
 }
 
-.gadget-suggestchange-error {
+.gadget-suggest-error {
 	color: var( --color-error, #bf3c2c );
 	font-size: var( --font-size-small, 0.875rem );
 }
 
-.gadget-suggestchange-actions {
+.gadget-suggest-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -62,17 +62,17 @@ textarea.gadget-suggestchange-input {
 }
 
 @media ( pointer: coarse ) {
-	.gadget-suggestchange-button.cdx-button,
-	.gadget-suggestchange-input {
+	.gadget-suggest-button.cdx-button,
+	.gadget-suggest-input {
 		min-height: 44px;
 	}
 
-	.gadget-suggestchange-button.cdx-button--icon-only {
+	.gadget-suggest-button.cdx-button--icon-only {
 		min-width: 44px;
 	}
 
 	/* iOS zooms the page when a field with smaller text gets focus. */
-	.gadget-suggestchange-input {
+	.gadget-suggest-input {
 		font-size: 16px;
 	}
 }

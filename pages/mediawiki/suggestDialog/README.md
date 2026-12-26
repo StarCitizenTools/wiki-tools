@@ -1,6 +1,6 @@
-# Gadget-suggestChangeDialog
+# Gadget-suggestDialog
 
-Suggestion mode, opened by [Gadget-suggestChange](../suggestChange). The reader highlights text, writes what it should say, and the suggestion is posted as a new topic on the article's talk page.
+Suggestion mode, opened by [Gadget-suggest](../suggest). The reader highlights text, writes what it should say, and the suggestion is posted as a new topic on the article's talk page.
 
 ## Installation
 
@@ -8,12 +8,12 @@ Suggestion mode, opened by [Gadget-suggestChange](../suggestChange). The reader 
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestChangeDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestChangeCore,ext.gadget.selectionChips,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestChangeDialog.js|suggestChange-text.js|suggestChangeDialog.css
+* suggestDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestCore,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestDialog.js|suggest-text.js|suggestDialog.css
 ```
 
 Before you use it:
 
-- Install [Gadget-suggestChangeCore](../suggestChangeCore) and [Gadget-selectionChips](../selectionChips).
+- Install [Gadget-suggestCore](../suggestCore).
 - Optional: install [Gadget-Confetti](../Confetti) for a burst of confetti when a suggestion is sent. It is skipped for readers who ask their device for less motion.
 - Install [Template:Suggested change](../../template/Suggested%20change), which displays the suggestion.
 - Check that your version of [Extension:Gadgets](https://www.mediawiki.org/wiki/Extension:Gadgets) supports the `codexIcons` option.
@@ -23,8 +23,8 @@ Before you use it:
 ## Usage
 
 ```js
-mw.loader.using( 'ext.gadget.suggestChangeDialog' ).then( ( require ) => {
-  require( 'ext.gadget.suggestChangeDialog' ).toggle( button );
+mw.loader.using( 'ext.gadget.suggestDialog' ).then( ( require ) => {
+  require( 'ext.gadget.suggestDialog' ).toggle( button );
 } );
 ```
 
@@ -32,5 +32,5 @@ mw.loader.using( 'ext.gadget.suggestChangeDialog' ).then( ( require ) => {
 
 ## Gotchas
 
-- [`Gadget-suggestChange-text.js`](Gadget-suggestChange-text.js) must not use the DOM or `mw`, because `tests/js/suggestChange-text.test.js` runs it in Node.
+- [`Gadget-suggest-text.js`](Gadget-suggest-text.js) must not use the DOM or `mw`, because `tests/js/suggest-text.test.js` runs it in Node.
 - The passage is marked with the CSS Custom Highlight API. A browser without it still works, but shows no mark.

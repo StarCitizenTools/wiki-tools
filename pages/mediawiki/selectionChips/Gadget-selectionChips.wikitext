@@ -1,0 +1,1 @@
+'''Selection bar''': shows a small bar with buttons, such as "Suggest", beside text you select in an article. The same tools stay available from the page's menus when this is off.

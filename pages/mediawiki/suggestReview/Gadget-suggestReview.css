@@ -1,0 +1,56 @@
+/*
+ * Gadget: suggestReview — the buttons on a suggestion.
+ *
+ * [[MediaWiki:Gadget-suggestReview.js]]
+ * [[MediaWiki:Gadget-suggestReview-wikitext.js]]
+ * [[MediaWiki:Gadget-suggestReview.css]]
+ */
+
+.gadget-suggestreview .gadget-suggest-actions {
+	margin-top: 0;
+}
+
+/* The template's links, in the same row. */
+.gadget-suggestreview + * {
+	margin-inline-start: auto;
+}
+
+.gadget-suggestreview--asking {
+	flex: 1 1 auto;
+}
+
+/* Needs to outrank the display the template gives its links. */
+[data-gadget-suggestreview-buttons] > .gadget-suggestreview.gadget-suggestreview--asking + * {
+	display: none;
+}
+
+@media ( max-width: 640px ) {
+	.gadget-suggestreview + * {
+		margin-inline-start: 0;
+	}
+}
+
+.gadget-suggestreview-reason {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	width: 100%;
+}
+
+.gadget-suggestreview-reason .gadget-suggest-input {
+	flex: 1 1 220px;
+	width: auto;
+}
+
+/* Small enough to leave the header's height alone. */
+.gadget-suggestreview-reopen.gadget-suggest-button.cdx-button {
+	min-height: 28px;
+	padding-inline: 8px;
+}
+
+@media ( pointer: coarse ) {
+	.gadget-suggestreview-reopen.gadget-suggest-button.cdx-button {
+		min-height: 36px;
+		padding-inline: 12px;
+	}
+}

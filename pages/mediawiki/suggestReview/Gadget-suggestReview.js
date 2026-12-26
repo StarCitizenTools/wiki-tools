@@ -1,19 +1,19 @@
 /*
- * Gadget: suggestChangeReview — Mark done, Decline and Reopen buttons on the
+ * Gadget: suggestReview — Mark done, Decline and Reopen buttons on the
  * suggestions of a talk page. Each changes the suggestion's status and posts a
  * reply in one edit, so the person who suggested it sees what happened.
  *
- * [[MediaWiki:Gadget-suggestChangeReview.js]]
- * [[MediaWiki:Gadget-suggestChangeReview-wikitext.js]]
- * [[MediaWiki:Gadget-suggestChangeReview.css]]
+ * [[MediaWiki:Gadget-suggestReview.js]]
+ * [[MediaWiki:Gadget-suggestReview-wikitext.js]]
+ * [[MediaWiki:Gadget-suggestReview.css]]
  */
 ( function () {
 	'use strict';
 
-	const { setStatus } = require( './suggestChangeReview-wikitext.js' );
-	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestChangeCore' );
+	const { setStatus } = require( './suggestReview-wikitext.js' );
+	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestCore' );
 
-	const P = 'gadget-suggestchangereview';
+	const P = 'gadget-suggestreview';
 	const ASKING = `${ P }--asking`;
 	const REASONS = [ 'Needs a source', 'Already correct', 'Doesn\'t fit the wiki' ];
 
@@ -76,11 +76,11 @@
 		if ( !section || box.querySelector( `.${ P }` ) ) {
 			return;
 		}
-		const status = el( 'div', { class: 'gadget-suggestchange-error', role: 'alert' } );
-		const row = el( 'div', { class: 'gadget-suggestchange-actions' } );
+		const status = el( 'div', { class: 'gadget-suggest-error', role: 'alert' } );
+		const row = el( 'div', { class: 'gadget-suggest-actions' } );
 		const panel = el( 'div', { class: P }, row, status );
 		const details = box.querySelector( 'details' );
-		const closed = box.dataset.gadgetSuggestchangereviewStatus !== 'open';
+		const closed = box.dataset.gadgetSuggestreviewStatus !== 'open';
 		const reopen = closed && button( 'Reopen', ( event ) => {
 			// It sits in the header, where a click also folds the suggestion.
 			event.preventDefault();
@@ -148,7 +148,7 @@
 		function askCustomReason() {
 			const input = el( 'input', {
 				type: 'text',
-				class: 'gadget-suggestchange-input',
+				class: 'gadget-suggest-input',
 				'aria-label': 'Reason for declining',
 				placeholder: 'Tell the reader why',
 				maxlength: 500
@@ -190,7 +190,7 @@
 		} else {
 			start();
 		}
-		const buttons = box.querySelector( '[data-gadget-suggestchangereview-buttons]' );
+		const buttons = box.querySelector( '[data-gadget-suggestreview-buttons]' );
 		if ( buttons ) {
 			buttons.prepend( panel );
 		} else {
@@ -205,11 +205,11 @@
 	 * @param {MouseEvent} event
 	 */
 	function onEditClick( event ) {
-		const link = event.target.closest( '[data-gadget-suggestchangereview-section] a' );
+		const link = event.target.closest( '[data-gadget-suggestreview-section] a' );
 		if ( !link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ) {
 			return;
 		}
-		const anchor = link.closest( '[data-gadget-suggestchangereview-section]' ).dataset.gadgetSuggestchangereviewSection;
+		const anchor = link.closest( '[data-gadget-suggestreview-section]' ).dataset.gadgetSuggestreviewSection;
 		if ( !anchor ) {
 			return;
 		}
@@ -232,7 +232,7 @@
 
 	if ( config.wgIsProbablyEditable && config.wgRevisionId === config.wgCurRevisionId ) {
 		mw.hook( 'wikipage.content' ).add( ( $content ) => {
-			$content[ 0 ].querySelectorAll( '[data-gadget-suggestchangereview-status]' ).forEach( enhance );
+			$content[ 0 ].querySelectorAll( '[data-gadget-suggestreview-status]' ).forEach( enhance );
 		} );
 		document.addEventListener( 'click', onEditClick );
 	}

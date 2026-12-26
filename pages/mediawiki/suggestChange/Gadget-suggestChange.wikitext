@@ -1,0 +1,1 @@
+'''Suggest a change''': point out a mistake in an article without editing it. Adds a "Suggest a change" button to articles, and a small "Suggest" button beside text you highlight. Suggestions are posted on the article's talk page.

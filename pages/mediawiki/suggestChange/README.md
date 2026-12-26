@@ -8,14 +8,14 @@ Adds a "Suggest a change" button to articles and beside text the reader selects,
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestChange[ResourceLoader|hidden|supportsUrlLoad|namespaces=0|categories=Ships|actions=view|dependencies=mediawiki.util,mediawiki.page.ready]|suggestChange.js|suggestChange.css
+* suggestChange[ResourceLoader|default|namespaces=0|actions=view|dependencies=mediawiki.util,mediawiki.page.ready]|suggestChange.js|suggestChange.css
 ```
 
 Before you use it:
 
 - Install [Gadget-suggestChangeDialog](../suggestChangeDialog) and [Gadget-suggestChangeCore](../suggestChangeCore) too, and [Gadget-suggestChangeReview](../suggestChangeReview) for the people who answer suggestions.
-- With this line the button appears only when `?withgadget=suggestChange` is in the address. Add `default` to show it to everyone.
-- Change or remove `categories=Ships` to choose which articles have the button.
+- With this line everyone gets the button on every article. Logged-in users can turn it off in their preferences, where `MediaWiki:Gadget-suggestChange` is its description.
+- Add `categories=` to limit it to the articles in some categories.
 - The page button goes in the `p-views` menu. The icons need the Citizen skin; other skins show the label only.
 - The button beside selected text appears only when the selection starts in the article and stays within one paragraph, list item or cell.
 - The interface text is in English, written directly in the script.

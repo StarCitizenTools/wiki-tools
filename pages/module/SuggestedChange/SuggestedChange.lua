@@ -32,16 +32,15 @@ local function resolveStatus(status)
 	return key, STATUSES[key]
 end
 
---- Wraps the words of `text` that differ from `other`, between their shared
---- start and end, in `tag`.
+--- Both versions of a passage as one line. Only the words between their shared
+--- start and end are marked, the old ones before the new ones.
 ---
---- @param text string
---- @param other string
---- @param tag 'ins'|'del'
+--- @param before string
+--- @param after string '' when the passage goes
 --- @return string
-local function mark(text, other, tag)
-	local a = mw.text.split(text, ' ', true)
-	local b = mw.text.split(other, ' ', true)
+local function diff(before, after)
+	local a = mw.text.split(before, ' ', true)
+	local b = mw.text.split(after, ' ', true)
 	local shortest = math.min(#a, #b)
 	local first = 0
 	while first < shortest and a[first + 1] == b[first + 1] do
@@ -51,17 +50,17 @@ local function mark(text, other, tag)
 	while last < shortest - first and a[#a - last] == b[#b - last] do
 		last = last + 1
 	end
-	if first + last == #a then
-		return text
-	end
 	local parts = {}
-	if first > 0 then
-		parts[#parts + 1] = table.concat(a, ' ', 1, first)
+	local function add(words, from, to, tag)
+		local text = table.concat(words, ' ', from, to)
+		if text ~= '' then
+			parts[#parts + 1] = tag and string.format('<%s>%s</%s>', tag, text, tag) or text
+		end
 	end
-	parts[#parts + 1] = string.format('<%s>%s</%s>', tag, table.concat(a, ' ', first + 1, #a - last), tag)
-	if last > 0 then
-		parts[#parts + 1] = table.concat(a, ' ', #a - last + 1, #a)
-	end
+	add(a, 1, first)
+	add(a, first + 1, #a - last, 'del')
+	add(b, first + 1, #b - last, 'ins')
+	add(a, #a - last + 1, #a)
 	return table.concat(parts, ' ')
 end
 
@@ -102,16 +101,13 @@ local function showUrl(article, section, original)
 	return article:fullUrl() .. (fragment ~= '' and '#' .. fragment or '')
 end
 
---- @type table<string, string>
-local ORIGINS = {
-	template = 'Shown by a template',
-	page = 'Whole page',
-}
-
 --- @param root mw.html
 --- @param label string
---- @param value string
+--- @param value string|nil left out when nil
 local function addRow(root, label, value)
+	if not value then
+		return
+	end
 	local row = root:tag('div'):addClass('t-suggested-change__row')
 	row:tag('div'):addClass('t-suggested-change__label'):wikitext(label)
 	row:tag('div'):addClass('t-suggested-change__value'):wikitext(value)
@@ -120,43 +116,43 @@ end
 --- @param args table trimmed and without blanks, as Module:Arguments gives them
 --- @param article mw.title
 --- @return string
-local function renderBody(args, article)
+local function renderContent(args, article)
 	local original = args.original
 	local suggested = args.suggested
 	local section = args.section
+
 	local body = mw.html.create('div'):addClass('t-suggested-change__body')
-
-	local remove = original and not suggested and args.remove
-	if original then
-		addRow(body, 'Original', (suggested or remove) and mark(original, suggested or '', 'del') or original)
-	end
 	if suggested then
-		addRow(body, 'Suggested', original and mark(suggested, original, 'ins') or suggested)
-	elseif remove then
-		addRow(body, 'Suggested', 'Remove this text')
+		addRow(body, 'Change', diff(original or '', suggested))
+	elseif original and args.remove then
+		addRow(body, 'Remove', diff(original, ''))
+	else
+		addRow(body, 'Text', original)
 	end
-	addRow(body, 'Reason', args.reason or 'None given')
-	addRow(body, 'Source', args.source or 'None given')
+	addRow(body, 'Reason', args.reason)
+	addRow(body, 'Source', args.source)
+	if args.from == 'template' then
+		body:tag('div')
+			:addClass('t-suggested-change__hint')
+			:wikitext('This text may come from a template or the game data.')
+	end
 
-	local links = body:tag('div'):addClass('t-suggested-change__links plainlinks')
+	local foot =
+		mw.html.create('div'):addClass('t-suggested-change__foot'):attr('data-gadget-suggestchangereview-buttons', '')
+	local links = foot:tag('div'):addClass('t-suggested-change__links plainlinks')
 	if original then
 		links:tag('span'):wikitext(string.format('[%s Show in article]', showUrl(article, section, original)))
 	end
 	local revision = tonumber(args.revision)
 	if revision then
-		links:tag('span'):wikitext(string.format('[[Special:Diff/%d/cur|Article changes since]]', revision))
+		links:tag('span'):wikitext(string.format('[[Special:Diff/%d/cur|Changes since]]', revision))
 	end
 	links
 		:tag('span')
 		:attr('data-gadget-suggestchangereview-section', section and mw.text.decode(section) or '')
 		:wikitext(string.format('[%s Edit article]', article:fullUrl({ action = 'edit' })))
-	if args.from == 'template' then
-		body:tag('div')
-			:addClass('t-suggested-change__hint')
-			:wikitext('If the article does not contain this text, it comes from a template or the game data.')
-	end
 
-	return tostring(body)
+	return tostring(body) .. tostring(foot)
 end
 
 --- @param args table
@@ -176,8 +172,7 @@ local function render(args, title)
 				size = '1.25em',
 				class = 't-suggested-change__icon t-suggested-change__icon--' .. key,
 			}) .. status.title,
-			description = ORIGINS[args.from],
-			content = renderBody(args, title.subjectPageTitle or title),
+			content = renderContent(args, title.subjectPageTitle or title),
 			open = key == 'open',
 		}))
 
@@ -204,7 +199,7 @@ end
 -- Test-only exports. Not part of the public API.
 p._internal = {
 	resolveStatus = resolveStatus,
-	mark = mark,
+	diff = diff,
 	fragmentText = fragmentText,
 	render = render,
 }

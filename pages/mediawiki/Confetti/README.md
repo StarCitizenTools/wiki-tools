@@ -23,7 +23,7 @@ mw.loader.using( 'ext.gadget.Confetti' ).then( () => {
 } );
 ```
 
-[Gadget-quantumUpload](../quantumUpload) does this after an upload.
+[Gadget-quantumUpload](../quantumUpload) does this after an upload, and [Gadget-suggestChangeDialog](../suggestChangeDialog) after a suggestion is sent.
 
 ## Gotchas
 

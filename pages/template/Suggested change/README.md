@@ -4,7 +4,7 @@ Shows a change a reader suggested for an article, on the article's talk page. Th
 
 ## Usage
 
-To close a suggestion, press **Mark done** or **Decline** below it, which verified editors see. Both also post a reply. Without the buttons, change `status` to `done` or `declined` and reply to the topic.
+To close a suggestion, press **Mark done** or **Decline** in it, which verified editors see. A closed one has **Reopen** in its header. Each button also posts a reply. Without the buttons, change `status` to `done` or `declined` and reply to the topic.
 
 ```wikitext
 {{Suggested change
@@ -36,6 +36,7 @@ To close a suggestion, press **Mark done** or **Decline** below it, which verifi
 
 - An open suggestion puts the talk page in [Category:Open suggestions](https://starcitizen.tools/Category:Open_suggestions), a closed one in [Category:Closed suggestions](https://starcitizen.tools/Category:Closed_suggestions). A page with both kinds is in both.
 - A closed suggestion is folded; click its header to read it.
+- An empty reason or source is left out.
 - Search engines are told not to index a talk page that has a suggestion.
 - Outside talk pages the template adds no category.
 

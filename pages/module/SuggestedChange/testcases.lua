@@ -27,22 +27,21 @@ function suite:testUnknownStatusStaysInTheQueue()
 	self:assertEquals('open', (I.resolveStatus(nil)))
 end
 
-function suite:testMarkWrapsOnlyTheDifferentWords()
-	self:assertEquals(
-		'designed <ins>C8</ins> Pisces snub',
-		I.mark('designed C8 Pisces snub', 'designed Pisces snub', 'ins')
-	)
-	self:assertEquals('designed Pisces snub', I.mark('designed Pisces snub', 'designed C8 Pisces snub', 'del'))
-	self:assertEquals('a <del>b</del> c', I.mark('a b c', 'a x c', 'del'))
+function suite:testDiffMarksOnlyTheDifferentWords()
+	self:assertEquals('designed <ins>C8</ins> Pisces snub', I.diff('designed Pisces snub', 'designed C8 Pisces snub'))
+	self:assertEquals('a <del>b</del> c', I.diff('a b c', 'a c'))
+	self:assertEquals('a <del>b</del> <ins>x</ins> c', I.diff('a b c', 'a x c'))
 end
 
-function suite:testMarkRepeatedWordsDoNotOverlap()
-	self:assertEquals('the <ins>the</ins>', I.mark('the the', 'the', 'ins'))
-	self:assertEquals('the', I.mark('the', 'the the', 'del'))
+function suite:testDiffRepeatedWordsDoNotOverlap()
+	self:assertEquals('the <ins>the</ins>', I.diff('the', 'the the'))
+	self:assertEquals('the <del>the</del>', I.diff('the the', 'the'))
 end
 
-function suite:testMarkWholeText()
-	self:assertEquals('<del>old</del>', I.mark('old', 'new', 'del'))
+function suite:testDiffWholeText()
+	self:assertEquals('<del>old</del> <ins>new</ins>', I.diff('old', 'new'))
+	self:assertEquals('<del>a b</del>', I.diff('a b', ''))
+	self:assertEquals('<ins>a b</ins>', I.diff('', 'a b'))
 end
 
 function suite:testFragmentAvoidsCharactersWithAMeaning()
@@ -61,7 +60,7 @@ function suite:testOpenSuggestion()
 	self:assertTrue(contains(html, '__NOINDEX__'))
 	self:assertTrue(contains(html, 'Open suggestion<'))
 	self:assertTrue(contains(html, 'open="yes"'))
-	self:assertTrue(contains(html, 'a <ins>c</ins>'))
+	self:assertTrue(contains(html, 'a <del>b</del> <ins>c</ins>'))
 	self:assertTrue(contains(html, 'Special:Diff/12/cur'))
 	self:assertTrue(contains(html, 'Edit article'))
 end
@@ -69,8 +68,15 @@ end
 function suite:testRemovalIsSpelledOut()
 	local html = I.render({ original = 'a b', remove = 'yes', from = 'text' }, TALK)
 	self:assertTrue(contains(html, '<del>a b</del>'))
-	self:assertTrue(contains(html, 'Remove this text'))
-	self:assertFalse(contains(I.render({ original = 'a b' }, TALK), 'Remove this text'))
+	self:assertTrue(contains(html, '>Remove<'))
+	self:assertFalse(contains(I.render({ original = 'a b' }, TALK), '>Remove<'))
+end
+
+function suite:testMissingAnswersAreLeftOut()
+	local html = I.render({ reason = 'Too short', from = 'page' }, TALK)
+	self:assertTrue(contains(html, '>Reason<'))
+	self:assertFalse(contains(html, '>Source<'))
+	self:assertFalse(contains(html, '>Text<'))
 end
 
 function suite:testFragmentSkipsNumbersWithCommas()
@@ -88,8 +94,7 @@ end
 function suite:testTemplateTextSaysWhereElseToLook()
 	local html = I.render({ original = '6', from = 'template' }, TALK)
 	self:assertTrue(contains(html, 'Edit article'))
-	self:assertTrue(contains(html, 'Shown by a template'))
-	self:assertTrue(contains(html, 'it comes from a template or the game data'))
+	self:assertTrue(contains(html, 'may come from a template or the game data'))
 end
 
 function suite:testOffTalkPagesNothingIsCategorised()

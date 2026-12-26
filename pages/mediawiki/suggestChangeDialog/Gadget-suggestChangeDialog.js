@@ -352,11 +352,18 @@
 		source,
 		status,
 		el( 'div', { class: `${ P }-actions` }, send ),
-		el( 'p', { class: `${ P }-hint` }, 'Posted publicly on the talk page for volunteers to check.' )
+		el( 'p', { class: `${ P }-hint ${ P }-footer` }, 'Posted publicly on the talk page for volunteers to check.' )
 		);
 		update();
 		show( current.quote ? 'Suggest a change' : 'Suggest something about this page', form );
 		( current.quote ? rewrite : reason ).focus( { preventScroll: !!current.range } );
+	}
+
+	/** The Confetti gadget is optional; without it nothing happens. */
+	function celebrate() {
+		if ( !matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+			mw.loader.using( 'ext.gadget.Confetti' ).then( () => window.confettiFromPageSide() );
+		}
 	}
 
 	function submit( current ) {
@@ -374,6 +381,7 @@
 				mw.notify( 'Your suggestion was not sent, because the wiki has a question for you first. Select the same text again to finish.', { type: 'warn' } );
 			}
 		} ).then( () => {
+			celebrate();
 			delete drafts[ current.quote ];
 			if ( draft !== current ) {
 				mw.notify( 'Your suggestion was sent.' );
@@ -383,7 +391,11 @@
 			highlight( null );
 			show( 'Thanks, your suggestion is in',
 				el( 'p', null, 'It is on the ', el( 'a', { href: mw.util.getUrl( talkPage ) }, 'talk page' ), ', where volunteer editors can check it and reply.' ),
-				el( 'p', { class: `${ P }-hint` }, 'Feeling confident? You can also edit the page yourself. Every change can be undone, so you cannot break the wiki.' ),
+				mw.config.get( 'wgIsProbablyEditable' ) && el( 'p', { class: `${ P }-hint` },
+					'Feeling confident? You can also ',
+					el( 'a', { href: mw.util.getUrl( mw.config.get( 'wgPageName' ), { action: 'edit' } ) }, 'edit the page yourself' ),
+					'. Every change can be undone, so you cannot break the wiki.'
+				),
 				el( 'div', { class: `${ P }-actions` }, !single && button( 'Suggest another', closeForm, 'primary' ), button( 'Done', leave, single && 'primary' ) )
 			);
 			ui.card.focus( { preventScroll: true } );

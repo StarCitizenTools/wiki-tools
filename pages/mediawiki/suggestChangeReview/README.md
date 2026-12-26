@@ -22,7 +22,8 @@ Before you use it:
 
 | Attribute | Value |
 |---|---|
-| `data-gadget-suggestchangereview-status` | On the suggestion's box: `open`, `done` or `declined`. The buttons are added at the end of the `.t-card` inside it, or of the box itself without one. |
+| `data-gadget-suggestchangereview-status` | On the suggestion's box: `open`, `done` or `declined`. **Reopen** goes before the last element of the `<summary>` inside it. |
+| `data-gadget-suggestchangereview-buttons` | On an element inside the box: the other buttons go at its start. Without it, they go at the end of the box. |
 | `data-gadget-suggestchangereview-section` | Around the link that edits the article: the anchor of the section it should open. |
 
 ## Gotchas

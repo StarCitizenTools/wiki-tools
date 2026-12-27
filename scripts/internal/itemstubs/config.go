@@ -31,6 +31,9 @@ type TypeRule struct {
 	// article to link ("deployable"), and a red link on every page of a type
 	// is worse than an unlinked noun.
 	NoLabelLink bool `json:"noLabelLink,omitempty"`
+	// ModelFields fills the infobox's model and cosmetic from the item's name
+	// (see Models). Wiki editors use the two fields on personal weapons only.
+	ModelFields bool `json:"modelFields,omitempty"`
 }
 
 // PatternRule matches items by name or class name. NameContains and
@@ -160,6 +163,7 @@ type Config struct {
 	Blocklist     []PatternRule       `json:"blocklist,omitempty"`
 	Review        []PatternRule       `json:"review,omitempty"`
 	Manufacturers Manufacturers       `json:"manufacturers"`
+	Models        Models              `json:"models"`
 }
 
 // LabelFor resolves the label a type's stub lead should use: the rule's
@@ -237,6 +241,9 @@ func (c *Config) Validate(reg *Registry) error {
 		}
 		if rule.LabelLink != "" && rule.NoLabelLink {
 			return fmt.Errorf("type %q: labelLink and noLabelLink are mutually exclusive", typ)
+		}
+		if rule.ModelFields && len(c.Models.TypeWords) == 0 {
+			return fmt.Errorf("type %q: modelFields needs models.typeWords", typ)
 		}
 	}
 	seen := map[string]bool{}

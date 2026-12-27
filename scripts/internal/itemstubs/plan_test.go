@@ -460,3 +460,38 @@ func TestReportUnmappedOnWikiUncapped(t *testing.T) {
 		t.Errorf("the remaining unmapped types should stay sampled at 8:\n%s", report)
 	}
 }
+
+// Only a type that sets modelFields gets model and cosmetic, even when another
+// type's item has a name of the same shape.
+func TestBuildPlanModelFieldsPerType(t *testing.T) {
+	cfg := testConfig()
+	cfg.Types["WeaponPersonal.Small"] = TypeRule{Kind: "consumable", Label: "sidearm weapon", ModelFields: true}
+	cfg.Models = Models{TypeWords: []string{"Pistol"}}
+
+	items := []Item{
+		item(`Arclight "Tripwire" Pistol`, "HRST_pistol", "WeaponPersonal.Small", "aaaaaaaa-0000-4000-8000-000000000050"),
+		item(`Mounted "Tripwire" Pistol`, "HRST_mounted", "WeaponGun.Gun", "aaaaaaaa-0000-4000-8000-000000000051"),
+	}
+	statuses := func(_ context.Context, titles []string) (map[string]mediawiki.TitleStatus, error) {
+		out := map[string]mediawiki.TitleStatus{}
+		for _, title := range titles {
+			out[title] = mediawiki.TitleMissing
+		}
+		return out, nil
+	}
+	plan, err := BuildPlan(context.Background(), items, map[string]bool{}, nil, cfg, testRegistry(), Meta{
+		Build: "4.9.0-LIVE.12232306", Generated: time.Date(2026, 8, 13, 12, 0, 0, 0, time.UTC),
+	}, statuses)
+	if err != nil {
+		t.Fatalf("BuildPlan: %v", err)
+	}
+	if len(plan.Create) != 2 {
+		t.Fatalf("create = %+v, want both items", plan.Create)
+	}
+	if got := plan.Create[0].Wikitext; !strings.Contains(got, "|model = Arclight\n|cosmetic = Tripwire\n") {
+		t.Errorf("personal weapon should carry model and cosmetic, got:\n%s", got)
+	}
+	if got := plan.Create[1].Wikitext; strings.Contains(got, "|model") || strings.Contains(got, "|cosmetic") {
+		t.Errorf("a type without modelFields must carry neither, got:\n%s", got)
+	}
+}

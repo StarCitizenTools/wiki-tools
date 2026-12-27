@@ -22,7 +22,7 @@ func TestRenderComponentStub(t *testing.T) {
 |manufacturer = HRST
 }}
 
-The '''Dominance-1 Scattergun''' is a size 1 [[vehicle weapon]] manufactured by [[Hurston Dynamics]].<ref name="ig490">{{Cite game|build=[[Star Citizen Alpha 4.9.0|Alpha 4.9.0]]|accessdate=2026-08-13|text=Datamine}}</ref>
+The '''Dominance-1 Scattergun''' is a size 1 [[vehicle weapon]] manufactured by [[Hurston Dynamics]].<ref name="ig490">{{Cite game|build={{Alpha|4.9.0}}|accessdate=2026-08-13|text=Datamine}}</ref>
 
 == Description ==
 {{Entity/Description}}
@@ -67,7 +67,7 @@ func TestRenderConsumableNoManufacturer(t *testing.T) {
 |manufacturer =
 }}
 
-The '''Big Benny's Mug''' is a [[drink]].<ref name="ig490">{{Cite game|build=[[Star Citizen Alpha 4.9.0|Alpha 4.9.0]]|accessdate=2026-08-13|text=Datamine}}</ref>
+The '''Big Benny's Mug''' is a [[drink]].<ref name="ig490">{{Cite game|build={{Alpha|4.9.0}}|accessdate=2026-08-13|text=Datamine}}</ref>
 
 == Description ==
 {{Entity/Description}}
@@ -179,5 +179,22 @@ func TestRenderSentinelManufacturerLeavesInfoboxBlank(t *testing.T) {
 	}
 	if strings.Contains(got, "GENF") {
 		t.Errorf("no code was given, so none may appear, got:\n%s", got)
+	}
+}
+
+func TestRenderModelAndCosmetic(t *testing.T) {
+	d := StubData{
+		Name: `Arclight "Tripwire" Pistol`, UUID: "aaaaaaaa-0000-4000-8000-000000000010",
+		Model: "Arclight", Cosmetic: "Tripwire",
+		MfrCode: "KLWE", MfrPage: "Klaus & Werner",
+		Label: "sidearm weapon", Sections: []string{"Description"},
+		Version: "4.9.0", Date: "2026-08-13",
+	}
+	if got, want := RenderStub(d), "{{Entity\n|model = Arclight\n|cosmetic = Tripwire\n|uuid = aaaaaaaa"; !strings.HasPrefix(got, want) {
+		t.Errorf("want prefix %q, got:\n%s", want, got)
+	}
+	d.Cosmetic = ""
+	if got, want := RenderStub(d), "{{Entity\n|model = Arclight\n|uuid = aaaaaaaa"; !strings.HasPrefix(got, want) {
+		t.Errorf("a base weapon has a model only: want prefix %q, got:\n%s", want, got)
 	}
 }

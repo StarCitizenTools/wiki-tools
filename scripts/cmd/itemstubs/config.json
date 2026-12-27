@@ -164,10 +164,22 @@
     "Char_Armor_Undersuit.Heavy": {
       "kind": "wearable"
     },
+    "Char_Armor_Undersuit.Light": {
+      "kind": "wearable"
+    },
     "Char_Armor_Undersuit.UNDEFINED": {
       "kind": "wearable"
     },
+    "Char_Clothing_Backpack.Personal": {
+      "kind": "wearable"
+    },
     "Char_Clothing_Backpack.UNDEFINED": {
+      "kind": "wearable"
+    },
+    "Char_Clothing_Feet.Heavy": {
+      "kind": "wearable"
+    },
+    "Char_Clothing_Feet.Light": {
       "kind": "wearable"
     },
     "Char_Clothing_Feet.UNDEFINED": {
@@ -187,6 +199,12 @@
     },
     "Char_Clothing_Legs.Female": {
       "skip": true
+    },
+    "Char_Clothing_Legs.Heavy": {
+      "kind": "wearable"
+    },
+    "Char_Clothing_Legs.Light": {
+      "kind": "wearable"
     },
     "Char_Clothing_Legs.Medical": {
       "skip": true
@@ -601,15 +619,18 @@
     "WeaponPersonal.Large": {
       "kind": "item",
       "label": "heavy weapon",
-      "labelLink": "Personal weapon"
+      "labelLink": "Personal weapon",
+      "modelFields": true
     },
     "WeaponPersonal.Medium": {
       "kind": "item",
-      "label": "stocked weapon"
+      "label": "stocked weapon",
+      "modelFields": true
     },
     "WeaponPersonal.Small": {
       "kind": "item",
-      "label": "sidearm weapon"
+      "label": "sidearm weapon",
+      "modelFields": true
     },
     "WeaponPersonal.UNDEFINED": {
       "kind": "item"
@@ -738,7 +759,12 @@
       "volt_": "VOLT",
       "none_": "NONE",
       "cds_": "CDS",
-      "rrs_": "RRS"
+      "rrs_": "RRS",
+      "qrt_": "QRT",
+      "dmc_": "DMC",
+      "ksar_": "KSAR",
+      "alb_": "ALB",
+      "lna_": "LNA"
     },
     "omitInLead": [
       "GEND",
@@ -761,5 +787,33 @@
       "GEND",
       "GENF"
     ]
+  },
+  "models": {
+    "typeWords": [
+      "Crossbow",
+      "Energy Assault Rifle",
+      "Energy LMG",
+      "Energy SMG",
+      "Frag Pistol",
+      "Grenade Launcher",
+      "HMG",
+      "LMG",
+      "Laser Pistol",
+      "Laser Shotgun",
+      "Laser Sniper Rifle",
+      "Missile Launcher",
+      "Pistol",
+      "Railgun",
+      "Rifle",
+      "Rocket Launcher",
+      "SMG",
+      "SRT",
+      "Shotgun",
+      "Sniper Rifle",
+      "Twin Shotgun"
+    ],
+    "names": {
+      "A03": "A03 Sniper Rifle"
+    }
   }
 }

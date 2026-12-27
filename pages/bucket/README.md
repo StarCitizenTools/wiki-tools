@@ -1,6 +1,6 @@
 # Bucket schemas
 
-Generated Bucket schema pages, one per table, mirroring `Bucket:<Name>` on the wiki (namespace 9592, json content model). Never edit these by hand: run `mise run bucket:schemas` after changing `Module:Entity/properties.json`, `Module:Company/properties.json`, or `Module:WearableSet/properties.json`, and `mise run lint` fails while they are stale.
+Generated Bucket schema pages, one per table, mirroring `Bucket:<Name>` on the wiki (namespace 9592, json content model). Never edit these by hand: they are built from the property manifests (`Module:<Name>/properties.json`) listed in [`Module:BucketQuery/manifests.json`](../module/BucketQuery/manifests.json). Run `mise run bucket:schemas` after changing one; `mise run lint` fails while a schema is stale.
 
 A schema page is a JSON object keyed by field name; each value is `{"type", "index", "repeated"}` as [Extension:Bucket](https://www.mediawiki.org/wiki/Extension:Bucket) reads it. The page title is the bucket name with underscores as spaces and the first letter capitalised (`Bucket:Vehicle stats` is queried as `vehicle_stats`).
 

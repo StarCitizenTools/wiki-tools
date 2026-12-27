@@ -24,6 +24,23 @@ function suite:testAllParts()
 	)
 end
 
+function suite:testVideo()
+	self:assertEquals(
+		'[https://www.youtube.com/watch?v=n1Fjctpk2qU&t=395s North Star] (6:35) · Star Citizen · YouTube · Published 2022-11-03 · Retrieved 2026-12-27',
+		render({
+			url = 'https://youtu.be/n1Fjctpk2qU?t=395',
+			title = 'YouTube: North Star',
+			author = 'Star Citizen',
+			date = '2022-11-03',
+			accessdate = '2026-12-27',
+		})
+	)
+	self:assertEquals(
+		'[https://www.youtube.com/watch?v=n1Fjctpk2qU youtube.com/watch?v&#61;n1Fjctpk2qU] · YouTube',
+		render({ url = 'https://youtu.be/n1Fjctpk2qU' })
+	)
+end
+
 function suite:testWikipediaNames()
 	self:assertEquals(
 		render({

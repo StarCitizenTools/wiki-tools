@@ -27,6 +27,12 @@ local function notALink(text)
 	return formatError('This is not a link: ' .. mw.text.nowiki(text))
 end
 
+--- @param text string
+--- @return string
+local function formatDate(text)
+	return '<span class="t-cite-web__date">' .. text .. '</span>'
+end
+
 --- @param title string
 --- @param label string|nil
 --- @return string
@@ -58,14 +64,20 @@ function p.render(args)
 	local archiveDate = args.archivedate or args['archive-date']
 
 	local details = {}
+	if args.author then
+		details[#details + 1] = args.author
+	end
 	if page.label then
 		details[#details + 1] = page.label
 	elseif title then
 		-- The short link starts with the domain.
 		details[#details + 1] = page.domain
 	end
+	if args.date then
+		details[#details + 1] = formatDate('Published ' .. args.date)
+	end
 	if date then
-		details[#details + 1] = '<span class="t-cite-web__date">Retrieved ' .. date .. '</span>'
+		details[#details + 1] = formatDate('Retrieved ' .. date)
 	end
 	if archiveUrl then
 		local archiveLink = Link.escape(archiveUrl)
@@ -84,14 +96,13 @@ function p.render(args)
 			:wikitext(('[[File:%s|x11px|link=|alt=%s]]'):format(page.icon.file, page.icon.label))
 	end
 	root:wikitext(externalLink(page.link, title and getLinkText(title, page.label) or mw.text.nowiki(page.short)))
+	-- The first space does not break, to keep what follows with the title.
+	local trail = page.time and '&nbsp;(' .. page.time .. ')' or ''
 	if #details > 0 then
-		root
-			:tag('span')
-			:addClass('t-cite-web__details')
-			-- The first space does not break, to keep the separator with the title.
-			:wikitext(
-				'&nbsp;· ' .. table.concat(details, ' · ')
-			)
+		trail = trail .. '&nbsp;· ' .. table.concat(details, ' · ')
+	end
+	if trail ~= '' then
+		root:tag('span'):addClass('t-cite-web__details'):wikitext(trail)
 	end
 
 	return mw.getCurrentFrame():extensionTag({

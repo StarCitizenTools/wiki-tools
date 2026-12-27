@@ -1,5 +1,5 @@
 /*
- * Gadget: citeWebDialog — the "From a link" item in VisualEditor's Cite menu.
+ * Gadget: citeWebDialog — the "Website" item in VisualEditor's Cite menu.
  * The citeWeb gadget loads it together with VisualEditor. The lookup itself is
  * Module:CiteWeb/Link, asked through the wiki's own API because the content
  * security policy keeps scripts from reaching other sites.
@@ -12,7 +12,10 @@
 const wikitext = require( './citeWebDialog-wikitext.js' );
 
 const NAME = 'citeWeb';
-const LABEL = 'From a link';
+const LABEL = 'Website';
+// Tools from MediaWiki:Cite-tool-definition.json that this one replaces. They are
+// only left out of the menu, because Cite also uses them to edit citations.
+const REPLACED = [ 'cite-web', 'cite-rsi' ];
 const TYPING_DELAY = 300;
 
 const INVALID = 'This does not look like a link. Check it and try again.';
@@ -25,7 +28,7 @@ function CiteWebDialog( config ) {
 OO.inheritClass( CiteWebDialog, OO.ui.ProcessDialog );
 
 CiteWebDialog.static.name = NAME;
-CiteWebDialog.static.title = 'Cite from a link';
+CiteWebDialog.static.title = 'Cite a website';
 CiteWebDialog.static.actions = [
 	{ action: 'insert', label: 'Insert', flags: [ 'primary', 'progressive' ] },
 	{ label: 'Cancel', flags: [ 'safe', 'close' ] }
@@ -371,7 +374,7 @@ OO.inheritClass( CiteWebTool, ve.ui.WindowTool );
 // Not "cite-…": Cite reserves that prefix for MediaWiki:Cite-tool-definition.json.
 CiteWebTool.static.name = NAME;
 CiteWebTool.static.group = 'cite';
-CiteWebTool.static.icon = 'link';
+CiteWebTool.static.icon = 'browser';
 CiteWebTool.static.title = LABEL;
 CiteWebTool.static.commandName = NAME;
 CiteWebTool.static.autoAddToCatchall = false;
@@ -388,5 +391,6 @@ mw.hook( 've.newTarget' ).add( ( target ) => {
 	const menu = target.constructor.static.toolbarGroups.find( ( group ) => group.name === 'cite' );
 	if ( menu && !( menu.promote || [] ).includes( NAME ) ) {
 		menu.promote = [ NAME, ...( menu.promote || [] ) ];
+		menu.exclude = [ ...( menu.exclude || [] ), ...REPLACED ];
 	}
 } );

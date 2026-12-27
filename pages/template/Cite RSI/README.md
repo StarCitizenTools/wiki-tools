@@ -1,6 +1,6 @@
 # Template:Cite RSI
 
-Cites any page on [robertsspaceindustries.com](https://robertsspaceindustries.com), such as a Comm-Link, Galactapedia article or Spectrum thread, inside a `<ref>` tag. In VisualEditor, "From a link" in the Cite menu fills it in for you.
+Cites any page on [robertsspaceindustries.com](https://robertsspaceindustries.com), such as a Comm-Link, Galactapedia article or Spectrum thread, inside a `<ref>` tag. In VisualEditor, "Website" in the Cite menu fills it in for you.
 
 ## Usage
 

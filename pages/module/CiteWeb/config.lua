@@ -8,5 +8,5 @@ return {
 	},
 	--- Cites every link whose site has no template of its own. Without it, those
 	--- links are refused.
-	template = { name = 'Cite web', title = 'title', author = 'author', date = 'accessdate' },
+	template = { name = 'Cite web', title = 'title', author = 'author', published = 'date', date = 'accessdate' },
 }

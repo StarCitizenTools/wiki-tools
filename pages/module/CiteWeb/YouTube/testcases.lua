@@ -12,7 +12,7 @@ local function resolve(link, reply)
 	local asked = {}
 	mw.ext.Apiunto = {
 		fetch = function(source, endpoint, query)
-			asked[#asked + 1] = { source, endpoint, query.url }
+			asked[#asked + 1] = { source, endpoint, query.id }
 			return 'body'
 		end,
 	}
@@ -27,17 +27,25 @@ local function resolve(link, reply)
 	return result, asked
 end
 
-function suite:testVideoTakesTheTitleAndChannelFromYouTube()
+function suite:testVideoTakesTheTitleChannelAndDateFromYouTube()
 	local result, asked = resolve('https://youtu.be/n1Fjctpk2qU?si=abc&t=395', {
-		title = 'Finding the North Star | Fall 2022',
-		author_name = 'Star Citizen',
+		items = {
+			{
+				snippet = {
+					title = 'Finding the North Star | Fall 2022',
+					channelTitle = 'Star Citizen',
+					publishedAt = '2022-11-03T19:00:12Z',
+				},
+			},
+		},
 	})
-	self:assertDeepEquals({ { 'YouTube', 'oembed', WATCH } }, asked)
+	self:assertDeepEquals({ { 'YouTube', 'videos', 'n1Fjctpk2qU' } }, asked)
 	self:assertEquals('Cite web', result.template)
 	self:assertDeepEquals({
 		{ 'url', WATCH .. '&t=395s' },
 		{ 'title', 'Finding the North Star | Fall 2022' },
 		{ 'author', 'Star Citizen' },
+		{ 'date', '2022-11-03' },
 		{ 'accessdate', os.date('!%Y-%m-%d') },
 	}, result.params)
 	self:assertTrue(result.exact)
@@ -45,11 +53,13 @@ function suite:testVideoTakesTheTitleAndChannelFromYouTube()
 end
 
 function suite:testFailedLookupLeavesTheTitleEmpty()
-	local result = resolve(WATCH)
-	self:assertTrue(result.ok)
-	self:assertFalse(result.exact)
-	self:assertEquals('', result.title)
-	self:assertEquals(3, #result.params)
+	for _, reply in ipairs({ false, { items = {} } }) do
+		local result = resolve(WATCH, reply)
+		self:assertTrue(result.ok)
+		self:assertFalse(result.exact)
+		self:assertEquals('', result.title)
+		self:assertEquals(3, #result.params)
+	end
 end
 
 function suite:testEachKindOfVideoLinkIsFound()
@@ -61,7 +71,7 @@ function suite:testEachKindOfVideoLinkIsFound()
 		'https://www.youtube.com/embed/n1Fjctpk2qU',
 	}) do
 		local _, asked = resolve(link)
-		self:assertDeepEquals({ { 'YouTube', 'oembed', WATCH } }, asked)
+		self:assertDeepEquals({ { 'YouTube', 'videos', 'n1Fjctpk2qU' } }, asked)
 		self:assertEquals(1, Link.resolve(link, { WATCH }).cited, link)
 	end
 end

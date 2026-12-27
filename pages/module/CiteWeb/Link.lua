@@ -28,6 +28,7 @@ local SHORT_LENGTH = 56
 --- @field name string  Must take the link in a parameter named `url`
 --- @field title string  The parameter that takes the title
 --- @field author string|nil  The parameter that takes the author
+--- @field published string|nil  The parameter that takes the publication date
 --- @field date string  The parameter that takes the access date
 
 --- @class CiteWebDescription
@@ -40,6 +41,7 @@ local SHORT_LENGTH = 56
 --- @class CiteWebPage
 --- @field title string|nil
 --- @field author string|nil
+--- @field published string|nil  As YYYY-MM-DD
 
 --- @class CiteWebSite
 --- @field hosts string[]  Each also covers its subdomains
@@ -243,11 +245,14 @@ function p.resolve(link, cited, sites, template)
 
 	local description = describe(url, site)
 	local page = site and site.fetchPage and site.fetchPage(url) or {}
-	local found, author = cleanText(page.title), cleanText(page.author)
+	local found, author, published = cleanText(page.title), cleanText(page.author), cleanText(page.published)
 	local title = found or description.title or ''
 	local params = { { 'url', url.link }, { template.title, title } }
 	if author and template.author then
 		params[#params + 1] = { template.author, author }
+	end
+	if published and template.published then
+		params[#params + 1] = { template.published, published }
 	end
 	params[#params + 1] = { template.date, os.date('!%Y-%m-%d') }
 	return {

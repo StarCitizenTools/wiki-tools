@@ -41,8 +41,8 @@ To support another site, create a module that returns the table below and add it
 | `getPageKey(url)` | Optional. Returns text that is equal for two links to the same page, for sites where links to one page can differ. |
 | `icon` | Optional logo in front of a citation, as `{ file, label }`. Use a dark shape in one color, because its colors are inverted in dark mode. |
 | `describe(url)` | Optional. Returns `label`, the kind of page, which replaces the domain, `title`, a guess from the link, `time`, where the link starts a recording, and `unchanging`, true for a page that stays as it was published. Such a page shows its access date only when it has no publication date. It runs each time a citation is rendered, so it must not look anything up. |
-| `fetchPage(url)` | Optional. Asks the site about the page and returns `title` and `author` as plain text, or nil. |
-| `template` | Optional citation template for the site, as `{ name, title, author, date }` with the names of its parameters. `author` is optional. It must take the link in a parameter named `url`, or citations of the site are not found again. |
+| `fetchPage(url)` | Optional. Asks the site about the page and returns `title`, `author` and `published` (as YYYY-MM-DD) as plain text, or nil. |
+| `template` | Optional citation template for the site, as `{ name, title, author, published, date }` with the names of its parameters. `date` takes the access date. `author` and `published` are optional. It must take the link in a parameter named `url`, or citations of the site are not found again. |
 
 `url` has `link`, `host`, `domain`, `path`, `segments` and `key`. `Module:CiteWeb/Util` has helpers for a title guessed from a link and for JSON from [Extension:Apiunto](https://www.mediawiki.org/wiki/Extension:Apiunto).
 
@@ -50,7 +50,8 @@ To support another site, create a module that returns the table below and add it
 
 - Links that differ only in `http`, `www`, a slash at the end, tracking parameters or the order of parameters count as the same page on every site, even one without a module.
 - `Module:CiteWeb/RSI` looks up only Comm-Links and Galactapedia articles, through the `StarCitizenWikiAPI` source of Apiunto. Every other title is guessed from the link, and so are these when the lookup fails. Starmap links hold only codes, so their title is empty.
-- `Module:CiteWeb/YouTube` looks up the title and the channel through a source of Apiunto named `YouTube`, whose `baseUrl` is `https://www.youtube.com/`. YouTube refuses this for some videos, and does not tell when a video was published.
+- `Module:CiteWeb/YouTube` looks up the title, the channel and the publication date through a source of Apiunto named `YouTube`, whose `baseUrl` is `https://youtube.googleapis.com/youtube/v3/`. It needs an API key for the YouTube Data API, which has a daily quota. When the lookup fails, the title is empty.
+- The publication date is the day in UTC, so it can differ by one from the day YouTube shows.
 - Every link to a video becomes `https://www.youtube.com/watch?v=<id>`, with only the start time and a linked comment kept.
 - Two links to one video that start at different times count as different pages, because they support different statements.
 - `{{Cite RSI}}` leaves a link to another site as it is, because many articles cite videos with it.

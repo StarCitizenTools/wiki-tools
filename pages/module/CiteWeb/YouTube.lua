@@ -87,8 +87,22 @@ end
 --- @return CiteWebPage|nil
 function p.fetchPage(url)
 	local id = getVideoId(url)
-	local reply = id and Util.fetchJson(API_SOURCE, 'oembed', { format = 'json', url = WATCH .. id })
-	return reply and { title = reply.title, author = reply.author_name }
+	local reply = id
+		and Util.fetchJson(API_SOURCE, 'videos', {
+			part = 'snippet',
+			id = id,
+			fields = 'items/snippet(title,channelTitle,publishedAt)',
+		})
+	-- A video that is private or gone gives an empty list.
+	local video = reply and type(reply.items) == 'table' and reply.items[1]
+	local snippet = video and video.snippet
+	return snippet
+			and {
+				title = snippet.title,
+				author = snippet.channelTitle,
+				published = tostring(snippet.publishedAt):match('^%d%d%d%d%-%d%d%-%d%d'),
+			}
+		or nil
 end
 
 return p

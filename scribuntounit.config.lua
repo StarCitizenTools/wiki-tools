@@ -318,6 +318,9 @@ return {
 			return (s:gsub('\127[^\127]*\127', ''))
 		end
 
+		-- The runner's mw.ustring has no isutf8, but the lualib it fetches does.
+		api.mw.ustring.isutf8 = require('ustring/ustring').isutf8
+
 		api.mw.ext = api.mw.ext or {}
 		api.mw.ext.bucket = mwExtBucket
 		api.preload('mw.ext.bucket', function()

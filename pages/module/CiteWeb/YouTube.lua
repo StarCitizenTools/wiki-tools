@@ -1,0 +1,91 @@
+require('strict')
+
+--- @module CiteWeb/YouTube
+--- What is specific to citing YouTube: the site module for Module:CiteWeb/Link.
+
+local Util = require('Module:CiteWeb/Util')
+
+local API_SOURCE = 'YouTube'
+
+--- @type CiteWebSite
+local p = {
+	hosts = { 'youtube.com', 'youtu.be' },
+	-- `si` identifies whoever shared the link.
+	tracking = { si = true, feature = true, ab_channel = true, pp = true },
+}
+
+--- First path segments that a video ID follows.
+local PLAYERS = { embed = true, live = true, shorts = true, v = true }
+
+--- Seconds in each unit of a start time such as 1h2m3s.
+local UNITS = { h = 3600, m = 60, s = 1, [''] = 1 }
+
+--- @param url CiteWebUrl
+--- @return string|nil
+local function getVideoId(url)
+	local id
+	if url.host == 'youtu.be' then
+		id = url.segments[1]
+	elseif PLAYERS[url.segments[1]] then
+		id = url.segments[2]
+	else
+		id = url.link:match('[?&]v=([^&#]+)')
+	end
+	-- Some links have `&` in place of the first `?`.
+	return id and id:match('^[%w_-]+')
+end
+
+--- @param url CiteWebUrl
+--- @return number  In seconds
+local function getStart(url)
+	local start = url.link:match('[?&#]t=(%w+)') or url.link:match('[?&]start=(%d+)') or ''
+	local seconds = 0
+	for number, unit in start:gmatch('(%d+)([hms]?)') do
+		seconds = seconds + number * UNITS[unit]
+	end
+	return seconds
+end
+
+--- @param seconds number
+--- @return string
+local function formatTime(seconds)
+	local hours, minutes = math.floor(seconds / 3600), math.floor(seconds / 60) % 60
+	if hours > 0 then
+		return ('%d:%02d:%02d'):format(hours, minutes, seconds % 60)
+	end
+	return ('%d:%02d'):format(minutes, seconds % 60)
+end
+
+--- @param url CiteWebUrl
+--- @return string|nil
+function p.getCanonicalLink(url)
+	local id = getVideoId(url)
+	if not id then
+		return nil
+	end
+	local start = getStart(url)
+	-- A link to one comment under the video.
+	local comment = url.link:match('[?&]lc=([^&#]+)')
+	return 'https://www.youtube.com/watch?v='
+		.. id
+		.. (comment and '&lc=' .. comment or '')
+		.. (start > 0 and '&t=' .. start .. 's' or '')
+end
+
+--- @param url CiteWebUrl
+--- @return CiteWebDescription
+function p.describe(url)
+	local start = getVideoId(url) and getStart(url) or 0
+	return { label = 'YouTube', time = start > 0 and formatTime(start) or nil }
+end
+
+--- @param url CiteWebUrl
+--- @return CiteWebPage|nil
+function p.fetchPage(url)
+	local id = getVideoId(url)
+	local reply = id
+		and Util.fetchJson(API_SOURCE, 'oembed', { format = 'json', url = 'https://www.youtube.com/watch?v=' .. id })
+	return reply and { title = reply.title, author = reply.author_name }
+end
+
+return p

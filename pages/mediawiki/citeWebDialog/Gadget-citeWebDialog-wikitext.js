@@ -38,7 +38,9 @@ function escapeText( text ) {
  */
 function getParams( result, title ) {
 	return result.params
-		.map( ( [ name, value ] ) => [ name, name === result.titleParam ? escapeText( title ) : value ] )
+		.map( ( [ name, value ] ) => [ name, name === result.titleParam ? title : value ] )
+		// The link is already safe, and escaping it would change it.
+		.map( ( [ name, value ] ) => [ name, name === 'url' ? value : escapeText( value ) ] )
 		.filter( ( [ , value ] ) => value );
 }
 

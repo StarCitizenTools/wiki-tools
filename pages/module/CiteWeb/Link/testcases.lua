@@ -11,16 +11,19 @@ local SITES = {
 		getPageKey = function(url)
 			return url.link:match('v=(%w+)') or url.path:match('^/(%w+)$')
 		end,
-		template = { name = 'Cite video', title = 'name', date = 'seen' },
-		fetchTitle = function(url)
-			return url.path == '/watch' and 'Looked up' or nil
+		template = { name = 'Cite video', title = 'name', author = 'by', date = 'seen' },
+		fetchPage = function(url)
+			return url.path == '/watch' and { title = 'Looked up', author = 'Someone' } or nil
 		end,
 	},
 	{
 		hosts = { 'news.example' },
 		icon = { file = 'News.svg', label = 'News' },
 		describe = function(url)
-			return { label = 'Article', title = url.segments[1] or '' }
+			return { label = 'Article', title = url.segments[1] or '', time = url.link:match('t=(%d+)') }
+		end,
+		fetchPage = function()
+			return { author = 'Reporter' }
 		end,
 		template = { name = 'Cite news', title = 'title', date = 'date' },
 	},
@@ -63,10 +66,12 @@ end
 
 function suite:testCitation()
 	local result = resolve('https://video.example/watch?v=1')
-	self:assertDeepEquals(
-		{ { 'url', 'https://video.example/watch?v=1' }, { 'name', 'Looked up' }, { 'seen', os.date('!%Y-%m-%d') } },
-		result.params
-	)
+	self:assertDeepEquals({
+		{ 'url', 'https://video.example/watch?v=1' },
+		{ 'name', 'Looked up' },
+		{ 'by', 'Someone' },
+		{ 'seen', os.date('!%Y-%m-%d') },
+	}, result.params)
 	self:assertEquals('name', result.titleParam)
 	self:assertTrue(result.exact)
 
@@ -74,6 +79,8 @@ function suite:testCitation()
 	self:assertEquals('a', result.title)
 	self:assertFalse(result.exact)
 	self:assertEquals('Article', result.source)
+	-- Its template takes no author.
+	self:assertEquals(3, #result.params)
 end
 
 function suite:testDescribe()
@@ -86,6 +93,7 @@ function suite:testDescribe()
 		title = 'a',
 	}, Link.describe('https://news.example/a?utm_source=x', SITES))
 	self:assertEquals(nil, Link.describe('https://news.example/', SITES).title)
+	self:assertEquals('5', Link.describe('https://news.example/a?t=5', SITES).time)
 	self:assertDeepEquals(
 		{ link = 'https://www.example.org/a/', short = 'example.org/a', domain = 'example.org' },
 		Link.describe('https://www.example.org/a/', SITES)

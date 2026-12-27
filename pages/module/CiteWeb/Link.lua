@@ -19,7 +19,7 @@ local SHORT_LENGTH = 56
 --- @class CiteWebUrl
 --- @field link string  The whole link, safe as a template parameter
 --- @field host string
---- @field domain string  The host as readers know it
+--- @field domain string  The host without `www.`
 --- @field path string
 --- @field segments string[]
 --- @field key string  Equal for two links that differ only in how they are written
@@ -27,19 +27,27 @@ local SHORT_LENGTH = 56
 --- @class CiteWebTemplate
 --- @field name string  Must take the link in a parameter named `url`
 --- @field title string  The parameter that takes the title
+--- @field author string|nil  The parameter that takes the author
 --- @field date string  The parameter that takes the access date
 
 --- @class CiteWebDescription
 --- @field label string|nil  What kind of page the link is
 --- @field title string|nil  Guessed from the words in the link
+--- @field time string|nil  Where the link starts a recording, such as 7:30
+
+--- What a site says about a page, as plain text.
+--- @class CiteWebPage
+--- @field title string|nil
+--- @field author string|nil
 
 --- @class CiteWebSite
 --- @field hosts string[]  Each also covers its subdomains
 --- @field tracking table<string, boolean>|nil  More query parameters to remove
+--- @field getCanonicalLink (fun(url: CiteWebUrl): string|nil)|nil  The one form for links to the same page; nil keeps the link as it is
 --- @field getPageKey (fun(url: CiteWebUrl): string|nil)|nil  Equal for two links to the same page; nil falls back to `url.key`
 --- @field icon { file: string, label: string }|nil  Logo shown in front of a citation; a dark shape in one color, because its colors are inverted in dark mode
 --- @field describe (fun(url: CiteWebUrl): CiteWebDescription)|nil  Runs each time a citation is rendered, so it must not look anything up
---- @field fetchTitle (fun(url: CiteWebUrl): string|nil)|nil  Asks the site for the title, as plain text
+--- @field fetchPage (fun(url: CiteWebUrl): CiteWebPage|nil)|nil  Asks the site about the page
 --- @field template CiteWebTemplate|nil  Defaults to the one in Module:CiteWeb/config
 
 --- Without `ok` or with `cited`, the fields after `sites` are absent.
@@ -49,7 +57,7 @@ local SHORT_LENGTH = 56
 --- @field reason string|nil  `invalid` or `unsupported`, when not ok
 --- @field sites string[]|nil  The supported hosts, when unsupported
 --- @field template string
---- @field params table[]  `{ name, value }` pairs in the order they are written
+--- @field params table[]  `{ name, value }` pairs in the order they are written; plain text, except that `url` is safe in wikitext
 --- @field titleParam string  The parameter that takes the title
 --- @field title string  Empty when unknown
 --- @field exact boolean  Whether the title came from the site, not the link
@@ -120,7 +128,7 @@ end
 --- @param sites CiteWebSite[]
 --- @return CiteWebUrl|nil
 --- @return CiteWebSite|nil
-local function parse(link, sites)
+local function read(link, sites)
 	local scheme, authority, path, rest = split(link)
 	if not scheme then
 		return nil
@@ -141,12 +149,25 @@ local function parse(link, sites)
 	return {
 		link = encodeForWikitext(cleaned),
 		host = host,
-		domain = config.domains[bareHost] or bareHost,
+		domain = bareHost,
 		path = path,
 		segments = segments,
 		key = mw.uri.decode(bareHost .. path:gsub('/+$', '') .. joinQuery(kept) .. fragment, 'PATH'),
 	},
 		site
+end
+
+--- @param link string
+--- @param sites CiteWebSite[]
+--- @return CiteWebUrl|nil
+--- @return CiteWebSite|nil
+local function parse(link, sites)
+	local url, site = read(link, sites)
+	local canonical = url and site and site.getCanonicalLink and site.getCanonicalLink(url)
+	if canonical then
+		return read(canonical, sites)
+	end
+	return url, site
 end
 
 --- @param url CiteWebUrl
@@ -213,19 +234,20 @@ function p.resolve(link, cited, sites, template)
 	end
 
 	local description = describe(url, site)
-	local found = site and site.fetchTitle and site.fetchTitle(url)
-	local title = found or description.title or ''
+	local page = site and site.fetchPage and site.fetchPage(url) or {}
+	local title = page.title or description.title or ''
+	local params = { { 'url', url.link }, { template.title, title } }
+	if page.author and template.author then
+		params[#params + 1] = { template.author, page.author }
+	end
+	params[#params + 1] = { template.date, os.date('!%Y-%m-%d') }
 	return {
 		ok = true,
 		template = template.name,
-		params = {
-			{ 'url', url.link },
-			{ template.title, title },
-			{ template.date, os.date('!%Y-%m-%d') },
-		},
+		params = params,
 		titleParam = template.title,
 		title = title,
-		exact = not not found,
+		exact = page.title ~= nil,
 		source = description.label or url.domain,
 	}
 end
@@ -241,7 +263,7 @@ end
 --- What to show for a link, as far as the link itself tells.
 --- @param link string
 --- @param sites CiteWebSite[]|nil  Defaults to the ones in Module:CiteWeb/config
---- @return { link: string, short: string, domain: string, icon: table|nil, label: string|nil, title: string|nil }|nil  Nil when it is not a link
+--- @return { link: string, short: string, domain: string, icon: table|nil, label: string|nil, title: string|nil, time: string|nil }|nil  Nil when it is not a link
 function p.describe(link, sites)
 	local url, site = parse(link, sites or loadSites())
 	if not url then
@@ -255,6 +277,7 @@ function p.describe(link, sites)
 		icon = site and site.icon,
 		label = description.label,
 		title = description.title ~= '' and description.title or nil,
+		time = description.time,
 	}
 end
 

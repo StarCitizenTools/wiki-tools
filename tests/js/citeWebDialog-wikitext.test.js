@@ -52,6 +52,18 @@ test( 'the title the editor left replaces the looked-up one', () => {
 	);
 } );
 
+test( 'every value except the link is escaped', () => {
+	const video = {
+		template: 'Cite web',
+		titleParam: 'title',
+		params: [ [ 'url', 'https://example.org/~~x' ], [ 'title', 'A' ], [ 'author', 'B | C' ] ]
+	};
+	assert.strictEqual(
+		wikitext.buildReference( video.template, wikitext.getParams( video, 'A' ) ),
+		'<ref>{{Cite web|url=https://example.org/~~x|title=A|author=B &#124; C}}</ref>'
+	);
+} );
+
 test( 'a parameter without a value is left out', () => {
 	assert.strictEqual(
 		wikitext.buildReference( result.template, wikitext.getParams( result, '  ' ) ),

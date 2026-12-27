@@ -173,7 +173,7 @@ end
 
 function suite:testOtherSitesAreCitedWithoutATitle()
 	for _, link in ipairs({
-		'https://youtu.be/VGEwCHu8Wa8',
+		'https://example.org/comm-link/x/17143-A',
 		'https://notrobertsspaceindustries.com/comm-link/x/17143-A',
 		'https://robertsspaceindustries.com.example.org/comm-link/x/17143-A',
 	}) do
@@ -225,7 +225,7 @@ function suite:testDomainIsAddedWhenItIsMissing()
 end
 
 function suite:testOtherHostsAreKept()
-	for _, url in ipairs({ 'https://youtu.be/a', 'https://support.robertsspaceindustries.com/hc/en-us/articles/1-A' }) do
+	for _, url in ipairs({ 'https://example.org/a', 'https://support.robertsspaceindustries.com/hc/en-us/articles/1-A' }) do
 		self:assertEquals(url, linkOf(url))
 	end
 end

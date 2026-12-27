@@ -178,8 +178,8 @@ function p.describe(url)
 end
 
 --- @param url CiteWebUrl
---- @return string|nil
-function p.fetchTitle(url)
+--- @return CiteWebPage|nil
+function p.fetchPage(url)
 	local kind = getKind(url)
 	local id = kind.parse(url)
 	local reply = id and kind.endpoint and Util.fetchJson(API_SOURCE, kind.endpoint .. id)
@@ -188,7 +188,7 @@ function p.fetchTitle(url)
 		return nil
 	end
 	title = mw.text.trim((title:gsub(TITLE_SUFFIX, '')))
-	return title ~= '' and title or nil
+	return title ~= '' and { title = title } or nil
 end
 
 --- @param args table

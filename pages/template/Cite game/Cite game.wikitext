@@ -1,0 +1,4 @@
+<includeonly>{{#invoke:CiteGame|main}}</includeonly><noinclude>
+{{/doc}}
+[[Category:Citation templates]]
+</noinclude>

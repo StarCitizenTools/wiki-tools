@@ -37,4 +37,5 @@ Only the link is required. Without a title, the reader sees a short form of the 
 
 - [Template:Cite RSI](https://starcitizen.tools/Template:Cite_RSI), for robertsspaceindustries.com.
 - [Template:Cite game](https://starcitizen.tools/Template:Cite_game), for something seen in the game.
+- [Template:Cite Jump Point](https://starcitizen.tools/Template:Cite_Jump_Point), for Jump Point magazine.
 - [Module:CiteWeb](https://starcitizen.tools/Module:CiteWeb), implementation.

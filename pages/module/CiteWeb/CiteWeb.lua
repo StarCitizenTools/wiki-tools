@@ -4,7 +4,10 @@ require('strict')
 --- Renders a citation of a page on the web: its title, where it is, and when it
 --- was retrieved.
 
+local Layout = require('Module:CiteWeb/Layout')
 local Link = require('Module:CiteWeb/Link')
+
+local formatDate, formatError = Layout.formatDate, Layout.formatError
 
 local p = {}
 
@@ -15,22 +18,10 @@ local function externalLink(url, text)
 	return '[' .. url .. ' ' .. text .. ']'
 end
 
---- @param message string
---- @return string
-local function formatError(message)
-	return '<strong class="error">' .. message .. '</strong>'
-end
-
 --- @param text string
 --- @return string
 local function notALink(text)
 	return formatError('This is not a link: ' .. mw.text.nowiki(text))
-end
-
---- @param text string
---- @return string
-local function formatDate(text)
-	return '<span class="t-cite-web__date">' .. text .. '</span>'
 end
 
 --- @param title string
@@ -88,29 +79,13 @@ function p.render(args)
 		end
 	end
 
-	local root = mw.html.create('cite'):addClass('citation web')
-	if page.icon then
-		root:tag('span')
-			:addClass('t-cite-web__icon')
-			:addClass(page.icon.class)
-			:attr('role', 'img')
-			:attr('aria-label', page.icon.label)
-			:attr('title', page.icon.label)
-	end
-	root:wikitext(externalLink(page.link, title and getLinkText(title, page.label) or mw.text.nowiki(page.short)))
-	-- The first space does not break, to keep what follows with the title.
-	local trail = page.time and '&nbsp;(' .. page.time .. ')' or ''
-	if #details > 0 then
-		trail = trail .. '&nbsp;· ' .. table.concat(details, ' · ')
-	end
-	if trail ~= '' then
-		root:tag('span'):addClass('t-cite-web__details'):wikitext(trail)
-	end
-
-	return mw.getCurrentFrame():extensionTag({
-		name = 'templatestyles',
-		args = { src = 'Module:CiteWeb/styles.css' },
-	}) .. tostring(root)
+	return Layout.render({
+		class = 'web',
+		icon = page.icon,
+		title = externalLink(page.link, title and getLinkText(title, page.label) or mw.text.nowiki(page.short)),
+		note = page.time and '(' .. page.time .. ')',
+		details = details,
+	})
 end
 
 --- @param frame table

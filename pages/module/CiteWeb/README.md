@@ -7,6 +7,7 @@ Editors use this through `{{Cite web}}` and `{{Cite RSI}}`; see [Template:Cite w
 ## For module editors
 
 - `Module:CiteWeb` renders the citation.
+- `Module:CiteWeb/Layout` is the look of a citation. [Module:CiteGame](https://starcitizen.tools/Module:CiteGame) and [Module:CiteJumpPoint](https://starcitizen.tools/Module:CiteJumpPoint) use it too.
 - `Module:CiteWeb/Link` works out what a link is. It holds what every site shares.
 - `Module:CiteWeb/config` lists the site modules. Each site with a title lookup or a look of its own has one. Every other link is cited without a title, with the `template` in the config.
 - `Module:CiteWeb/RSI` is the site module for robertsspaceindustries.com, and renders `{{Cite RSI}}`.
@@ -28,6 +29,12 @@ Module:CiteWeb/Link:
 - `p.escape(link)` returns the link safe to use in wikitext, with nothing removed, or nil when the text is not a link.
 - `p.describe(link)` returns what a citation can show without a lookup: `link`, `short` (the link without `https://` and cut to length), `domain`, and for a known site `icon`, `label`, `title`, `time` and `unchanging`. It returns nil when the text is not a link.
 - `{{#invoke:CiteWeb/Link|json|<link>|<cited link>|...}}` returns the same table as JSON. Every link must be percent-encoded.
+
+Module:CiteWeb/Layout:
+
+- `p.render(citation)` returns a citation as wikitext, with its `<templatestyles>` tag. `citation` has `class` (the kind of source), an optional `icon`, `title`, an optional `note` that stays with the title, and `details`, a list of the parts after it. All text in it is wikitext.
+- `p.formatDate(text)` returns a date, with its label, as a part for `details`.
+- `p.formatError(message)` returns an error message.
 
 ### Extending
 

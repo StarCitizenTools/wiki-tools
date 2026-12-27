@@ -24,3 +24,7 @@
 	opacity: 0.75;
 	white-space: nowrap;
 }
+
+.t-cite-web__issue {
+	white-space: nowrap;
+}

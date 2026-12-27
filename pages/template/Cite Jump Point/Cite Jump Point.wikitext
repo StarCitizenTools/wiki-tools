@@ -1,0 +1,4 @@
+<includeonly>{{#invoke:CiteJumpPoint|main}}</includeonly><noinclude>
+{{/doc}}
+[[Category:Citation templates]]
+</noinclude>

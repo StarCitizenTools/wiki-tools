@@ -1,5 +1,5 @@
 /*
- * Gadget: citeWeb — adds "From a link" to VisualEditor's Cite menu. This part
+ * Gadget: citeWeb — adds "Website" to VisualEditor's Cite menu. This part
  * only loads the hidden citeWebDialog gadget when VisualEditor starts, so
  * reading a page costs nothing more.
  *

@@ -1,6 +1,6 @@
 # Gadget-citeWebDialog
 
-The "From a link" item in VisualEditor's Cite menu, loaded by [Gadget-citeWeb](../citeWeb). The editor pastes a link, the wiki looks up the title, and the dialog inserts a reference with the citation template filled in. When the page already cites the link, that reference is used again.
+The "Website" item in VisualEditor's Cite menu, loaded by [Gadget-citeWeb](../citeWeb). The editor pastes a link, the wiki looks up the title, and the dialog inserts a reference with the citation template filled in. When the page already cites the link, that reference is used again.
 
 ## Installation
 
@@ -17,6 +17,8 @@ Before you use it:
 - Install [Module:CiteWeb](../../module/CiteWeb), and set up its list of sites. It decides which links are accepted, which template cites them, what the title is, and whether two links lead to the same page.
 - Install [Extension:VisualEditor](https://www.mediawiki.org/wiki/Extension:VisualEditor), [Extension:Cite](https://www.mediawiki.org/wiki/Extension:Cite) and [Extension:Scribunto](https://www.mediawiki.org/wiki/Extension:Scribunto).
 - The interface text is in English, written directly in the script.
+- Keep the `web` and `rsi` tools in `MediaWiki:Cite-tool-definition.json`. This gadget leaves them out of the Cite menu, but VisualEditor needs them to open the template form of an existing citation. If your tools have other names, change `REPLACED` in the script.
+
 ## Gotchas
 
 - [`Gadget-citeWebDialog-wikitext.js`](Gadget-citeWebDialog-wikitext.js) must not use the DOM or `mw`, because `tests/js/citeWebDialog-wikitext.test.js` runs it in Node.

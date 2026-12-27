@@ -1,6 +1,6 @@
 # Template:Cite web
 
-Cites any page on the web from its link, inside a `<ref>` tag. In VisualEditor, "From a link" in the Cite menu fills it in for you.
+Cites any page on the web from its link, inside a `<ref>` tag. In VisualEditor, "Website" in the Cite menu fills it in for you.
 
 ## Usage
 

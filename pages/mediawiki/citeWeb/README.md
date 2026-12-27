@@ -1,6 +1,6 @@
 # Gadget-citeWeb
 
-Adds "From a link" to the Cite menu in VisualEditor, which turns a link into a finished citation. This gadget only makes the editor load [Gadget-citeWebDialog](../citeWebDialog), which holds the menu item and its dialog.
+Adds "Website" to the Cite menu in VisualEditor, which turns a link into a finished citation. This gadget only makes the editor load [Gadget-citeWebDialog](../citeWebDialog), which holds the menu item and its dialog.
 
 ## Installation
 

@@ -1,8 +1,8 @@
 # Module:CiteWeb
 
-Cites a page on the web from its link. It shows the title, who made the page, where it is and when it was retrieved, and it fills in the citation for "From a link" in VisualEditor.
+Cites a page on the web from its link. It shows the title, who made the page, where it is and when it was retrieved, and it fills in the citation for "Website" in VisualEditor's Cite menu.
 
-Editors use this through `{{Cite web}}` and `{{Cite RSI}}`; see [Template:Cite web](https://starcitizen.tools/Template:Cite_web) and [Template:Cite RSI](https://starcitizen.tools/Template:Cite_RSI). "From a link" is provided by [Gadget-citeWebDialog](https://starcitizen.tools/MediaWiki:Gadget-citeWebDialog.js).
+Editors use this through `{{Cite web}}` and `{{Cite RSI}}`; see [Template:Cite web](https://starcitizen.tools/Template:Cite_web) and [Template:Cite RSI](https://starcitizen.tools/Template:Cite_RSI). "Website" is provided by [Gadget-citeWebDialog](https://starcitizen.tools/MediaWiki:Gadget-citeWebDialog.js).
 
 ## For module editors
 

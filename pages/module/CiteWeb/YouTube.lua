@@ -5,8 +5,7 @@ require('strict')
 
 local Util = require('Module:CiteWeb/Util')
 
-local DATA_SOURCE = 'YouTubeData'
-local OEMBED_SOURCE = 'YouTube'
+local API_SOURCE = 'YouTube'
 local WATCH = 'https://www.youtube.com/watch?v='
 
 --- @type CiteWebSite
@@ -84,38 +83,26 @@ function p.describe(url)
 	return { label = 'YouTube', time = start and formatTime(start) or nil, unchanging = isVideo }
 end
 
---- @param id string
---- @return CiteWebPage|nil
-local function fetchFromData(id)
-	local reply = Util.fetchJson(DATA_SOURCE, 'videos', {
-		part = 'snippet',
-		id = id,
-		fields = 'items/snippet(title,channelTitle,publishedAt)',
-	})
-	-- A video that is private or gone gives an empty list.
-	local video = reply and type(reply.items) == 'table' and reply.items[1]
-	local snippet = video and video.snippet
-	return snippet
-		and {
-			title = snippet.title,
-			author = snippet.channelTitle,
-			published = tostring(snippet.publishedAt):match('^%d%d%d%d%-%d%d%-%d%d'),
-		}
-end
-
---- @param id string
---- @return CiteWebPage|nil
-local function fetchFromOembed(id)
-	local reply = Util.fetchJson(OEMBED_SOURCE, 'oembed', { format = 'json', url = WATCH .. id })
-	return reply and { title = reply.title, author = reply.author_name }
-end
-
 --- @param url CiteWebUrl
 --- @return CiteWebPage|nil
 function p.fetchPage(url)
 	local id = getVideoId(url)
-	-- The Data API has a daily quota and oEmbed does not.
-	return id and (fetchFromData(id) or fetchFromOembed(id)) or nil
+	local reply = id
+		and Util.fetchJson(API_SOURCE, 'videos', {
+			part = 'snippet',
+			id = id,
+			fields = 'items/snippet(title,channelTitle,publishedAt)',
+		})
+	-- A video that is private or gone gives an empty list.
+	local video = reply and type(reply.items) == 'table' and reply.items[1]
+	local snippet = video and video.snippet
+	return snippet
+			and {
+				title = snippet.title,
+				author = snippet.channelTitle,
+				published = tostring(snippet.publishedAt):match('^%d%d%d%d%-%d%d%-%d%d'),
+			}
+		or nil
 end
 
 return p

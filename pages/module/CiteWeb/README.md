@@ -50,7 +50,7 @@ To support another site, create a module that returns the table below and add it
 
 - Links that differ only in `http`, `www`, a slash at the end, tracking parameters or the order of parameters count as the same page on every site, even one without a module.
 - `Module:CiteWeb/RSI` looks up only Comm-Links and Galactapedia articles, through the `StarCitizenWikiAPI` source of Apiunto. Every other title is guessed from the link, and so are these when the lookup fails. Starmap links hold only codes, so their title is empty.
-- `Module:CiteWeb/YouTube` looks up the title, the channel and the publication date through a source of Apiunto named `YouTubeData`, whose `baseUrl` is `https://youtube.googleapis.com/youtube/v3/`. It needs an API key with a daily quota. When that fails, it asks a source named `YouTube`, whose `baseUrl` is `https://www.youtube.com/`. That one needs no key, but it has no publication date and refuses some videos.
+- `Module:CiteWeb/YouTube` looks up the title, the channel and the publication date through a source of Apiunto named `YouTube`, whose `baseUrl` is `https://youtube.googleapis.com/youtube/v3/`. It needs an API key for the YouTube Data API, which has a daily quota. When the lookup fails, the title is empty.
 - The publication date is the day in UTC, so it can differ by one from the day YouTube shows.
 - Every link to a video becomes `https://www.youtube.com/watch?v=<id>`, with only the start time and a linked comment kept.
 - Two links to one video that start at different times count as different pages, because they support different statements.

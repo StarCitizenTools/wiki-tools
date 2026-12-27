@@ -6,19 +6,18 @@ local suite = ScribuntoUnit:new()
 
 local WATCH = 'https://www.youtube.com/watch?v=n1Fjctpk2qU'
 
---- Runs Link.resolve with stand-ins for Apiunto and Scribunto's JSON decoder.
---- `replies` has the decoded answer of each source; one without an answer fails.
-local function resolve(link, replies)
+--- Runs fn with stand-ins for Apiunto and Scribunto's JSON decoder.
+local function resolve(link, reply)
 	local decode = mw.text.jsonDecode
 	local asked = {}
 	mw.ext.Apiunto = {
 		fetch = function(source, endpoint, query)
-			asked[#asked + 1] = { source, endpoint, query.id or query.url }
-			return source
+			asked[#asked + 1] = { source, endpoint, query.id }
+			return 'body'
 		end,
 	}
-	mw.text.jsonDecode = function(source)
-		return replies and replies[source] or error('not JSON')
+	mw.text.jsonDecode = function()
+		return reply or error('not JSON')
 	end
 	local ok, result = pcall(Link.resolve, link)
 	mw.ext.Apiunto, mw.text.jsonDecode = nil, decode
@@ -28,21 +27,19 @@ local function resolve(link, replies)
 	return result, asked
 end
 
-function suite:testVideoTakesTheTitleChannelAndDateFromTheDataApi()
+function suite:testVideoTakesTheTitleChannelAndDateFromYouTube()
 	local result, asked = resolve('https://youtu.be/n1Fjctpk2qU?si=abc&t=395', {
-		YouTubeData = {
-			items = {
-				{
-					snippet = {
-						title = 'Finding the North Star | Fall 2022',
-						channelTitle = 'Star Citizen',
-						publishedAt = '2022-11-03T19:00:12Z',
-					},
+		items = {
+			{
+				snippet = {
+					title = 'Finding the North Star | Fall 2022',
+					channelTitle = 'Star Citizen',
+					publishedAt = '2022-11-03T19:00:12Z',
 				},
 			},
 		},
 	})
-	self:assertDeepEquals({ { 'YouTubeData', 'videos', 'n1Fjctpk2qU' } }, asked)
+	self:assertDeepEquals({ { 'YouTube', 'videos', 'n1Fjctpk2qU' } }, asked)
 	self:assertEquals('Cite web', result.template)
 	self:assertDeepEquals({
 		{ 'url', WATCH .. '&t=395s' },
@@ -55,26 +52,14 @@ function suite:testVideoTakesTheTitleChannelAndDateFromTheDataApi()
 	self:assertEquals('YouTube', result.source)
 end
 
-function suite:testOembedAnswersWhenTheDataApiDoesNot()
-	local oembed = { title = 'North Star', author_name = 'Star Citizen' }
-	for _, data in ipairs({ false, { items = {} } }) do
-		local result, asked = resolve(WATCH, { YouTubeData = data, YouTube = oembed })
-		self:assertDeepEquals({ { 'YouTubeData', 'videos', 'n1Fjctpk2qU' }, { 'YouTube', 'oembed', WATCH } }, asked)
-		self:assertDeepEquals({
-			{ 'url', WATCH },
-			{ 'title', 'North Star' },
-			{ 'author', 'Star Citizen' },
-			{ 'accessdate', os.date('!%Y-%m-%d') },
-		}, result.params)
-	end
-end
-
 function suite:testFailedLookupLeavesTheTitleEmpty()
-	local result = resolve(WATCH)
-	self:assertTrue(result.ok)
-	self:assertFalse(result.exact)
-	self:assertEquals('', result.title)
-	self:assertEquals(3, #result.params)
+	for _, reply in ipairs({ false, { items = {} } }) do
+		local result = resolve(WATCH, reply)
+		self:assertTrue(result.ok)
+		self:assertFalse(result.exact)
+		self:assertEquals('', result.title)
+		self:assertEquals(3, #result.params)
+	end
 end
 
 function suite:testEachKindOfVideoLinkIsFound()
@@ -86,7 +71,7 @@ function suite:testEachKindOfVideoLinkIsFound()
 		'https://www.youtube.com/embed/n1Fjctpk2qU',
 	}) do
 		local _, asked = resolve(link)
-		self:assertDeepEquals({ 'YouTubeData', 'videos', 'n1Fjctpk2qU' }, asked[1])
+		self:assertDeepEquals({ { 'YouTube', 'videos', 'n1Fjctpk2qU' } }, asked)
 		self:assertEquals(1, Link.resolve(link, { WATCH }).cited, link)
 	end
 end

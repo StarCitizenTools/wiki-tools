@@ -13,7 +13,7 @@ function confettiFromPageSide() {
 	});
 }
 
-// Expose so other gadgets (e.g. QuantumUpload) can reuse the burst.
+// Expose so other gadgets (e.g. quantumUpload) can reuse the burst.
 window.confettiFromPageSide = confettiFromPageSide;
 
 const confettiCommand = {
@@ -28,8 +28,8 @@ const confettiCommand = {
 	}
 };
 
-// Confetti code is in the ext.gadget.Confetti module
-mw.loader.using('ext.gadget.Confetti', () => {
+// Confetti code is in the ext.gadget.confetti module
+mw.loader.using('ext.gadget.confetti', () => {
 	// Celebrate after edit
 	mw.hook('postEdit').add( () => {
 		confettiFromPageSide();

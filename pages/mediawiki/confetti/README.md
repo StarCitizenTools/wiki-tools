@@ -1,4 +1,4 @@
-# Gadget-Confetti
+# Gadget-confetti
 
 Fires a burst of confetti after each saved edit. On the Citizen skin, readers can also run it from the command palette with `/confetti`.
 
@@ -8,7 +8,7 @@ Fires a burst of confetti after each saved edit. On the Citizen skin, readers ca
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* Confetti[ResourceLoader|default|dependencies=mediawiki.util|rights=edit]|Confetti.js|Lib-Canvas-Confetti.js
+* confetti[ResourceLoader|default|dependencies=mediawiki.util|rights=edit]|confetti.js|confetti-lib.js
 ```
 
 It works on any skin. `rights=edit` limits it to people who can edit.
@@ -18,7 +18,7 @@ It works on any skin. `rights=edit` limits it to people who can edit.
 Another gadget can fire the same burst:
 
 ```js
-mw.loader.using( 'ext.gadget.Confetti' ).then( () => {
+mw.loader.using( 'ext.gadget.confetti' ).then( () => {
   window.confettiFromPageSide();
 } );
 ```
@@ -27,4 +27,4 @@ mw.loader.using( 'ext.gadget.Confetti' ).then( () => {
 
 ## Gotchas
 
-- [`Gadget-Lib-Canvas-Confetti.js`](Gadget-Lib-Canvas-Confetti.js) is an unmodified copy of canvas-confetti 1.9.3. To update it, replace the whole file.
+- [`Gadget-confetti-lib.js`](Gadget-confetti-lib.js) is an unmodified copy of canvas-confetti 1.9.3. To update it, replace the whole file.

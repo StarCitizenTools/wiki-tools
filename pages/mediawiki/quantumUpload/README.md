@@ -19,7 +19,7 @@ Before you use it:
 - Make your infobox mark its placeholder (see below) and look for a file with that name. [Module:InfoboxLua](../../module/InfoboxLua) does both on the Star Citizen Wiki.
 - Create the templates used on the new file page: `{{Information}}`, `{{en}}`, `{{own}}` and `{{Cc-by-sa-4.0}}`. To use others, change `LICENSE_TEMPLATE` and `buildPageText` in [`Gadget-quantumUpload.js`](Gadget-quantumUpload.js).
 - Make sure Codex button styles (`cdx-button`) are loaded on the page. The gadget does not load them.
-- For confetti after an upload, install [Gadget-Confetti](../Confetti). It is optional.
+- For confetti after an upload, install [Gadget-confetti](../confetti). It is optional.
 - The interface text is in English, written directly in the script.
 
 ## Markup

@@ -5,4 +5,11 @@ return {
 	sites = {
 		'Module:CiteLink/RSI',
 	},
+	--- Cites every link whose site has no template of its own. Without it, those
+	--- links are refused.
+	template = { name = 'Cite web', title = 'title', date = 'accessdate' },
+	--- Domains that readers know by another name.
+	domains = {
+		['youtu.be'] = 'youtube.com',
+	},
 }

@@ -107,7 +107,9 @@ CiteLinkDialog.prototype.showMessage = function ( type, text ) {
 };
 
 CiteLinkDialog.prototype.canInsert = function () {
-	return !!this.reuse || !!this.result && !!this.titleInput.getValue().trim();
+	// The template guesses the same title again when it is left out, so a title
+	// that was filled in has to be replaced, not removed.
+	return !!this.reuse || !!this.result && ( !this.result.title || !!this.titleInput.getValue().trim() );
 };
 
 CiteLinkDialog.prototype.updateAbilities = function () {
@@ -203,9 +205,11 @@ CiteLinkDialog.prototype.showResult = function ( result, references ) {
 		if ( result.exact ) {
 			this.showMessage( 'success', result.source + ' found.' );
 		} else {
-			this.showMessage( 'warning', result.title ?
-				'The title could not be looked up, so this one is guessed from the link. Check it before you insert the citation.' :
-				'The title could not be looked up. Enter the title of the page.' );
+			if ( result.title ) {
+				this.showMessage( 'warning', 'The title could not be looked up, so this one is guessed from the link. Check it before you insert the citation.' );
+			} else {
+				this.showMessage( 'notice', 'The title could not be looked up. Enter it, or leave it empty to show the link instead.' );
+			}
 			this.titleInput.focus().select();
 			return;
 		}

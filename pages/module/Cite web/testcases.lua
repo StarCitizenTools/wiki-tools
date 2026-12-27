@@ -1,0 +1,97 @@
+require('strict')
+
+local ScribuntoUnit = require('Module:ScribuntoUnit')
+local citeWeb = require('Module:Cite web')
+local suite = ScribuntoUnit:new()
+
+local RSI = 'https://robertsspaceindustries.com/'
+
+--- The wikitext without its HTML tags.
+local function render(args)
+	return (citeWeb.render(args):gsub('<[^>]+>', ''):gsub('&nbsp;', ' '))
+end
+
+function suite:testAllParts()
+	self:assertEquals(
+		'[https://www.example.org/a A page] · example.org · Retrieved 2026-12-27 · [https://archive.example/1 Archived] 2020-01-02',
+		render({
+			url = 'https://www.example.org/a',
+			title = 'A page',
+			accessdate = '2026-12-27',
+			archiveurl = 'https://archive.example/1',
+			archivedate = '2020-01-02',
+		})
+	)
+end
+
+function suite:testWikipediaNames()
+	self:assertEquals(
+		render({
+			'https://example.org/a',
+			accessdate = '1',
+			archiveurl = 'https://archive.example/1',
+			archivedate = '2',
+		}),
+		render({
+			'https://example.org/a',
+			['access-date'] = '1',
+			['archive-url'] = 'https://archive.example/1',
+			['archive-date'] = '2',
+		})
+	)
+end
+
+function suite:testOnlyALink()
+	self:assertEquals('[https://www.example.org/a/ example.org/a]', render({ url = 'https://www.example.org/a/' }))
+	self:assertEquals('[https://example.org/a example.org/a]', render({ 'example.org/a' }))
+end
+
+function suite:testKnownSiteShowsItsLogoLabelAndGuessedTitle()
+	self:assertEquals(
+		'[[File:RSIsite.svg|x11px|link=|alt=RSI]][' .. RSI .. 'pledge/ships/x/Ranger-TR Ranger TR] · Pledge Store',
+		render({ url = RSI .. 'pledge/ships/x/Ranger-TR' })
+	)
+end
+
+function suite:testLabelIsNotRepeated()
+	local link = RSI .. 'galactapedia/article/RAdk7jx5Kv-a'
+	for title, expected in pairs({
+		['Galactapedia: 987'] = '987',
+		['galactapedia:987'] = '987',
+		['Galactapedia:'] = 'Galactapedia:',
+		['Galactapedia 987'] = 'Galactapedia 987',
+	}) do
+		self:assertStringContains(
+			link .. ' ' .. expected .. '] · Galactapedia',
+			render({ url = link, title = title }),
+			true
+		)
+	end
+end
+
+function suite:testTitleCannotEndTheLinkEarly()
+	self:assertEquals(
+		'[https://example.org/a &#91;All Backers&#93; Alpha one] · example.org',
+		render({ url = 'https://example.org/a', title = '[All Backers] Alpha\none' })
+	)
+end
+
+function suite:testArchiveLinkIsMadeSafeButKeptWhole()
+	local function archive(url)
+		return render({ url = 'https://example.org/a', title = 'T', archiveurl = url })
+	end
+	self:assertStringContains(
+		'[https://archive.example/a?utm_source=x%5B1%5D Archived]',
+		archive('archive.example/a?utm_source=x[1]'),
+		true
+	)
+	self:assertStringContains('This is not a link: hello', archive('hello'), true)
+end
+
+function suite:testErrors()
+	self:assertStringContains('class="error"', citeWeb.render({}), true)
+	self:assertEquals('The link is missing', render({}))
+	self:assertStringContains('This is not a link', render({ url = 'hello' }), true)
+end
+
+return suite

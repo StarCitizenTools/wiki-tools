@@ -37,10 +37,9 @@ function escapeText( text ) {
  * @return {Array[]} Name and wikitext value of each template parameter
  */
 function getParams( result, title ) {
-	return result.params.map( ( [ name, value ] ) => [
-		name,
-		name === result.titleParam ? escapeText( title ) : value
-	] );
+	return result.params
+		.map( ( [ name, value ] ) => [ name, name === result.titleParam ? escapeText( title ) : value ] )
+		.filter( ( [ , value ] ) => value );
 }
 
 /**

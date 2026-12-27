@@ -11,15 +11,18 @@ local SITES = {
 		getPageKey = function(url)
 			return url.link:match('v=(%w+)') or url.path:match('^/(%w+)$')
 		end,
-		getCitation = function(url)
-			return { template = 'Cite video', params = { { 'url', url.link } }, title = url.host }
+		template = { name = 'Cite video', title = 'name', date = 'seen' },
+		fetchTitle = function(url)
+			return url.path == '/watch' and 'Looked up' or nil
 		end,
 	},
 	{
 		hosts = { 'news.example' },
-		getCitation = function(url)
-			return { template = 'Cite news', params = { { 'url', url.link } }, title = url.host }
+		icon = { file = 'News.svg', label = 'News' },
+		describe = function(url)
+			return { label = 'Article', title = url.segments[1] or '' }
 		end,
+		template = { name = 'Cite news', title = 'title', date = 'date' },
 	},
 }
 
@@ -45,6 +48,59 @@ function suite:testOtherSitesAreUnsupported()
 		self:assertEquals('unsupported', result.reason)
 		self:assertDeepEquals({ 'video.example', 'news.example' }, result.sites)
 	end
+end
+
+function suite:testDefaultTemplateCitesOtherSites()
+	local template = { name = 'Cite web', title = 'title', date = 'date' }
+	local result = citeLink.resolve('https://www.example.org/a', nil, SITES, template)
+	self:assertTrue(result.ok)
+	self:assertEquals('Cite web', result.template)
+	self:assertEquals('', result.title)
+	self:assertEquals('example.org', result.source)
+	self:assertEquals('Cite news', citeLink.resolve('https://news.example/a', nil, SITES, template).template)
+	self:assertEquals('invalid', citeLink.resolve('hello', nil, SITES, template).reason)
+end
+
+function suite:testCitation()
+	local result = resolve('https://video.example/watch?v=1')
+	self:assertDeepEquals(
+		{ { 'url', 'https://video.example/watch?v=1' }, { 'name', 'Looked up' }, { 'seen', os.date('!%Y-%m-%d') } },
+		result.params
+	)
+	self:assertEquals('name', result.titleParam)
+	self:assertTrue(result.exact)
+
+	result = resolve('https://news.example/a')
+	self:assertEquals('a', result.title)
+	self:assertFalse(result.exact)
+	self:assertEquals('Article', result.source)
+end
+
+function suite:testDescribe()
+	self:assertDeepEquals({
+		link = 'https://news.example/a',
+		short = 'news.example/a',
+		domain = 'news.example',
+		icon = { file = 'News.svg', label = 'News' },
+		label = 'Article',
+		title = 'a',
+	}, citeLink.describe('https://news.example/a?utm_source=x', SITES))
+	self:assertEquals(nil, citeLink.describe('https://news.example/', SITES).title)
+	self:assertDeepEquals(
+		{ link = 'https://www.example.org/a/', short = 'example.org/a', domain = 'example.org' },
+		citeLink.describe('https://www.example.org/a/', SITES)
+	)
+	self:assertEquals(nil, citeLink.describe('hello', SITES))
+end
+
+function suite:testLongLinksAreShortened()
+	-- The runner counts bytes, so the exact length differs from the wiki.
+	local short = citeLink.describe('https://example.org/' .. ('a'):rep(80), SITES).short
+	self:assertStringContains('^example%.org/a+…$', short)
+	self:assertEquals(
+		'example.org/' .. ('a'):rep(44),
+		citeLink.describe('https://example.org/' .. ('a'):rep(44), SITES).short
+	)
 end
 
 function suite:testInvalidLinks()

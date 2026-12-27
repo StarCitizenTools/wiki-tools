@@ -1,0 +1,3 @@
+<includeonly>{{#invoke:Cite RSI|main}}</includeonly><noinclude>
+{{/doc}}
+</noinclude>

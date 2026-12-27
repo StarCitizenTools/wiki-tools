@@ -5,11 +5,6 @@ require('strict')
 
 local p = {}
 
---- @return string  Today in the format citation templates take
-function p.today()
-	return os.date('!%Y-%m-%d')
-end
-
 --- Guesses a title from the words in a link.
 --- @param slug string|nil
 --- @return string  Empty when there are none, or when they are not UTF-8

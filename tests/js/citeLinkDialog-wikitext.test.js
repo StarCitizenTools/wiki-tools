@@ -52,6 +52,13 @@ test( 'the title the editor left replaces the looked-up one', () => {
 	);
 } );
 
+test( 'a parameter without a value is left out', () => {
+	assert.strictEqual(
+		wikitext.buildReference( result.template, wikitext.getParams( result, '  ' ) ),
+		'<ref>{{Cite RSI|url=https://robertsspaceindustries.com/a%7Cb|accessdate=2026-12-26}}</ref>'
+	);
+} );
+
 const LINK = 'https://example.org/a?b=1';
 const CITE = '{{Cite web|url=' + LINK + '|title=Page}}';
 

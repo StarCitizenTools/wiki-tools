@@ -20,7 +20,7 @@ Before you use it:
 ## Gotchas
 
 - [`Gadget-citeLinkDialog-wikitext.js`](Gadget-citeLinkDialog-wikitext.js) must not use the DOM or `mw`, because `tests/js/citeLinkDialog-wikitext.test.js` runs it in Node.
-- Pressing Enter before the lookup ends inserts the citation once the title is found. A title guessed from the link always waits for the editor to check it.
+- Pressing Enter before the lookup ends inserts the citation once the title is found. A guessed or missing title always waits for the editor. A missing one may stay empty, but a guessed one must be kept or replaced, because the citation template guesses the same title again when it has none.
 - A reference is used again only when it holds one template with a `url` parameter, or one link, and nothing else. References in a named group are left alone.
 - Only references the editor can see are found. Those inside a template, such as an infobox, are missed in visual mode, and those in other sections are missed when one section is edited in source mode.
 - In source mode, using a reference without a name again adds a name such as `:0` to it, as VisualEditor does in visual mode. When one section is edited the name is longer, because the names in other sections are unknown.

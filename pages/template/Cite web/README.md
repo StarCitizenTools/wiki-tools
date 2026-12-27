@@ -28,6 +28,7 @@ Only the link is required. Without a title, the reader sees a short form of the 
 
 - The domain is shown after the title. For pages on robertsspaceindustries.com it is replaced by the RSI logo and the kind of page, such as Comm-Link, and a missing title is guessed from the link.
 - For a YouTube link that starts partway into the video, the start time is shown after the title, such as "(6:35)".
+- A citation of a YouTube video with a publication date shows only that date, not the day it was retrieved.
 - A link that contains an equals sign, such as most YouTube links, needs `url=` in front of it.
 - Tracking parameters such as `utm_source` are removed from the link. Links to YouTube videos, such as `youtu.be` links, all become `youtube.com/watch` links.
 - Citations copied from Wikipedia work, but show only the parameters above.

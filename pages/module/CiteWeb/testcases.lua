@@ -13,10 +13,12 @@ end
 
 function suite:testAllParts()
 	self:assertEquals(
-		'[https://www.example.org/a A page] · example.org · Retrieved 2026-12-27 · [https://archive.example/1 Archived] 2020-01-02',
+		'[https://www.example.org/a A page] · Someone · example.org · Published 2019-05-06 · Retrieved 2026-12-27 · [https://archive.example/1 Archived] 2020-01-02',
 		render({
 			url = 'https://www.example.org/a',
 			title = 'A page',
+			author = 'Someone',
+			date = '2019-05-06',
 			accessdate = '2026-12-27',
 			archiveurl = 'https://archive.example/1',
 			archivedate = '2020-01-02',
@@ -26,7 +28,7 @@ end
 
 function suite:testVideo()
 	self:assertEquals(
-		'[https://www.youtube.com/watch?v=n1Fjctpk2qU&t=395s North Star] (6:35) · Star Citizen · YouTube · Published 2022-11-03 · Retrieved 2026-12-27',
+		'[https://www.youtube.com/watch?v=n1Fjctpk2qU&t=395s North Star] (6:35) · Star Citizen · YouTube · Published 2022-11-03',
 		render({
 			url = 'https://youtu.be/n1Fjctpk2qU?t=395',
 			title = 'YouTube: North Star',
@@ -38,6 +40,18 @@ function suite:testVideo()
 	self:assertEquals(
 		'[https://www.youtube.com/watch?v=n1Fjctpk2qU youtube.com/watch?v&#61;n1Fjctpk2qU] · YouTube',
 		render({ url = 'https://youtu.be/n1Fjctpk2qU' })
+	)
+end
+
+function suite:testVideoShowsOneDate()
+	local function dates(url, date)
+		return render({ url = url, title = 'T', date = date, accessdate = '2026-12-27' }):match('YouTube · (.*)$')
+	end
+	self:assertEquals('Published 2022-11-03', dates('https://youtu.be/n1Fjctpk2qU', '2022-11-03'))
+	self:assertEquals('Retrieved 2026-12-27', dates('https://youtu.be/n1Fjctpk2qU'))
+	self:assertEquals(
+		'Published 2022-11-03 · Retrieved 2026-12-27',
+		dates('https://www.youtube.com/playlist?list=PL1', '2022-11-03')
 	)
 end
 

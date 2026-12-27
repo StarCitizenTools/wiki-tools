@@ -34,6 +34,7 @@ local SHORT_LENGTH = 56
 --- @field label string|nil  What kind of page the link is
 --- @field title string|nil  Guessed from the words in the link
 --- @field time string|nil  Where the link starts a recording, such as 7:30
+--- @field unchanging boolean|nil  Whether the page stays as it was published, so that its publication date replaces the access date
 
 --- What a site says about a page, as plain text.
 --- @class CiteWebPage
@@ -271,7 +272,7 @@ end
 --- What to show for a link, as far as the link itself tells.
 --- @param link string
 --- @param sites CiteWebSite[]|nil  Defaults to the ones in Module:CiteWeb/config
---- @return { link: string, short: string, domain: string, icon: table|nil, label: string|nil, title: string|nil, time: string|nil }|nil  Nil when it is not a link
+--- @return { link: string, short: string, domain: string, icon: table|nil, label: string|nil, title: string|nil, time: string|nil, unchanging: boolean|nil }|nil  Nil when it is not a link
 function p.describe(link, sites)
 	local url, site = parse(link, sites or loadSites())
 	if not url then
@@ -286,6 +287,7 @@ function p.describe(link, sites)
 		label = description.label,
 		title = description.title ~= '' and description.title or nil,
 		time = description.time,
+		unchanging = description.unchanging,
 	}
 end
 

@@ -76,7 +76,7 @@ function p.render(args)
 	if args.date then
 		details[#details + 1] = formatDate('Published ' .. args.date)
 	end
-	if date then
+	if date and not (args.date and page.unchanging) then
 		details[#details + 1] = formatDate('Retrieved ' .. date)
 	end
 	if archiveUrl then

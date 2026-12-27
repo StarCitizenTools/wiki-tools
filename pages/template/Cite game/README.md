@@ -16,7 +16,7 @@ Cites something seen in the game or found in its files, inside a `<ref>` tag. In
 |------|-------|------|----------|---------|-------------|---------|---------|
 | `build` | Build | string | Yes |  | The version of the game. For an Alpha build, the number is enough. | `4.8.0` |  |
 | `text` | What you saw | string | No | `In-game survey` | What the information comes from, such as a sign, a mission or an item description. Use "Datamine" for the game files. | `Plaque at [[Maria Pure of Heart]]` | `title` |
-| `accessdate` | Retrieved | date | No |  | The day you saw it, as YYYY-MM-DD. | `2026-05-15` | `access-date` |
+| `accessdate` | Retrieved | date | Yes |  | The day you saw it, as YYYY-MM-DD. | `2026-05-15` | `access-date` |
 | `game` | Game | string | No | `Star Citizen` | The name of the game, when it is not Star Citizen. | `Squadron 42` |  |
 
 ## Behavior

@@ -113,7 +113,7 @@ end
 --- @return string path
 --- @return string rest  The query and the fragment
 local function split(link)
-	link = mw.text.trim(link):gsub('^%a[%w+.-]*://', string.lower)
+	link = mw.text.trim(link):gsub('&amp;', '&'):gsub('^%a[%w+.-]*://', string.lower)
 	if not link:find('^%a[%w+.-]*://') then
 		link = 'https://' .. link
 	end
@@ -163,8 +163,8 @@ end
 --- @return CiteWebSite|nil
 local function parse(link, sites)
 	local url, site = read(link, sites)
-	local canonical = url and site and site.getCanonicalLink and site.getCanonicalLink(url)
-	if canonical then
+	local canonical = site and site.getCanonicalLink and site.getCanonicalLink(url)
+	if canonical and canonical ~= url.link then
 		return read(canonical, sites)
 	end
 	return url, site
@@ -202,6 +202,13 @@ local function loadSites()
 	return sites
 end
 
+--- @param text any  What a site gave, which may be missing or not text
+--- @return string|nil  Nil when there is nothing to show
+local function cleanText(text)
+	text = type(text) == 'string' and mw.text.trim(text) or ''
+	return text ~= '' and text or nil
+end
+
 --- @param link string|nil
 --- @param cited string[]|nil  Links the page already cites
 --- @param sites CiteWebSite[]|nil  Defaults to the ones in Module:CiteWeb/config
@@ -235,10 +242,11 @@ function p.resolve(link, cited, sites, template)
 
 	local description = describe(url, site)
 	local page = site and site.fetchPage and site.fetchPage(url) or {}
-	local title = page.title or description.title or ''
+	local found, author = cleanText(page.title), cleanText(page.author)
+	local title = found or description.title or ''
 	local params = { { 'url', url.link }, { template.title, title } }
-	if page.author and template.author then
-		params[#params + 1] = { template.author, page.author }
+	if author and template.author then
+		params[#params + 1] = { template.author, author }
 	end
 	params[#params + 1] = { template.date, os.date('!%Y-%m-%d') }
 	return {
@@ -247,7 +255,7 @@ function p.resolve(link, cited, sites, template)
 		params = params,
 		titleParam = template.title,
 		title = title,
-		exact = page.title ~= nil,
+		exact = found ~= nil,
 		source = description.label or url.domain,
 	}
 end

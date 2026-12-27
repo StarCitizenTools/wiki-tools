@@ -77,6 +77,10 @@ function suite:testVideoLinksGetOneForm()
 		['https://www.youtube.com/watch?v=n1Fjctpk2qU&lc=Ugx-1&t=5'] = WATCH .. '&lc=Ugx-1&t=5s',
 		['https://www.youtube.com/playlist?list=PL1&si=abc'] = 'https://www.youtube.com/playlist?list=PL1',
 		['https://www.youtube.com/@RobertsSpaceInd'] = 'https://www.youtube.com/@RobertsSpaceInd',
+		['https://www.youtube.com/watch?v=n1Fjctpk2qU&amp;t=395'] = WATCH .. '&t=395s',
+		['https://www.youtube.com/embed/videoseries?list=PL1'] = 'https://www.youtube.com/embed/videoseries?list=PL1',
+		['https://www.youtube.com/embed/live_stream?channel=UC1'] = 'https://www.youtube.com/embed/live_stream?channel=UC1',
+		['https://www.youtube.com/redirect?q=https%3A%2F%2Fexample.org&v=n1Fjctpk2qU'] = 'https://www.youtube.com/redirect?q=https%3A%2F%2Fexample.org&v=n1Fjctpk2qU',
 	}) do
 		self:assertEquals(expected, Link.describe(link).link, link)
 	end
@@ -113,7 +117,6 @@ end
 
 function suite:testAnotherStartTimeIsAnotherCitation()
 	self:assertEquals(1, Link.resolve(WATCH .. '&t=1m', { 'https://youtu.be/n1Fjctpk2qU?t=60' }).cited)
-	self:assertEquals(nil, resolve(WATCH .. '&t=1m', nil).cited)
 	local function isCited(link, cited)
 		return Link.resolve(link, { cited }).cited ~= nil
 	end

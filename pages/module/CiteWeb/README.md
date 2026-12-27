@@ -51,7 +51,7 @@ To support another site, create a module that returns the table below and add it
 - Links that differ only in `http`, `www`, a slash at the end, tracking parameters or the order of parameters count as the same page on every site, even one without a module.
 - `Module:CiteWeb/RSI` looks up only Comm-Links and Galactapedia articles, through the `StarCitizenWikiAPI` source of Apiunto. Every other title is guessed from the link, and so are these when the lookup fails. Starmap links hold only codes, so their title is empty.
 - `Module:CiteWeb/YouTube` looks up the title and the channel through a source of Apiunto named `YouTube`, whose `baseUrl` is `https://www.youtube.com/`. YouTube refuses this for some videos, and does not tell when a video was published.
-- Every link to a video becomes `https://www.youtube.com/watch?v=<id>`, with only the start time and a linked comment kept. Links to playlists, channels and clips stay as they are.
+- Every link to a video becomes `https://www.youtube.com/watch?v=<id>`, with only the start time and a linked comment kept.
 - Two links to one video that start at different times count as different pages, because they support different statements.
 - `{{Cite RSI}}` leaves a link to another site as it is, because many articles cite videos with it.
 - In `{{Cite RSI}}`, `text` wins over `title`, because citations that give both have the wording for readers in `text`. Anything after the first space in `url` is dropped, because some citations have a label there.

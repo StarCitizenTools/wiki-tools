@@ -184,11 +184,7 @@ function p.fetchPage(url)
 	local id = kind.parse(url)
 	local reply = id and kind.endpoint and Util.fetchJson(API_SOURCE, kind.endpoint .. id)
 	local title = reply and type(reply.data) == 'table' and reply.data.title
-	if type(title) ~= 'string' then
-		return nil
-	end
-	title = mw.text.trim((title:gsub(TITLE_SUFFIX, '')))
-	return title ~= '' and { title = title } or nil
+	return type(title) == 'string' and { title = (title:gsub(TITLE_SUFFIX, '')) } or nil
 end
 
 --- @param args table

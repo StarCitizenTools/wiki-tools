@@ -13,7 +13,7 @@ local SITES = {
 		end,
 		template = { name = 'Cite video', title = 'name', author = 'by', date = 'seen' },
 		fetchPage = function(url)
-			return url.path == '/watch' and { title = 'Looked up', author = 'Someone' } or nil
+			return url.path == '/watch' and { title = ' Looked up ', author = 'Someone' } or { title = ' ', author = 5 }
 		end,
 	},
 	{
@@ -75,6 +75,10 @@ function suite:testCitation()
 	self:assertEquals('name', result.titleParam)
 	self:assertTrue(result.exact)
 
+	result = resolve('https://v.example/1')
+	self:assertFalse(result.exact)
+	self:assertEquals(3, #result.params)
+
 	result = resolve('https://news.example/a')
 	self:assertEquals('a', result.title)
 	self:assertFalse(result.exact)
@@ -124,6 +128,7 @@ function suite:testLinksAreCleaned()
 	self:assertEquals('https://news.example/a?b=1#top', cleaned('https://news.example/a?b=1&utm_source=x&fbclid=y#top'))
 	self:assertEquals('https://news.example/a?si=1', cleaned('https://news.example/a?si=1'))
 	self:assertEquals('https://v.example/1', cleaned('https://v.example/1?si=1'))
+	self:assertEquals('https://news.example/a?b=1&c=2', cleaned('https://news.example/a?b=1&amp;utm_source=x&amp;c=2'))
 end
 
 function suite:testLinkCannotBreakOutOfTheTemplate()

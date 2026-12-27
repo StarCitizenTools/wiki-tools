@@ -30,6 +30,7 @@ var sectionBody = map[string]string{
 // an unpiped link would print the disambiguator in the sentence.
 type StubData struct {
 	Name, UUID                string
+	Model, Cosmetic           string // personal weapons only; empty writes no line
 	MfrCode, MfrPage, MfrName string
 	Label, LabelLink          string
 	// NoLabelLink renders Label as plain text instead of [[Label]] or
@@ -55,7 +56,14 @@ func RenderStub(d StubData) string {
 	if d.MfrCode != "" {
 		manufacturer += " " + d.MfrCode
 	}
-	fmt.Fprintf(&b, "{{Entity\n|uuid = %s\n|name = %s\n|image =\n%s\n}}\n\n", d.UUID, d.Name, manufacturer)
+	b.WriteString("{{Entity\n")
+	if d.Model != "" {
+		fmt.Fprintf(&b, "|model = %s\n", d.Model)
+	}
+	if d.Cosmetic != "" {
+		fmt.Fprintf(&b, "|cosmetic = %s\n", d.Cosmetic)
+	}
+	fmt.Fprintf(&b, "|uuid = %s\n|name = %s\n|image =\n%s\n}}\n\n", d.UUID, d.Name, manufacturer)
 
 	subject := d.Label
 	if d.LeadSize && d.Size != nil {
@@ -84,8 +92,8 @@ func RenderStub(d StubData) string {
 	// text=Datamine is not optional: without it {{Cite game}} renders "In-game
 	// survey", which claims someone observed the item in the game. These pages
 	// come from the item dump, and nobody has looked.
-	ref := fmt.Sprintf(`<ref name="ig%s">{{Cite game|build=[[Star Citizen Alpha %s|Alpha %s]]|accessdate=%s|text=Datamine}}</ref>`,
-		strings.ReplaceAll(d.Version, ".", ""), d.Version, d.Version, d.Date)
+	ref := fmt.Sprintf(`<ref name="ig%s">{{Cite game|build={{Alpha|%s}}|accessdate=%s|text=Datamine}}</ref>`,
+		strings.ReplaceAll(d.Version, ".", ""), d.Version, d.Date)
 	b.WriteString(lead + "." + ref + "\n")
 
 	for _, section := range d.Sections {

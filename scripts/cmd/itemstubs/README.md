@@ -146,6 +146,18 @@ specifically for"). Those phrases are deliberately narrow: an earlier attempt
 matched "built into the", which caught armor whose *boots* have "tubing built
 into the soles".
 
+**Personal weapons carry `model` and `cosmetic`.** A type with
+`"modelFields": true` gets both at the top of its infobox, split from the
+name: `Arclight "Tripwire" Pistol` is model `Arclight`, cosmetic `Tripwire`,
+and a base weapon has a model only. Wiki editors use the fields on personal
+weapons and not on armor, clothing or tools, so set the flag on no other type.
+The name must end in one of `models.typeWords`; any other name gets neither
+field, because the same types also hold multi-tools and medical devices. Add
+the word when a patch brings a new weapon class. `models.names` overrides a
+model the split gets wrong (`A03` is `A03 Sniper Rifle` on the wiki). The
+cosmetic is always the quoted text, which editors sometimes replace on purpose
+(`Custodian "Citizen's Pride" SMG` has `CitizenCon 2947`).
+
 **Manufacturer resolution** (`ResolveManufacturer`) starts from the dump's own
 `Manufacturer` field: its code, overridden by `byName` and then `renames`.
 `byPrefix` (matched against the lowercased class name) comes last and **only
@@ -320,6 +332,12 @@ means an agent works through it via the MediaWiki MCP server:
   name and the page should stay as-is, but not always — the page itself
   sometimes holds the placeholder, so confirm which item is real before
   discarding either one.
+- Once every stub is published, purge them all with `action=purge` and
+  `forcelinkupdate=1`, in small batches. The sections below the infobox look
+  up the uuid that `{{Entity}}` stores when the page is saved, so a page saved
+  only once shows "No description.", "No ports." and so on even when the API
+  has the data. Purge after the last page exists, not after each one: Related
+  lists only pages that were already stored when it rendered.
 - `unmappedTypes` isn't something to apply at all; it's config drift. Feed it
   back into `config.json` (allowlist with a `kind`/`label`, or `"skip": true`)
   and re-run. Triage the types with `onWiki` > 0 first: a run with zero

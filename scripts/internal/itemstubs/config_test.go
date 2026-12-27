@@ -54,6 +54,8 @@ func TestConfigValidation(t *testing.T) {
 			"manufacturers":{"byName":{"Foo Inc":"FOO"}}}`,
 		"aliases value not in registry or synthetic": `{"kinds":{},"types":{},
 			"manufacturers":{"aliases":{"FOO":"BAR"}}}`,
+		"modelFields without typeWords": `{"kinds":{"item":{"sections":["Description"]}},
+			"types":{"A.B":{"kind":"item","label":"x","modelFields":true}}}`,
 		"omitInLead code not in registry or synthetic": `{"kinds":{},"types":{},
 			"manufacturers":{"omitInLead":["FOO"]}}`,
 	}

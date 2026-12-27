@@ -240,8 +240,13 @@ func BuildPlan(ctx context.Context, items []Item, wiki map[string]bool, wikiByPa
 				infoboxCode = ""
 			}
 			kind := cfg.Kinds[f.Rule.Kind]
+			var model, cosmetic string
+			if f.Rule.ModelFields {
+				model, cosmetic = cfg.Models.Split(it.Name)
+			}
 			wikitext := RenderStub(StubData{
 				Name: it.Name, UUID: it.UUID,
+				Model: model, Cosmetic: cosmetic,
 				MfrCode: infoboxCode, MfrPage: page, MfrName: reg.Manufacturers[code].Name,
 				Label: cfg.LabelFor(it.Type, reg), LabelLink: f.Rule.LabelLink, NoLabelLink: f.Rule.NoLabelLink,
 				Sections: kind.Sections, LeadSize: kind.LeadSize, Size: it.Size,

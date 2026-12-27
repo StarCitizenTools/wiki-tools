@@ -98,7 +98,7 @@ For patch notes: extract from RSI itself (2a–2d) and cite the RSI URL. For non
 | Source | Template |
 |---|---|
 | Anything on robertsspaceindustries.com (comm-link, Patch-Notes, galactapedia, spectrum, pledge) | `{{Cite RSI\|url=...\|text=...\|accessdate=YYYY-MM-DD}}` |
-| In-game datamine (no URL) | `{{Cite game\|build=[[Update:Star Citizen Alpha X.Y.Z\|Alpha X.Y.Z]]\|accessdate=YYYY-MM-DD\|text=Datamine}}` |
+| In-game datamine (no URL) | `{{Cite game\|build={{Alpha\|X.Y.Z}}\|accessdate=YYYY-MM-DD\|text=Datamine}}` |
 | Other sources | Check `Category:Citation templates` on the wiki for a fitting one; otherwise raise to the user. |
 
 `{{Cite RSI}}` param order (per `Template:Cite RSI/doc`): `url`, `text`, `accessdate`. All three should be filled. `int` is deprecated — don't use.

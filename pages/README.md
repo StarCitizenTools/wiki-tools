@@ -7,6 +7,7 @@ A mirror of the [Star Citizen Wiki](https://starcitizen.tools), one directory pe
 | `module/` | `Module:` | Scribunto modules (`.lua`) with their TemplateStyles (`.css`), JSON data, and `testcases.lua` suites. |
 | `template/` | `Template:` | Templates (`.wikitext`) and their TemplateStyles. |
 | `mediawiki/` | `MediaWiki:` | Gadgets, one directory each, and the gadget registry. See [`mediawiki/README.md`](mediawiki/README.md). |
+| `bucket/` | `Bucket:` | Generated schemas (`.json`) of the tables that store structured data. See [`bucket/README.md`](bucket/README.md). |
 
 A page's path is its title: `module/Entity/Entity.lua` is `Module:Entity`, `module/Entity/Base.lua` is `Module:Entity/Base`, `template/Badge/Badge.wikitext` is `Template:Badge`, and `module/Rarity/styles.css` is `Module:Rarity/styles.css`. A page with subpages lives in its own directory next to them, and the file extension sets the content model. Gadgets are the exception: the directory only groups a gadget's files, so `mediawiki/blame/Gadget-blame.js` is `MediaWiki:Gadget-blame.js`. `AGENTS.md` at the repository root has the full rules and the conventions for editing modules.
 

@@ -129,7 +129,7 @@ description = "Regenerate the page catalog in pages/README.md from the README.md
 [tasks."bucket:schemas"]
 dir = "scripts"
 run = "go run ./cmd/bucketschemas"
-description = "Regenerate the Bucket schema pages in pages/bucket/ from the Entity, Company and WearableSet property manifests; lint fails while they are stale"
+description = "Regenerate the Bucket schema pages in pages/bucket/ from the property manifests listed in Module:BucketQuery/manifests.json; lint fails while they are stale"
 
 [tasks."bucket:schemas:check"]
 dir = "scripts"

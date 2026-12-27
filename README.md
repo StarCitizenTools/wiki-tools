@@ -1,34 +1,43 @@
 # wiki-tools
 
-Wiki pages, Scribunto modules, templates, gadgets, and automation for the [Star Citizen Wiki](https://starcitizen.tools).
+The code behind the [Star Citizen Wiki](https://starcitizen.tools): its Lua modules, templates and gadgets, and the programs that generate wiki content from game and website data.
 
-## Repository layout
+## Find your way
 
-| Path | Contents |
+| Looking for | Go to |
 |---|---|
-| `pages/` | Mirror of the wiki, one directory per namespace. See [`pages/README.md`](pages/README.md) for the path rules and the catalog of every module, template and gadget. |
-| `scripts/` | Go programs that generate wiki content from data the wiki does not maintain by hand, and report how it differs from the live wiki. See [`scripts/README.md`](scripts/README.md). |
-| `tests/` | The local test layers. See [`tests/README.md`](tests/README.md). |
-| `tools/` | Audit and migration helpers kept from past content migrations. See [`tools/README.md`](tools/README.md). |
-| `types/mw/` | LuaCATS stubs for the Scribunto `mw` API. |
-| `design/` | Design references for first-party surfaces. |
-| `.agents/skills/` | Agent skills, one directory per wiki workflow. |
-| `AGENTS.md` | Conventions for contributors and agents. Read it before changing anything under `pages/`. |
+| A gadget, to read about or install on your own wiki | [Gadget list](pages/README.md#gadgets), and [how gadgets are organised](pages/mediawiki/README.md) |
+| A Lua module | [Module list](pages/README.md#module-pages) |
+| A template | [Template list](pages/README.md#template-pages) |
+| The tables that store the wiki's structured data | [Bucket schemas](pages/bucket/README.md) |
+| How a wiki page's title maps to a file here | [`pages/`](pages/README.md) |
+| The programs that generate wiki content or plan edits | [`scripts/`](scripts/README.md) |
+| How the tests work | [`tests/`](tests/README.md) |
+| The photo template for the main page's event cards | [`design/mainpage/`](design/mainpage/README.md) |
+| The rules for changing anything here | [`AGENTS.md`](AGENTS.md), written for coding agents and people alike |
+
+`types/mw/` holds LuaCATS stubs for the Scribunto `mw` API, which give editors completion and type checks.
 
 ## Development
 
-Install [mise](https://mise.jdx.dev), then:
+Install [mise](https://mise.jdx.dev) and [Lua 5.1](tests/README.md#lua-51), then:
 
 ```sh
 mise install        # Toolchain, pinned in .mise.toml
-lefthook install    # Pre-commit formatting hooks
+lefthook install    # Pre-commit formatting checks
 mise run lint       # Formatting and consistency checks
 mise run fix        # Auto-fix formatting
-mise run test       # Every local test layer; `mise tasks` lists them individually
+mise run test       # Every local test; `mise tasks` lists them individually
 ```
 
-Lint and tests are merge-blocking in CI (`.github/workflows/`). Anything that depends on the live wiki is checked on a sandbox page instead, as described in `AGENTS.md`.
+Lint and tests also run in CI on every pull request. Anything that depends on the live wiki is checked on a sandbox page instead, as described in `AGENTS.md`.
+
+Merging does not change the wiki. Pages are deployed separately, with the `deploy-to-wiki` skill, and edits made on the wiki come back with `sync-from-wiki`.
 
 ## Agent skills
 
-Project skills live under `.agents/skills/`, one directory per workflow: deploying and syncing pages, converting READMEs to documentation pages, and content migrations. Each `SKILL.md` says when to use it; describe the task in plain English and the agent picks the matching skill.
+[`.agents/skills/`](.agents/skills) holds one directory per wiki workflow, such as deploying and syncing pages, importing patch notes, expanding stubs and overhauling company pages. Each `SKILL.md` says when to use it. Describe the task in plain English and the agent picks the matching skill.
+
+## License
+
+[MIT](LICENSE)

@@ -6,7 +6,8 @@ wiki; this does not, and the deploy skill must never be pointed at it.
 ## `event-photo-guides.svg`
 
 The template for an event card photograph — the `image` key in
-[Module:Mainpage/settings.json](../../pages/module/Mainpage/settings.json).
+[Module:Mainpage/settings.json](https://starcitizen.tools/Module:Mainpage/settings.json),
+which is edited on the wiki and not kept in this repository.
 
 Open it in Affinity, Illustrator, Figma or Inkscape, put artwork **below** the
 `#guides` group, then hide or delete that group and export at **1600 × 900**.

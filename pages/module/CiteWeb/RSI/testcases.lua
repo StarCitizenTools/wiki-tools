@@ -1,7 +1,8 @@
 require('strict')
 
 local ScribuntoUnit = require('Module:ScribuntoUnit')
-local citeLink = require('Module:CiteLink')
+local Link = require('Module:CiteWeb/Link')
+local Rsi = require('Module:CiteWeb/RSI')
 local suite = ScribuntoUnit:new()
 
 local RSI = 'https://robertsspaceindustries.com/'
@@ -31,7 +32,7 @@ end
 
 local function resolve(link, replies, cited)
 	return withReplies(replies or {}, function()
-		return citeLink.resolve(link, cited)
+		return Link.resolve(link, cited)
 	end)
 end
 
@@ -92,19 +93,19 @@ end
 
 function suite:testMissingApiuntoGuessesFromTheLink()
 	mw.ext.Apiunto = nil
-	local result = citeLink.resolve(RSI .. 'galactapedia/article/RAdk7jx5Kv-aegis-dynamics')
+	local result = Link.resolve(RSI .. 'galactapedia/article/RAdk7jx5Kv-aegis-dynamics')
 	self:assertFalse(result.exact)
-	self:assertEquals('Aegis dynamics', result.title)
+	self:assertEquals('Aegis Dynamics', result.title)
 end
 
 function suite:testOtherSectionsGuessWithoutAsking()
 	for path, expected in pairs({
 		['spectrum/community/SC/forum/1/thread/idris-update/123'] = { 'Spectrum', 'Idris update' },
 		['en/pledge/ships/tumbril-ranger/Ranger-TR'] = { 'Pledge Store', 'Ranger TR' },
-		['media/8srns703rujzbr/source/Hammerhead.pdf'] = { 'RSI page', 'Hammerhead' },
+		['media/8srns703rujzbr/source/Hammerhead.pdf'] = { 'robertsspaceindustries.com', 'Hammerhead' },
 		['starmap?location=STANTON.PLANETS.STANTONIII'] = { 'Starmap', '' },
 		['spectrum/community/SC'] = { 'Spectrum', '' },
-		[''] = { 'RSI page', '' },
+		[''] = { 'robertsspaceindustries.com', '' },
 	}) do
 		local result, asked = resolve(RSI .. path)
 		self:assertEquals(0, #asked)
@@ -128,6 +129,41 @@ function suite:testKnowledgeBase()
 	self:assertEquals('Flight Guide', result.title)
 end
 
+function suite:testIssueCouncilHasItsOwnHost()
+	local link = 'https://issue-council.robertsspaceindustries.com/projects/STAR-CITIZEN/issues/STARC-7253'
+	self:assertEquals('Issue Council', resolve(link).source)
+end
+
+function suite:testGuessedNames()
+	for slug, expected in pairs({
+		['church-of-the-journey'] = 'Church of the Journey',
+		['the-war-of-hades-iv'] = 'The War of Hades IV',
+		['r%C3%A9gn'] = 'Régn',
+		['xi%27an-calendar'] = "Xi'an Calendar",
+		['ignis-pyro-5a'] = 'Ignis Pyro 5a',
+	}) do
+		self:assertEquals(expected, Link.describe(RSI .. 'galactapedia/article/RAdk7jx5Kv-' .. slug).title)
+	end
+end
+
+function suite:testGuessedTitleKeepsAVersionNumber()
+	self:assertEquals('Alpha 3.18', Link.describe(RSI .. 'en/patch-notes/alpha-3.18').title)
+end
+
+function suite:testLanguageIsNotATitle()
+	self:assertEquals(nil, Link.describe(RSI .. 'en/').title)
+end
+
+function suite:testDescribeAsksNothing()
+	local page, asked = withReplies({}, function()
+		return Link.describe(RSI .. 'galactapedia/article/RAdk7jx5Kv-aegis-dynamics')
+	end)
+	self:assertEquals(0, #asked)
+	self:assertEquals('Galactapedia', page.label)
+	self:assertEquals('Aegis Dynamics', page.title)
+	self:assertEquals('RSI', page.icon.label)
+end
+
 function suite:testTrackingParametersAreRemoved()
 	local result = resolve(RSI .. 'pledge/extras?product_id=65&utm_source=x&referral=STAR-AAAA-BBBB#top')
 	self:assertEquals(RSI .. 'pledge/extras?product_id=65#top', param(result, 'url'))
@@ -135,15 +171,16 @@ function suite:testTrackingParametersAreRemoved()
 	self:assertEquals(RSI .. 'enlist', param(result, 'url'))
 end
 
-function suite:testOtherSitesAreUnsupported()
+function suite:testOtherSitesAreCitedWithoutATitle()
 	for _, link in ipairs({
 		'https://youtu.be/VGEwCHu8Wa8',
 		'https://notrobertsspaceindustries.com/comm-link/x/17143-A',
 		'https://robertsspaceindustries.com.example.org/comm-link/x/17143-A',
 	}) do
 		local result, asked = resolve(link)
-		self:assertFalse(result.ok)
-		self:assertEquals('unsupported', result.reason)
+		self:assertEquals('Cite web', result.template)
+		self:assertEquals('', result.title)
+		self:assertFalse(result.exact)
 		self:assertEquals(0, #asked)
 	end
 end
@@ -156,7 +193,7 @@ function suite:testLinksToTheSamePage()
 		{ RSI .. 'galactapedia/article/RAdk7jx5Kv-aegis-dynamics', RSI .. 'galactapedia/article/RAdk7jx5Kv' },
 		{ RSI .. 'en/pledge/ships/aegis-sabre/Sabre', RSI .. 'pledge/ships/aegis-sabre/Sabre/?referral=STAR-1' },
 	}) do
-		self:assertEquals(1, citeLink.resolve(links[1], { links[2] }).cited, links[2])
+		self:assertEquals(1, Link.resolve(links[1], { links[2] }).cited, links[2])
 	end
 end
 
@@ -169,6 +206,48 @@ function suite:testLinksToDifferentPages()
 	}) do
 		self:assertEquals(nil, resolve(links[1], {}, { links[2] }).cited, links[2])
 	end
+end
+
+local function linkOf(url)
+	return Rsi.render({ url = url, text = 'T' }):match('%[(https?:%S+) T%]')
+end
+
+function suite:testDomainIsAddedWhenItIsMissing()
+	for _, url in ipairs({
+		'comm-link//17711-A',
+		'/comm-link//17711-A',
+		'https://robertsspaceindustries.com/comm-link//17711-A',
+		'/https://robertsspaceindustries.com/comm-link//17711-A',
+		'robertsspaceindustries.com/comm-link//17711-A',
+	}) do
+		self:assertEquals('https://robertsspaceindustries.com/comm-link//17711-A', linkOf(url))
+	end
+end
+
+function suite:testOtherHostsAreKept()
+	for _, url in ipairs({ 'https://youtu.be/a', 'https://support.robertsspaceindustries.com/hc/en-us/articles/1-A' }) do
+		self:assertEquals(url, linkOf(url))
+	end
+end
+
+function suite:testLinkCanBeTheFirstParameter()
+	self:assertStringContains(
+		'[https://robertsspaceindustries.com/pledge/Ranger-TR Ranger TR]',
+		Rsi.render({ 'pledge/Ranger-TR' }),
+		true
+	)
+end
+
+function suite:testTextAfterTheLinkIsIgnored()
+	self:assertEquals('https://robertsspaceindustries.com/starmap', linkOf('starmap Ark Starmap'))
+end
+
+function suite:testTextWinsOverTitle()
+	self:assertStringContains(' For readers]', Rsi.render({ 'starmap', text = 'For readers', title = 'Other' }), true)
+end
+
+function suite:testMissingLink()
+	self:assertStringContains('The link is missing', Rsi.render({}), true)
 end
 
 return suite

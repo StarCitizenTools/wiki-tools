@@ -26,7 +26,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Module:BucketQuery](module/BucketQuery) ([doc](https://starcitizen.tools/Module:BucketQuery/doc)) | Builds a Bucket query from property names, resolving each to its table and column through the manifests `Module:BucketQuery/manifests.json` lists, so it names no domain of its own. |
 | [Module:ButtonLua](module/ButtonLua) ([doc](https://starcitizen.tools/Module:ButtonLua/doc)) | Renders a Codex button as a link: a fake-button `<span>` wrapping a wikilink or external link, with optional icon, action, weight, and size variants. |
 | [Module:CardLua](module/CardLua) ([doc](https://starcitizen.tools/Module:CardLua/doc)) | A reusable card primitive: a bordered, surface-coloured, rounded container with a shared header row (title + description, an optional trailing element) and an optional always-visible footer. |
-| [Module:CiteLink](module/CiteLink) ([doc](https://starcitizen.tools/Module:CiteLink/doc)) | Turns a link into the template, title and access date of a citation. |
+| [Module:CiteWeb](module/CiteWeb) ([doc](https://starcitizen.tools/Module:CiteWeb/doc)) | Cites a page on the web from its link. |
 | [Module:CollapsibleCard](module/CollapsibleCard) ([doc](https://starcitizen.tools/Module:CollapsibleCard/doc)) | A Module:CardLua card with a "summary line + expandable detail" shape: header (title + optional description), a collapsible body, and an optional footer that stays visible when collapsed. |
 | [Module:CommLink](module/CommLink) ([doc](https://starcitizen.tools/Module:CommLink/doc)) | Renders a Comm-Link page's rehosting notice, previous/next bar, infobox, categories and SEO metadata, and stores each Comm-Link in the `comm_link` Bucket table for the previous and next Comm-Link of a series and for Comm-Link lists. |
 | [Module:Company](module/Company) ([doc](https://starcitizen.tools/Module:Company/doc)) | Renders the company infobox via Module:InfoboxLua for manufacturers, component and weapon makers, and non-manufacturing companies alike. |
@@ -111,6 +111,8 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 |---|---|
 | [Template:Badge](template/Badge) ([doc](https://starcitizen.tools/Template:Badge/doc)) | Renders an inline badge: a small pill-shaped label suited for status tags, version markers, faction labels, or any short metadata that should read as a distinct chip rather than plain text. |
 | [Template:Boolean](template/Boolean) ([doc](https://starcitizen.tools/Template:Boolean/doc)) | Renders a tri-state boolean value as a machine-readable icon: a green check (yes), a grey cross (no), or an amber help glyph (unknown). |
+| [Template:Cite RSI](template/Cite%20RSI) ([doc](https://starcitizen.tools/Template:Cite_RSI/doc)) | Cites any page on robertsspaceindustries.com, such as a Comm-Link, Galactapedia article or Spectrum thread, inside a `<ref>` tag. |
+| [Template:Cite web](template/Cite%20web) ([doc](https://starcitizen.tools/Template:Cite_web/doc)) | Cites any page on the web from its link, inside a `<ref>` tag. |
 | [Template:Comm-Link list](template/Comm-Link%20list) ([doc](https://starcitizen.tools/Template:Comm-Link_list/doc)) | Lists Comm-Links from the Comm-Link archive with their series, type and publication date, newest first. |
 | [Template:CommLink](template/CommLink) ([doc](https://starcitizen.tools/Template:CommLink/doc)) | Infobox for a page in the Comm-Link archive: the rehosting notice, a bar linking the previous and next Comm-Link of its series, and the Comm-Link's details. |
 | [Template:Company](template/Company) ([doc](https://starcitizen.tools/Template:Company/doc)) | Renders a company infobox for organizations in the Star Citizen universe: manufacturers, component and weapon makers, and non-manufacturing companies alike. |
@@ -157,8 +159,8 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-Confetti](mediawiki/Confetti) | Fires a burst of confetti after each saved edit. |
 | [Gadget-aggridRenderers](mediawiki/aggridRenderers) | Column types for tables built with Extension:AGGrid: cards, badges, stacked numbers, signed bars, yes/no icons and text that sorts numbers correctly. |
 | [Gadget-blame](mediawiki/blame) | Shows who wrote each part of an article: "Blame this page" in the Tools menu colours every word by the editor who last changed it. |
-| [Gadget-citeLink](mediawiki/citeLink) | Adds "From a link" to the Cite menu in VisualEditor, which turns a link into a finished citation. |
-| [Gadget-citeLinkDialog](mediawiki/citeLinkDialog) | The "From a link" item in VisualEditor's Cite menu, loaded by Gadget-citeLink. |
+| [Gadget-citeWeb](mediawiki/citeWeb) | Adds "From a link" to the Cite menu in VisualEditor, which turns a link into a finished citation. |
+| [Gadget-citeWebDialog](mediawiki/citeWebDialog) | The "From a link" item in VisualEditor's Cite menu, loaded by Gadget-citeWeb. |
 | [Gadget-dimensions](mediawiki/dimensions) | Lets readers click a Module:Dimensions diagram to open a full 3D view of the object's size. |
 | [Gadget-dimensionsDialog](mediawiki/dimensionsDialog) | A 3D view of an object's size, opened by Gadget-dimensions. |
 | [Gadget-instantDiffs](mediawiki/instantDiffs) | Opens diffs and revisions in a dialog on the current page. |

@@ -1,14 +1,9 @@
 require('strict')
 
---- @module CiteLink/Util
---- Helpers for the site modules of Module:CiteLink.
+--- @module CiteWeb/Util
+--- Helpers for the site modules of Module:CiteWeb/Link.
 
 local p = {}
-
---- @return string  Today in the format citation templates take
-function p.today()
-	return os.date('!%Y-%m-%d')
-end
 
 --- Guesses a title from the words in a link.
 --- @param slug string|nil

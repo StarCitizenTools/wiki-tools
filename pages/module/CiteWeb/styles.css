@@ -1,0 +1,25 @@
+.t-cite-web__icon {
+	margin-right: 4px;
+	opacity: 0.3;
+}
+
+.t-cite-web__icon img {
+	width: auto;
+	height: 11px;
+	margin-bottom: 2px;
+	filter: var( --filter-invert );
+}
+
+ol.references li:target .t-cite-web__icon {
+	opacity: 0.5;
+}
+
+.t-cite-web__details {
+	color: var( --color-subtle );
+	overflow-wrap: anywhere;
+}
+
+.t-cite-web__date {
+	opacity: 0.75;
+	white-space: nowrap;
+}

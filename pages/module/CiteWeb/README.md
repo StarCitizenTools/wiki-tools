@@ -26,7 +26,7 @@ Module:CiteWeb/Link:
   - Otherwise the result has `template`, `params` as `{ name, value }` pairs in the order they are written (plain text to escape, except that `url` is ready for wikitext), `titleParam` (the one that holds the title), `title`, `exact` (false when the title is a guess or missing) and `source` (the kind of page, or else the domain).
   - When `ok` is false, `reason` is `invalid`, or `unsupported` with the accepted hosts in `sites`. No link is `unsupported` while the config has a `template`.
 - `p.escape(link)` returns the link safe to use in wikitext, with nothing removed, or nil when the text is not a link.
-- `p.describe(link)` returns what a citation can show without a lookup: `link`, `short` (the link without `https://` and cut to length), `domain`, and for a known site `icon`, `label`, `title` and `time`. It returns nil when the text is not a link.
+- `p.describe(link)` returns what a citation can show without a lookup: `link`, `short` (the link without `https://` and cut to length), `domain`, and for a known site `icon`, `label`, `title`, `time` and `unchanging`. It returns nil when the text is not a link.
 - `{{#invoke:CiteWeb/Link|json|<link>|<cited link>|...}}` returns the same table as JSON. Every link must be percent-encoded.
 
 ### Extending
@@ -40,7 +40,7 @@ To support another site, create a module that returns the table below and add it
 | `getCanonicalLink(url)` | Optional. Returns the one form that every link to the page gets, or nil to keep the link. The citation shows and saves that form. |
 | `getPageKey(url)` | Optional. Returns text that is equal for two links to the same page, for sites where links to one page can differ. |
 | `icon` | Optional logo in front of a citation, as `{ file, label }`. Use a dark shape in one color, because its colors are inverted in dark mode. |
-| `describe(url)` | Optional. Returns `label`, the kind of page, which replaces the domain, `title`, a guess from the link, and `time`, where the link starts a recording. It runs each time a citation is rendered, so it must not look anything up. |
+| `describe(url)` | Optional. Returns `label`, the kind of page, which replaces the domain, `title`, a guess from the link, `time`, where the link starts a recording, and `unchanging`, true for a page that stays as it was published. Such a page shows its access date only when it has no publication date. It runs each time a citation is rendered, so it must not look anything up. |
 | `fetchPage(url)` | Optional. Asks the site about the page and returns `title` and `author` as plain text, or nil. |
 | `template` | Optional citation template for the site, as `{ name, title, author, date }` with the names of its parameters. `author` is optional. It must take the link in a parameter named `url`, or citations of the site are not found again. |
 

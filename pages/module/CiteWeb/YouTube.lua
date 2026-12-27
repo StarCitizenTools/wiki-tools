@@ -78,8 +78,9 @@ end
 --- @param url CiteWebUrl
 --- @return CiteWebDescription
 function p.describe(url)
-	local start = getVideoId(url) and getStart(url)
-	return { label = 'YouTube', time = start and formatTime(start) }
+	local isVideo = getVideoId(url) ~= nil
+	local start = isVideo and getStart(url)
+	return { label = 'YouTube', time = start and formatTime(start) or nil, unchanging = isVideo }
 end
 
 --- @param url CiteWebUrl

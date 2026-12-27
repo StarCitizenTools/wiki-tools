@@ -3,7 +3,7 @@
 |image =
 }}
 
-The '''{{subst:PAGENAME}}''' is a <!-- type, e.g. [[laser repeater]] --> manufactured by <!-- [[manufacturer]] -->.<ref name="ig">{{Cite game|build=<!-- e.g. [[Star Citizen Alpha 4.10.3|Alpha 4.10.3]] -->|accessdate=<!-- YYYY-MM-DD -->}}</ref>
+The '''{{subst:PAGENAME}}''' is a <!-- type, e.g. [[laser repeater]] --> manufactured by <!-- [[manufacturer]] -->.<ref name="ig">{{Cite game|build=<!-- e.g. 4.10.3 -->|accessdate=<!-- YYYY-MM-DD -->}}</ref>
 
 == Description ==
 {{Entity/Description}}

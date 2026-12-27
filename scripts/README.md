@@ -2,7 +2,7 @@
 
 Go programs that build wiki content, or plans for changing it, from data the
 wiki does not maintain by hand, plus a few that rebuild this repository's
-generated files or check the live wiki.
+generated files or run checks.
 
 None of them write to the wiki: publishing goes through the MediaWiki MCP
 server, where an agent can resolve conflicts and make editorial calls. Nothing
@@ -32,9 +32,11 @@ Each of these writes a file and, with `:diff`, reports how the live wiki differs
 |---|---|---|
 | `mise run docindex` | rebuilds the page catalog in [`pages/README.md`](../pages/README.md) | the `README.md` beside every module, template and gadget |
 | `mise run bucket:schemas` | rebuilds the [Bucket schema pages](../pages/bucket/README.md), `pages/bucket/*.json` | the property manifests listed in `Module:BucketQuery/manifests.json` |
+| `mise run doclinks` | lists relative links that lead to no file or heading; links to other sites are not checked | every `.md` file in the repository |
 | `mise run datatablerows` | prints a row count per live `{{Data table}}` grid, to compare before and after a change to the grids | the wiki itself (rendered HTML + the AGGrid REST endpoint) |
 
-`mise run lint` fails while the output of `docindex` or `bucket:schemas` is stale.
+`mise run lint` fails while the output of `docindex` or `bucket:schemas` is stale,
+or while `doclinks` finds a broken link.
 
 ## Usage
 

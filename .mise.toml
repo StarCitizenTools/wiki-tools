@@ -20,6 +20,7 @@ run = [
   "cd scripts && go vet ./...",
   "cd scripts && go run ./cmd/docindex -check",
   "cd scripts && go run ./cmd/bucketschemas -check",
+  "cd scripts && go run ./cmd/doclinks",
 ]
 description = "Check formatting"
 
@@ -135,6 +136,11 @@ description = "Regenerate the Bucket schema pages in pages/bucket/ from the prop
 dir = "scripts"
 run = "go run ./cmd/bucketschemas -check"
 description = "Exit 1 if any generated Bucket schema page is stale"
+
+[tasks.doclinks]
+dir = "scripts"
+run = "go run ./cmd/doclinks"
+description = "List relative links in the repository's Markdown files that lead to no file or heading (exit 1 if any); lint runs it too"
 
 [tasks.datatablerows]
 dir = "scripts"

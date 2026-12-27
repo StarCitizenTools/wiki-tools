@@ -14,6 +14,8 @@ Cites any page on [robertsspaceindustries.com](https://robertsspaceindustries.co
 |------|-------|------|----------|---------|-------------|---------|---------|
 | `url` | Link | url | Yes |  | The link to the page on robertsspaceindustries.com. | `https://robertsspaceindustries.com/comm-link/spectrum-dispatch/17143-Galactic-Guide-Gliese-System` | `1` |
 | `text` | Title | string | No | (guessed from the link) | The title of the page. | `Galactic Guide: Gliese System` | `title` |
+| `author` | Author | string | No |  | Who made the page, such as the writer of a Spectrum post. | `Chris Roberts` |  |
+| `date` | Published | date | No |  | The day the page was published, as YYYY-MM-DD. | `2018-08-31` |  |
 | `accessdate` | Retrieved | date | No |  | The day you read the page, as YYYY-MM-DD. This is not the day it was published. | `2019-07-29` | `access-date` |
 | `archiveurl` | Archive link | url | No |  | The link to an archived copy, for a page that is gone from robertsspaceindustries.com. | `https://web.archive.org/web/20181031052425/https://robertsspaceindustries.com/comm-link/14399-Star-Citizen-Patch-V100` | `archive-url` |
 | `archivedate` | Archive date | date | No |  | The day the archived copy was made, as YYYY-MM-DD. | `2018-10-31` | `archive-date` |

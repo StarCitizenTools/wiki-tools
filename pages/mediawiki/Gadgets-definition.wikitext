@@ -4,7 +4,7 @@
 * selectionChips[ResourceLoader|default|actions=view|dependencies=mediawiki.page.ready,mediawiki.util]|selectionChips.js|selectionChips.css
 
 == editing ==
-* citeWeb[ResourceLoader|default|rights=edit]|citeWeb.js
+* citeWeb[ResourceLoader|default|hidden|rights=edit]|citeWeb.js
 * citeWebDialog[ResourceLoader|hidden|package|dependencies=ext.cite.visualEditor,ext.visualEditor.mwtransclusion,mediawiki.api]|citeWebDialog.js|citeWebDialog-wikitext.js
 * instantDiffs [ResourceLoader|default|dependencies=site,mediawiki.api,mediawiki.util,mediawiki.storage,mediawiki.notification,mediawiki.Title,oojs|rights=viewmywatchlist]|instantDiffs-config.js|instantDiffs.js|instantDiffs-citizen.css
 * purge[ResourceLoader|default|package|dependencies=mediawiki.api,mediawiki.util,mediawiki.notification,mediawiki.storage|rights=verified-edit]|purge.js|purge-outcome.js

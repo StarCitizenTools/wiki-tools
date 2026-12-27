@@ -1,4 +1,4 @@
-# Gadget-CommentsInLocalTime
+# Gadget-commentsInLocalTime
 
 Shows the times in talk page signatures in the reader's own time zone and date format. Hover over a time to see the original UTC one.
 
@@ -8,7 +8,7 @@ Shows the times in talk page signatures in the reader's own time zone and date f
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* CommentsInLocalTime[ResourceLoader|default|namespaces=1,3,4,5,7,9,11,13,15,461,829,3001,3003,3005,3007,3009,3017,9593,30001]|CommentsInLocalTime.js|CommentsInLocalTime.css
+* commentsInLocalTime[ResourceLoader|default|namespaces=1,3,4,5,7,9,11,13,15,461,829,3001,3003,3005,3007,3009,3017,9593,30001]|commentsInLocalTime.js|commentsInLocalTime.css
 ```
 
 Before you use it:

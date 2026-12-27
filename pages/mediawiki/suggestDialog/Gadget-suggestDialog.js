@@ -359,10 +359,10 @@
 		( current.quote ? rewrite : reason ).focus( { preventScroll: !!current.range } );
 	}
 
-	/** The Confetti gadget is optional; without it nothing happens. */
+	/** The confetti gadget is optional; without it nothing happens. */
 	function celebrate() {
 		if ( !matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
-			mw.loader.using( 'ext.gadget.Confetti' ).then( () => window.confettiFromPageSide() );
+			mw.loader.using( 'ext.gadget.confetti' ).then( () => window.confettiFromPageSide() );
 		}
 	}
 

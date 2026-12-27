@@ -160,12 +160,12 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 
 | Page | Summary |
 |---|---|
-| [Gadget-CommentsInLocalTime](mediawiki/CommentsInLocalTime) | Shows the times in talk page signatures in the reader's own time zone and date format. |
-| [Gadget-Confetti](mediawiki/Confetti) | Fires a burst of confetti after each saved edit. |
 | [Gadget-aggridRenderers](mediawiki/aggridRenderers) | Column types for tables built with Extension:AGGrid: cards, badges, stacked numbers, signed bars, yes/no icons and text that sorts numbers correctly. |
 | [Gadget-blame](mediawiki/blame) | Shows who wrote each part of an article: "Blame this page" in the Tools menu colours every word by the editor who last changed it. |
 | [Gadget-citeWeb](mediawiki/citeWeb) | Adds "Website" to the Cite menu in VisualEditor, which turns a link into a finished citation. |
 | [Gadget-citeWebDialog](mediawiki/citeWebDialog) | The "Website" item in VisualEditor's Cite menu, loaded by Gadget-citeWeb. |
+| [Gadget-commentsInLocalTime](mediawiki/commentsInLocalTime) | Shows the times in talk page signatures in the reader's own time zone and date format. |
+| [Gadget-confetti](mediawiki/confetti) | Fires a burst of confetti after each saved edit. |
 | [Gadget-dimensions](mediawiki/dimensions) | Lets readers click a Module:Dimensions diagram to open a full 3D view of the object's size. |
 | [Gadget-dimensionsDialog](mediawiki/dimensionsDialog) | A 3D view of an object's size, opened by Gadget-dimensions. |
 | [Gadget-instantDiffs](mediawiki/instantDiffs) | Opens diffs and revisions in a dialog on the current page. |

@@ -1,9 +1,9 @@
 /*
- * Gadget: CommentsInLocalTime — shows signature times in the reader's own time
+ * Gadget: commentsInLocalTime — shows signature times in the reader's own time
  * zone.
  *
- * [[MediaWiki:Gadget-CommentsInLocalTime.js]]
- * [[MediaWiki:Gadget-CommentsInLocalTime.css]]
+ * [[MediaWiki:Gadget-commentsInLocalTime.js]]
+ * [[MediaWiki:Gadget-commentsInLocalTime.css]]
  */
 ( function () {
 	'use strict';

@@ -88,10 +88,10 @@ ${ catText }
 		return 'Upload failed. Please try again.';
 	}
 
-	// Reuse the Confetti gadget's burst on success. Loaded on demand; a delight,
+	// Reuse the confetti gadget's burst on success. Loaded on demand; a delight,
 	// so never block or error the flow if it is unavailable.
 	function celebrate() {
-		mw.loader.using( 'ext.gadget.Confetti' ).then( () => {
+		mw.loader.using( 'ext.gadget.confetti' ).then( () => {
 			if ( typeof window.confettiFromPageSide === 'function' ) {
 				window.confettiFromPageSide();
 			}

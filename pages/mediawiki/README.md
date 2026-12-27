@@ -6,6 +6,7 @@ The Star Citizen Wiki's gadgets: scripts and styles that add to a page in the br
 
 ## Conventions
 
+- Name a gadget in lower camelCase (`quantumUpload`), and start each of its file names with that name (`blame-text.js`). A gadget copied from elsewhere may keep its own name. Renaming one resets the choice of everyone who turned it on or off, since preferences are stored by name.
 - A directory has the gadget's name in the registry and holds the files on its registry line. Files keep their full page name: `blame/Gadget-blame-text.js` is `MediaWiki:Gadget-blame-text.js`.
 - A gadget's README quotes its registry line. `mise run lint` fails when the two differ, or when a gadget directory has no README.
 - A gadget reads its context from `data-gadget-<gadgetname>-<key>` attributes on the element it enhances, and its classes are `gadget-<gadgetname>-…`; `grep gadget-<name>-` finds every emitter and the owning gadget. Attribute segments stay lowercase in markup and are read as `el.dataset.gadget<Name><Key>`.

@@ -1,7 +1,7 @@
 require('strict')
 
---- @module CiteLink/Util
---- Helpers for the site modules of Module:CiteLink.
+--- @module CiteWeb/Util
+--- Helpers for the site modules of Module:CiteWeb/Link.
 
 local p = {}
 

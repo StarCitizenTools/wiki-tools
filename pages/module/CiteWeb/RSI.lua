@@ -1,16 +1,17 @@
 require('strict')
 
---- @module CiteLink/RSI
---- Cites pages on robertsspaceindustries.com for Module:CiteLink.
+--- @module CiteWeb/RSI
+--- What is specific to citing robertsspaceindustries.com: the site module for
+--- Module:CiteWeb/Link, and the entry point of Template:Cite RSI.
 
-local Util = require('Module:CiteLink/Util')
+local Util = require('Module:CiteWeb/Util')
 
 local SITE = 'robertsspaceindustries.com'
 local API_SOURCE = 'StarCitizenWikiAPI'
 --- Appended by RSI to the titles of some Comm-Links.
 local TITLE_SUFFIX = '%s*|%s*Star Citizen%s*$'
 
---- @type CiteLinkSite
+--- @type CiteWebSite
 local p = {
 	hosts = { SITE },
 	-- A referral code pays whoever posted the link.
@@ -67,7 +68,7 @@ local function indexOf(segments, name)
 	return nil
 end
 
---- @param url CiteLinkUrl
+--- @param url CiteWebUrl
 --- @return nil
 --- @return string|nil slug
 local function parseLastSegment(url)
@@ -80,15 +81,15 @@ local function parseLastSegment(url)
 	return nil, (segment:gsub('%.%a%w*$', ''))
 end
 
---- @class CiteLinkRsiKind
+--- @class CiteWebRsiKind
 --- @field label string|nil  Shown to readers
 --- @field host string|nil  Host that marks the kind
 --- @field segment string|nil  Path segment that marks the kind
---- @field parse fun(url: CiteLinkUrl): string|nil, string|nil  The ID by which RSI finds the page, and the words in the link
+--- @field parse fun(url: CiteWebUrl): string|nil, string|nil  The ID by which RSI finds the page, and the words in the link
 --- @field format (fun(title: string): string)|nil  Improves a title guessed from the link
 --- @field endpoint string|nil  Where the API has the title, for an ID
 
---- @type CiteLinkRsiKind[]
+--- @type CiteWebRsiKind[]
 local KINDS = {
 	{
 		label = 'Knowledge Base',
@@ -141,11 +142,11 @@ local KINDS = {
 	{ label = 'Issue Council', host = 'issue-council.' .. SITE, segment = 'issue-council', parse = parseLastSegment },
 }
 
---- @type CiteLinkRsiKind
+--- @type CiteWebRsiKind
 local OTHER = { parse = parseLastSegment }
 
---- @param url CiteLinkUrl
---- @return CiteLinkRsiKind
+--- @param url CiteWebUrl
+--- @return CiteWebRsiKind
 local function getKind(url)
 	for _, kind in ipairs(KINDS) do
 		if url.host == kind.host or kind.segment and indexOf(url.segments, kind.segment) then
@@ -155,7 +156,7 @@ local function getKind(url)
 	return OTHER
 end
 
---- @param url CiteLinkUrl
+--- @param url CiteWebUrl
 --- @return string
 function p.getPageKey(url)
 	local kind = getKind(url)
@@ -167,8 +168,8 @@ function p.getPageKey(url)
 	return (url.key:gsub('^([^/]+)/%l%l/', '%1/'))
 end
 
---- @param url CiteLinkUrl
---- @return CiteLinkDescription
+--- @param url CiteWebUrl
+--- @return CiteWebDescription
 function p.describe(url)
 	local kind = getKind(url)
 	local _, slug = kind.parse(url)
@@ -176,7 +177,7 @@ function p.describe(url)
 	return { label = kind.label, title = kind.format and kind.format(title) or title }
 end
 
---- @param url CiteLinkUrl
+--- @param url CiteWebUrl
 --- @return string|nil
 function p.fetchTitle(url)
 	local kind = getKind(url)
@@ -188,6 +189,27 @@ function p.fetchTitle(url)
 	end
 	title = mw.text.trim((title:gsub(TITLE_SUFFIX, '')))
 	return title ~= '' and title or nil
+end
+
+--- @param args table
+--- @return string
+function p.render(args)
+	-- Some citations have a label after the link, separated by a space.
+	local url = (args.url or args[1] or ''):gsub('^/+', ''):gsub('%s.*', '')
+	if url ~= '' and not url:find('^%a+://') and not url:lower():find(SITE, 1, true) then
+		url = 'https://' .. SITE .. '/' .. url
+	end
+	args.url = url ~= '' and url or nil
+	-- Citations that give both have the wording for readers in `text`.
+	args.title = args.text or args.title
+	-- Not at the top, because Module:CiteWeb loads this module.
+	return require('Module:CiteWeb').render(args)
+end
+
+--- @param frame table
+--- @return string
+function p.main(frame)
+	return p.render(require('Module:Arguments').getArgs(frame))
 end
 
 return p

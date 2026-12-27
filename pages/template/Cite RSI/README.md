@@ -32,4 +32,4 @@ Some archived copies hold only the frame of the page, without the text of the ar
 ## See also
 
 - [Template:Cite web](https://starcitizen.tools/Template:Cite_web), for any other website.
-- [Module:Cite RSI](https://starcitizen.tools/Module:Cite_RSI), implementation.
+- [Module:CiteWeb/RSI](https://starcitizen.tools/Module:CiteWeb/RSI), implementation.

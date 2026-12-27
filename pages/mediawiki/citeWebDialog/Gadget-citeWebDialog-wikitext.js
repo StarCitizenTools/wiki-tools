@@ -1,7 +1,7 @@
 /*
- * Gadget: citeLinkDialog — the parts that turn a lookup into wikitext.
+ * Gadget: citeWebDialog — the parts that turn a lookup into wikitext.
  *
- * [[MediaWiki:Gadget-citeLinkDialog-wikitext.js]]
+ * [[MediaWiki:Gadget-citeWebDialog-wikitext.js]]
  */
 'use strict';
 
@@ -32,7 +32,7 @@ function escapeText( text ) {
 }
 
 /**
- * @param {Object} result Lookup result from Module:CiteLink
+ * @param {Object} result Lookup result from Module:CiteWeb/Link
  * @param {string} title Title as the editor left it
  * @return {Array[]} Name and wikitext value of each template parameter
  */

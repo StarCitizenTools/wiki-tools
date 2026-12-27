@@ -3,7 +3,7 @@
 const test = require( 'node:test' );
 const assert = require( 'node:assert' );
 
-const wikitext = require( '../../pages/mediawiki/citeLinkDialog/Gadget-citeLinkDialog-wikitext.js' );
+const wikitext = require( '../../pages/mediawiki/citeWebDialog/Gadget-citeWebDialog-wikitext.js' );
 
 const result = {
 	template: 'Cite RSI',

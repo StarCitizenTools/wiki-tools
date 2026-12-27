@@ -1,17 +1,17 @@
 /*
- * Gadget: citeLinkDialog — the "From a link" item in VisualEditor's Cite menu.
- * The citeLink gadget loads it together with VisualEditor. The lookup itself is
- * Module:CiteLink, asked through the wiki's own API because the content
+ * Gadget: citeWebDialog — the "From a link" item in VisualEditor's Cite menu.
+ * The citeWeb gadget loads it together with VisualEditor. The lookup itself is
+ * Module:CiteWeb/Link, asked through the wiki's own API because the content
  * security policy keeps scripts from reaching other sites.
  *
- * [[MediaWiki:Gadget-citeLinkDialog.js]]
- * [[MediaWiki:Gadget-citeLinkDialog-wikitext.js]]
+ * [[MediaWiki:Gadget-citeWebDialog.js]]
+ * [[MediaWiki:Gadget-citeWebDialog-wikitext.js]]
  */
 'use strict';
 
-const wikitext = require( './citeLinkDialog-wikitext.js' );
+const wikitext = require( './citeWebDialog-wikitext.js' );
 
-const NAME = 'citeLink';
+const NAME = 'citeWeb';
 const LABEL = 'From a link';
 const TYPING_DELAY = 300;
 
@@ -19,20 +19,20 @@ const INVALID = 'This does not look like a link. Check it and try again.';
 
 /* Dialog */
 
-function CiteLinkDialog( config ) {
-	CiteLinkDialog.super.call( this, config );
+function CiteWebDialog( config ) {
+	CiteWebDialog.super.call( this, config );
 }
-OO.inheritClass( CiteLinkDialog, OO.ui.ProcessDialog );
+OO.inheritClass( CiteWebDialog, OO.ui.ProcessDialog );
 
-CiteLinkDialog.static.name = NAME;
-CiteLinkDialog.static.title = 'Cite from a link';
-CiteLinkDialog.static.actions = [
+CiteWebDialog.static.name = NAME;
+CiteWebDialog.static.title = 'Cite from a link';
+CiteWebDialog.static.actions = [
 	{ action: 'insert', label: 'Insert', flags: [ 'primary', 'progressive' ] },
 	{ label: 'Cancel', flags: [ 'safe', 'close' ] }
 ];
 
-CiteLinkDialog.prototype.initialize = function () {
-	CiteLinkDialog.super.prototype.initialize.call( this );
+CiteWebDialog.prototype.initialize = function () {
+	CiteWebDialog.super.prototype.initialize.call( this );
 
 	this.api = new mw.Api();
 	this.linkInput = new OO.ui.TextInputWidget( { type: 'url', placeholder: 'https://…' } );
@@ -55,33 +55,33 @@ CiteLinkDialog.prototype.initialize = function () {
 	this.titleInput.connect( this, { change: 'updateAbilities', enter: 'onEnter' } );
 };
 
-CiteLinkDialog.prototype.getBodyHeight = function () {
+CiteWebDialog.prototype.getBodyHeight = function () {
 	return this.content.$element.outerHeight( true );
 };
 
-CiteLinkDialog.prototype.getSetupProcess = function ( data ) {
-	return CiteLinkDialog.super.prototype.getSetupProcess.call( this, data ).next( () => {
+CiteWebDialog.prototype.getSetupProcess = function ( data ) {
+	return CiteWebDialog.super.prototype.getSetupProcess.call( this, data ).next( () => {
 		this.surface = data.surface;
 		this.linkInput.setValue( '' );
 		this.reset();
 	} );
 };
 
-CiteLinkDialog.prototype.getReadyProcess = function ( data ) {
-	return CiteLinkDialog.super.prototype.getReadyProcess.call( this, data ).next( () => {
+CiteWebDialog.prototype.getReadyProcess = function ( data ) {
+	return CiteWebDialog.super.prototype.getReadyProcess.call( this, data ).next( () => {
 		this.linkInput.focus();
 	} );
 };
 
-CiteLinkDialog.prototype.getTeardownProcess = function ( data ) {
-	return CiteLinkDialog.super.prototype.getTeardownProcess.call( this, data ).next( () => {
+CiteWebDialog.prototype.getTeardownProcess = function ( data ) {
+	return CiteWebDialog.super.prototype.getTeardownProcess.call( this, data ).next( () => {
 		this.reset();
 		this.surface = null;
 	} );
 };
 
 /** Forget the current lookup, including one still under way. */
-CiteLinkDialog.prototype.reset = function () {
+CiteWebDialog.prototype.reset = function () {
 	clearTimeout( this.timer );
 	if ( this.request ) {
 		this.request.abort();
@@ -96,7 +96,7 @@ CiteLinkDialog.prototype.reset = function () {
 	this.showMessage( null );
 };
 
-CiteLinkDialog.prototype.showMessage = function ( type, text ) {
+CiteWebDialog.prototype.showMessage = function ( type, text ) {
 	this.message.toggle( !!type );
 	if ( type ) {
 		this.message.setType( type );
@@ -106,24 +106,24 @@ CiteLinkDialog.prototype.showMessage = function ( type, text ) {
 	this.updateSize();
 };
 
-CiteLinkDialog.prototype.canInsert = function () {
+CiteWebDialog.prototype.canInsert = function () {
 	// The template guesses the same title again when it is left out, so a title
 	// that was filled in has to be replaced, not removed.
 	return !!this.reuse || !!this.result && ( !this.result.title || !!this.titleInput.getValue().trim() );
 };
 
-CiteLinkDialog.prototype.updateAbilities = function () {
+CiteWebDialog.prototype.updateAbilities = function () {
 	this.actions.setAbilities( { insert: this.canInsert() } );
 };
 
-CiteLinkDialog.prototype.onLinkChange = function ( value ) {
+CiteWebDialog.prototype.onLinkChange = function ( value ) {
 	this.reset();
 	if ( wikitext.isLink( value ) ) {
 		this.timer = setTimeout( () => this.lookUp(), TYPING_DELAY );
 	}
 };
 
-CiteLinkDialog.prototype.onEnter = function () {
+CiteWebDialog.prototype.onEnter = function () {
 	// Unlike a click on the button, Enter is not ignored during an insertion.
 	if ( this.isPending() || this.isClosing() ) {
 		return;
@@ -149,7 +149,7 @@ CiteLinkDialog.prototype.onEnter = function () {
 	this.insertWhenFound = true;
 };
 
-CiteLinkDialog.prototype.lookUp = function () {
+CiteWebDialog.prototype.lookUp = function () {
 	const references = findReferences( this.surface );
 	const links = [ this.linkInput.getValue().trim(), ...references.map( ( { url } ) => url ) ];
 	// POST, because a page can cite more links than fit in a URL.
@@ -157,7 +157,7 @@ CiteLinkDialog.prototype.lookUp = function () {
 		action: 'expandtemplates',
 		prop: 'wikitext',
 		formatversion: 2,
-		text: '{{#invoke:CiteLink|json|' + links.map( encodeURIComponent ).join( '|' ) + '}}'
+		text: '{{#invoke:CiteWeb/Link|json|' + links.map( encodeURIComponent ).join( '|' ) + '}}'
 	} );
 	this.request = request;
 	this.linkInput.pushPending();
@@ -186,7 +186,7 @@ CiteLinkDialog.prototype.lookUp = function () {
 	} ), finish( fail ) );
 };
 
-CiteLinkDialog.prototype.showResult = function ( result, references ) {
+CiteWebDialog.prototype.showResult = function ( result, references ) {
 	if ( !result.ok ) {
 		this.showMessage( 'error', result.reason === 'invalid' ?
 			INVALID :
@@ -219,7 +219,7 @@ CiteLinkDialog.prototype.showResult = function ( result, references ) {
 	}
 };
 
-CiteLinkDialog.prototype.getActionProcess = function ( action ) {
+CiteWebDialog.prototype.getActionProcess = function ( action ) {
 	if ( action === 'insert' ) {
 		// After the selection, as Cite's own dialogs do.
 		const fragment = this.surface.getModel().getFragment().collapseToEnd();
@@ -235,7 +235,7 @@ CiteLinkDialog.prototype.getActionProcess = function ( action ) {
 			this.close( { action } );
 		} );
 	}
-	return CiteLinkDialog.super.prototype.getActionProcess.call( this, action );
+	return CiteWebDialog.super.prototype.getActionProcess.call( this, action );
 };
 
 /* Reuse */
@@ -364,24 +364,24 @@ function insertReference( surface, fragment, templateName, params ) {
 
 /* Registration */
 
-function CiteLinkTool() {
-	CiteLinkTool.super.apply( this, arguments );
+function CiteWebTool() {
+	CiteWebTool.super.apply( this, arguments );
 }
-OO.inheritClass( CiteLinkTool, ve.ui.WindowTool );
+OO.inheritClass( CiteWebTool, ve.ui.WindowTool );
 // Not "cite-…": Cite reserves that prefix for MediaWiki:Cite-tool-definition.json.
-CiteLinkTool.static.name = NAME;
-CiteLinkTool.static.group = 'cite';
-CiteLinkTool.static.icon = 'link';
-CiteLinkTool.static.title = LABEL;
-CiteLinkTool.static.commandName = NAME;
-CiteLinkTool.static.autoAddToCatchall = false;
+CiteWebTool.static.name = NAME;
+CiteWebTool.static.group = 'cite';
+CiteWebTool.static.icon = 'link';
+CiteWebTool.static.title = LABEL;
+CiteWebTool.static.commandName = NAME;
+CiteWebTool.static.autoAddToCatchall = false;
 
-ve.ui.windowFactory.register( CiteLinkDialog );
+ve.ui.windowFactory.register( CiteWebDialog );
 ve.ui.commandRegistry.register( new ve.ui.Command(
 	NAME, 'window', 'open',
 	{ args: [ NAME ], supportedSelections: [ 'linear' ] }
 ) );
-ve.ui.toolFactory.register( CiteLinkTool );
+ve.ui.toolFactory.register( CiteWebTool );
 
 // Cite adds its menu in the same hook, and its handler is registered first.
 mw.hook( 've.newTarget' ).add( ( target ) => {

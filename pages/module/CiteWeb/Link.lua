@@ -1,11 +1,11 @@
 require('strict')
 
---- @module CiteLink
---- Turns a link into a filled-in citation for the citeLink gadget, and tells
---- Module:Cite web what to show for a link. What is specific to one site lives
---- in the modules that Module:CiteLink/config lists.
+--- @module CiteWeb/Link
+--- Turns a link into a filled-in citation for the citeWeb gadget, and tells
+--- Module:CiteWeb what to show for a link. What is specific to one site lives
+--- in the modules that Module:CiteWeb/config lists.
 
-local config = require('Module:CiteLink/config')
+local config = require('Module:CiteWeb/config')
 
 local p = {}
 
@@ -16,7 +16,7 @@ local TRACKING = { fbclid = true, gclid = true }
 --- Longest link shown in place of a title, in characters.
 local SHORT_LENGTH = 56
 
---- @class CiteLinkUrl
+--- @class CiteWebUrl
 --- @field link string  The whole link, safe as a template parameter
 --- @field host string
 --- @field domain string  The host as readers know it
@@ -24,26 +24,26 @@ local SHORT_LENGTH = 56
 --- @field segments string[]
 --- @field key string  Equal for two links that differ only in how they are written
 
---- @class CiteLinkTemplate
+--- @class CiteWebTemplate
 --- @field name string  Must take the link in a parameter named `url`
 --- @field title string  The parameter that takes the title
 --- @field date string  The parameter that takes the access date
 
---- @class CiteLinkDescription
+--- @class CiteWebDescription
 --- @field label string|nil  What kind of page the link is
 --- @field title string|nil  Guessed from the words in the link
 
---- @class CiteLinkSite
+--- @class CiteWebSite
 --- @field hosts string[]  Each also covers its subdomains
 --- @field tracking table<string, boolean>|nil  More query parameters to remove
---- @field getPageKey (fun(url: CiteLinkUrl): string|nil)|nil  Equal for two links to the same page; nil falls back to `url.key`
+--- @field getPageKey (fun(url: CiteWebUrl): string|nil)|nil  Equal for two links to the same page; nil falls back to `url.key`
 --- @field icon { file: string, label: string }|nil  Logo shown in front of a citation; a dark shape in one color, because its colors are inverted in dark mode
---- @field describe (fun(url: CiteLinkUrl): CiteLinkDescription)|nil  Runs each time a citation is rendered, so it must not look anything up
---- @field fetchTitle (fun(url: CiteLinkUrl): string|nil)|nil  Asks the site for the title, as plain text
---- @field template CiteLinkTemplate|nil  Defaults to the one in Module:CiteLink/config
+--- @field describe (fun(url: CiteWebUrl): CiteWebDescription)|nil  Runs each time a citation is rendered, so it must not look anything up
+--- @field fetchTitle (fun(url: CiteWebUrl): string|nil)|nil  Asks the site for the title, as plain text
+--- @field template CiteWebTemplate|nil  Defaults to the one in Module:CiteWeb/config
 
 --- Without `ok` or with `cited`, the fields after `sites` are absent.
---- @class CiteLinkResult
+--- @class CiteWebResult
 --- @field ok boolean
 --- @field cited number|nil  Index of the cited link to the same page
 --- @field reason string|nil  `invalid` or `unsupported`, when not ok
@@ -55,9 +55,9 @@ local SHORT_LENGTH = 56
 --- @field exact boolean  Whether the title came from the site, not the link
 --- @field source string  What kind of page the link is, for display
 
---- @param sites CiteLinkSite[]
+--- @param sites CiteWebSite[]
 --- @param host string
---- @return CiteLinkSite|nil
+--- @return CiteWebSite|nil
 local function findSite(sites, host)
 	for _, site in ipairs(sites) do
 		for _, siteHost in ipairs(site.hosts) do
@@ -117,9 +117,9 @@ local function split(link)
 end
 
 --- @param link string
---- @param sites CiteLinkSite[]
---- @return CiteLinkUrl|nil
---- @return CiteLinkSite|nil
+--- @param sites CiteWebSite[]
+--- @return CiteWebUrl|nil
+--- @return CiteWebSite|nil
 local function parse(link, sites)
 	local scheme, authority, path, rest = split(link)
 	if not scheme then
@@ -149,8 +149,8 @@ local function parse(link, sites)
 		site
 end
 
---- @param url CiteLinkUrl
---- @param site CiteLinkSite|nil
+--- @param url CiteWebUrl
+--- @param site CiteWebSite|nil
 --- @return string
 local function getPageKey(url, site)
 	local key = site and site.getPageKey and site.getPageKey(url)
@@ -158,21 +158,21 @@ local function getPageKey(url, site)
 	return key and site.hosts[1] .. ' ' .. key or url.key
 end
 
---- @param url CiteLinkUrl
+--- @param url CiteWebUrl
 --- @return string
 local function shorten(url)
 	local short = url.link:gsub('^%a+://', ''):gsub('^[wW][wW][wW]%.', ''):gsub('/$', '')
 	return mw.text.truncate(short, SHORT_LENGTH, '…', true)
 end
 
---- @param url CiteLinkUrl
---- @param site CiteLinkSite|nil
---- @return CiteLinkDescription
+--- @param url CiteWebUrl
+--- @param site CiteWebSite|nil
+--- @return CiteWebDescription
 local function describe(url, site)
 	return site and site.describe and site.describe(url) or {}
 end
 
---- @return CiteLinkSite[]
+--- @return CiteWebSite[]
 local function loadSites()
 	local sites = {}
 	for i, name in ipairs(config.sites) do
@@ -183,9 +183,9 @@ end
 
 --- @param link string|nil
 --- @param cited string[]|nil  Links the page already cites
---- @param sites CiteLinkSite[]|nil  Defaults to the ones in Module:CiteLink/config
---- @param template CiteLinkTemplate|nil  Used when the site has none of its own
---- @return CiteLinkResult
+--- @param sites CiteWebSite[]|nil  Defaults to the ones in Module:CiteWeb/config
+--- @param template CiteWebTemplate|nil  Used when the site has none of its own
+--- @return CiteWebResult
 function p.resolve(link, cited, sites, template)
 	if not sites then
 		sites, template = loadSites(), config.template
@@ -240,7 +240,7 @@ end
 
 --- What to show for a link, as far as the link itself tells.
 --- @param link string
---- @param sites CiteLinkSite[]|nil  Defaults to the ones in Module:CiteLink/config
+--- @param sites CiteWebSite[]|nil  Defaults to the ones in Module:CiteWeb/config
 --- @return { link: string, short: string, domain: string, icon: table|nil, label: string|nil, title: string|nil }|nil  Nil when it is not a link
 function p.describe(link, sites)
 	local url, site = parse(link, sites or loadSites())

@@ -1,10 +1,10 @@
 require('strict')
 
---- @module Cite web
+--- @module CiteWeb
 --- Renders a citation of a page on the web: its title, where it is, and when it
 --- was retrieved.
 
-local citeLink = require('Module:CiteLink')
+local Link = require('Module:CiteWeb/Link')
 
 local p = {}
 
@@ -47,7 +47,7 @@ function p.render(args)
 	if not url then
 		return formatError('The link is missing')
 	end
-	local page = citeLink.describe(url)
+	local page = Link.describe(url)
 	if not page then
 		return notALink(url)
 	end
@@ -68,7 +68,7 @@ function p.render(args)
 		details[#details + 1] = '<span class="t-cite-web__date">Retrieved ' .. date .. '</span>'
 	end
 	if archiveUrl then
-		local archiveLink = citeLink.escape(archiveUrl)
+		local archiveLink = Link.escape(archiveUrl)
 		if archiveLink then
 			details[#details + 1] = externalLink(archiveLink, 'Archived') .. (archiveDate and ' ' .. archiveDate or '')
 		else
@@ -96,7 +96,7 @@ function p.render(args)
 
 	return mw.getCurrentFrame():extensionTag({
 		name = 'templatestyles',
-		args = { src = 'Module:Cite web/styles.css' },
+		args = { src = 'Module:CiteWeb/styles.css' },
 	}) .. tostring(root)
 end
 

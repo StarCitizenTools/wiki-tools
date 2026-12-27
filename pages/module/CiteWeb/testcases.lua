@@ -1,7 +1,7 @@
 require('strict')
 
 local ScribuntoUnit = require('Module:ScribuntoUnit')
-local citeWeb = require('Module:Cite web')
+local citeWeb = require('Module:CiteWeb')
 local suite = ScribuntoUnit:new()
 
 local RSI = 'https://robertsspaceindustries.com/'

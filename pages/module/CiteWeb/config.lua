@@ -1,9 +1,9 @@
---- @module CiteLink/config
+--- @module CiteWeb/config
 --- The sites this wiki can cite from a link. Each is a module that returns a
---- CiteLinkSite; see Module:CiteLink/doc.
+--- CiteWebSite; see Module:CiteWeb/doc.
 return {
 	sites = {
-		'Module:CiteLink/RSI',
+		'Module:CiteWeb/RSI',
 	},
 	--- Cites every link whose site has no template of its own. Without it, those
 	--- links are refused.

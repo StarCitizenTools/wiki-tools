@@ -1,1 +1,0 @@
-'''[https://github.com/StarCitizenTools/wiki-tools/tree/main/pages/mediawiki/citeLink Cite from a link]''': Adds "From a link" to the Cite menu in VisualEditor, which turns a link into a finished citation.

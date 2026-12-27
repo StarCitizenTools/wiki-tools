@@ -1,9 +1,9 @@
 /*
- * Gadget: citeLink — adds "From a link" to VisualEditor's Cite menu. This part
- * only loads the hidden citeLinkDialog gadget when VisualEditor starts, so
+ * Gadget: citeWeb — adds "From a link" to VisualEditor's Cite menu. This part
+ * only loads the hidden citeWebDialog gadget when VisualEditor starts, so
  * reading a page costs nothing more.
  *
- * [[MediaWiki:Gadget-citeLink.js]]
+ * [[MediaWiki:Gadget-citeWeb.js]]
  */
 ( function () {
 	'use strict';
@@ -13,7 +13,7 @@
 	// counts while the editor is loading.
 	mw.hook( 've.loadModules' ).add( ( addPlugin ) => {
 		// The editor does not open if a plugin fails, so a failure is only logged.
-		const loading = mw.loader.using( 'ext.gadget.citeLinkDialog' ).catch( mw.log.warn );
+		const loading = mw.loader.using( 'ext.gadget.citeWebDialog' ).catch( mw.log.warn );
 		addPlugin( () => loading );
 	} );
 }() );

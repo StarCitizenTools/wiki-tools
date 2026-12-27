@@ -1,17 +1,18 @@
 .t-cite-web__icon {
-	margin-right: 4px;
-	opacity: 0.3;
-}
-
-.t-cite-web__icon img {
-	width: auto;
+	display: inline-block;
 	height: 11px;
+	margin-right: 4px;
 	margin-bottom: 2px;
-	filter: var( --filter-invert );
+	background-color: var( --color-subtle );
+	mask-position: center;
+	mask-repeat: no-repeat;
+	mask-size: contain;
+	vertical-align: middle;
 }
 
-ol.references li:target .t-cite-web__icon {
-	opacity: 0.5;
+.t-cite-web__icon--rsi {
+	width: 28px;
+	mask-image: url( https://media.starcitizen.tools/4/40/RSItm.svg );
 }
 
 .t-cite-web__details {

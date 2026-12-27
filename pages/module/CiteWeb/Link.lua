@@ -48,7 +48,7 @@ local SHORT_LENGTH = 56
 --- @field tracking table<string, boolean>|nil  More query parameters to remove
 --- @field getCanonicalLink (fun(url: CiteWebUrl): string|nil)|nil  The one form for links to the same page; nil keeps the link as it is
 --- @field getPageKey (fun(url: CiteWebUrl): string|nil)|nil  Equal for two links to the same page; nil falls back to `url.key`
---- @field icon { file: string, label: string }|nil  Logo shown in front of a citation; a dark shape in one color, because its colors are inverted in dark mode
+--- @field icon { class: string, label: string }|nil  Logo shown in front of a citation; the class sets its shape and width in Module:CiteWeb/styles.css
 --- @field describe (fun(url: CiteWebUrl): CiteWebDescription)|nil  Runs each time a citation is rendered, so it must not look anything up
 --- @field fetchPage (fun(url: CiteWebUrl): CiteWebPage|nil)|nil  Asks the site about the page
 --- @field template CiteWebTemplate|nil  Defaults to the one in Module:CiteWeb/config

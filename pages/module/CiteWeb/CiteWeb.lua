@@ -91,9 +91,11 @@ function p.render(args)
 	local root = mw.html.create('cite'):addClass('citation web')
 	if page.icon then
 		root:tag('span')
-			:addClass('metadata t-cite-web__icon')
+			:addClass('t-cite-web__icon')
+			:addClass(page.icon.class)
+			:attr('role', 'img')
+			:attr('aria-label', page.icon.label)
 			:attr('title', page.icon.label)
-			:wikitext(('[[File:%s|x11px|link=|alt=%s]]'):format(page.icon.file, page.icon.label))
 	end
 	root:wikitext(externalLink(page.link, title and getLinkText(title, page.label) or mw.text.nowiki(page.short)))
 	-- The first space does not break, to keep what follows with the title.

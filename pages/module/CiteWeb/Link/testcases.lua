@@ -18,7 +18,7 @@ local SITES = {
 	},
 	{
 		hosts = { 'news.example' },
-		icon = { file = 'News.svg', label = 'News' },
+		icon = { class = 'news', label = 'News' },
 		describe = function(url)
 			return { label = 'Article', title = url.segments[1] or '', time = url.link:match('t=(%d+)') }
 		end,
@@ -92,7 +92,7 @@ function suite:testDescribe()
 		link = 'https://news.example/a',
 		short = 'news.example/a',
 		domain = 'news.example',
-		icon = { file = 'News.svg', label = 'News' },
+		icon = { class = 'news', label = 'News' },
 		label = 'Article',
 		title = 'a',
 	}, Link.describe('https://news.example/a?utm_source=x', SITES))

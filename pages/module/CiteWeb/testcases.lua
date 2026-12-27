@@ -78,10 +78,9 @@ function suite:testOnlyALink()
 end
 
 function suite:testKnownSiteShowsItsLogoLabelAndGuessedTitle()
-	self:assertEquals(
-		'[[File:RSIsite.svg|x11px|link=|alt=RSI]][' .. RSI .. 'pledge/ships/x/Ranger-TR Ranger TR] · Pledge Store',
-		render({ url = RSI .. 'pledge/ships/x/Ranger-TR' })
-	)
+	local args = { url = RSI .. 'pledge/ships/x/Ranger-TR' }
+	self:assertEquals('[' .. RSI .. 'pledge/ships/x/Ranger-TR Ranger TR] · Pledge Store', render(args))
+	self:assertStringContains('class="t-cite-web__icon t-cite-web__icon--rsi"', citeWeb.render(args), true)
 end
 
 function suite:testLabelIsNotRepeated()

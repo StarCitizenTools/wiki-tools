@@ -16,7 +16,7 @@ local p = {
 	hosts = { SITE },
 	-- A referral code pays whoever posted the link.
 	tracking = { referral = true },
-	icon = { file = 'RSIsite.svg', label = 'RSI' },
+	icon = { class = 't-cite-web__icon--rsi', label = 'RSI' },
 	template = { name = 'Cite RSI', title = 'text', date = 'accessdate' },
 }
 

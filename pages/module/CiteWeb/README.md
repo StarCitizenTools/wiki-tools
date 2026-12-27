@@ -39,7 +39,7 @@ To support another site, create a module that returns the table below and add it
 | `tracking` | Optional set of query parameters to remove from links, besides `utm_*`, `fbclid` and `gclid`. |
 | `getCanonicalLink(url)` | Optional. Returns the one form that every link to the page gets, or nil to keep the link. The citation shows and saves that form. |
 | `getPageKey(url)` | Optional. Returns text that is equal for two links to the same page, for sites where links to one page can differ. |
-| `icon` | Optional logo in front of a citation, as `{ file, label }`. Use a dark shape in one color, because its colors are inverted in dark mode. |
+| `icon` | Optional logo in front of a citation, as `{ class, label }`. In `Module:CiteWeb/styles.css`, give the class the `width` of the logo at a height of 11px, and its file as `mask-image`. Only the shape of the file shows, in a subtle text color. |
 | `describe(url)` | Optional. Returns `label`, the kind of page, which replaces the domain, `title`, a guess from the link, `time`, where the link starts a recording, and `unchanging`, true for a page that stays as it was published. Such a page shows its access date only when it has no publication date. It runs each time a citation is rendered, so it must not look anything up. |
 | `fetchPage(url)` | Optional. Asks the site about the page and returns `title`, `author` and `published` (as YYYY-MM-DD) as plain text, or nil. |
 | `template` | Optional citation template for the site, as `{ name, title, author, published, date }` with the names of its parameters. `date` takes the access date. `author` and `published` are optional. It must take the link in a parameter named `url`, or citations of the site are not found again. |

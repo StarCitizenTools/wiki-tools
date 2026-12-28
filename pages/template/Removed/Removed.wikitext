@@ -1,6 +1,6 @@
 {{#invoke:Mbox|main
 |type=warning
-|icon=WikimediaUI-Alert.svg
+|icon=CdxIconAlert.svg
 |title=This {{#if:{{{what|{{{Subject|}}}}}}|{{{what|{{{Subject}}}}}}|page or section}} describes content that has been removed from ''[[Star Citizen]]''.
 |text={{#if:{{{why|{{{Reason|}}}}}}|Reason: '''{{{why|{{{Reason}}}}}}'''&#32;|}}It is kept as a record of what the content was, since the game no longer describes it. See [[:Category:{{{category|Removed content}}}]] for others.
 }}<includeonly>[[Category:{{{category|Removed content}}}]]</includeonly><noinclude>

@@ -6,7 +6,7 @@ local hatnote = require('Module:Hatnote')
 local suite = ScribuntoUnit:new()
 
 function suite:testHatnoteIsANoticeMbox()
-	local html = hatnote._hatnote('For X, see Y.', { icon = 'WikimediaUI-Article-ltr.svg' })
+	local html = hatnote._hatnote('For X, see Y.', { icon = 'CdxIconArticle.svg' })
 	self:assertStringContains('t-mbox--notice', html, true)
 	self:assertStringContains('role="note"', html, true)
 	self:assertStringContains('t-mbox__icon', html, true)

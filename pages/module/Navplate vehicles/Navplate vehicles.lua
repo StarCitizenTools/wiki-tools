@@ -132,7 +132,7 @@ function methodtable.make(self)
 		local data = self:getRows(section)
 		if data == nil then
 			local hatnote = require('Module:Hatnote')._hatnote
-			return hatnote('No vehicle data found.', { icon = 'WikimediaUI-Error.svg' })
+			return hatnote('No vehicle data found.', { icon = 'CdxIconError.svg' })
 		end
 		local grouped = self:group(data, 'manufacturer', sections)
 

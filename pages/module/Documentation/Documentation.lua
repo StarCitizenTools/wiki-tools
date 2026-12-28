@@ -178,7 +178,7 @@ function p.doc(frame)
 		notices:wikitext(
 			hatnote(
 				'This is the test cases page for the module [[Module:' .. title.baseText .. ']].',
-				{ icon = 'WikimediaUI-LabFlask.svg' }
+				{ icon = 'CdxIconLabFlask.svg' }
 			)
 		)
 	end

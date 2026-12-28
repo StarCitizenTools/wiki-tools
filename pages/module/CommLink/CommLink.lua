@@ -382,7 +382,7 @@ function p.main(frame)
 	local notice = mbox.render({
 		title = NOTICE_TITLE,
 		text = p.noticeText(citation),
-		icon = 'WikimediaUI-Notice.svg',
+		icon = 'CdxIconNotice.svg',
 		iconMask = true,
 	})
 	frame:callParserFunction('#seo', p.seoArgs(args, frame:preprocess('{{PAGELANGUAGE}}'), pageText))

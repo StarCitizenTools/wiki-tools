@@ -9,7 +9,7 @@ local mbox = require('Module:Mbox')
 
 local p = {}
 
-local FAILED_ICON = 'WikimediaUI-Alert.svg'
+local FAILED_ICON = 'CdxIconAlert.svg'
 
 --- @param message string e.g. 'No ports.'
 --- @return string

@@ -114,7 +114,7 @@ local function renderSearch(content, frame)
 		:addClass('home-hero__search')
 		:addClass('citizen-search-trigger')
 		:attr('role', 'button')
-		:wikitext('[[File:WikimediaUI-Search.svg|16px|link=|alt=]]')
+		:wikitext('[[File:CdxIconSearch.svg|16px|link=|alt=]]')
 
 	local label = search:tag('span'):addClass('home-hero__search-label')
 	label:wikitext('Search&nbsp;')

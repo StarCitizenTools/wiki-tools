@@ -558,9 +558,9 @@ function suite:testFilesAreLinksOnASandbox()
 end
 
 function suite:testTemplateFiles()
-	render(fakeTitle('Template:Removed', 10, '{{#invoke:Mbox|main|icon=WikimediaUI-Alert.svg}}'), {}, {}, function()
+	render(fakeTitle('Template:Removed', 10, '{{#invoke:Mbox|main|icon=CdxIconAlert.svg}}'), {}, {}, function()
 		local html = dependencies.panel()
-		self:assertStringContains('[[:File:WikimediaUI-Alert.svg|WikimediaUI-Alert.svg]]', html, true)
+		self:assertStringContains('[[:File:CdxIconAlert.svg|CdxIconAlert.svg]]', html, true)
 		self:assertStringContains('uses 2', summaryOf(html), true)
 	end)
 end

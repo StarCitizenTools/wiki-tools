@@ -67,7 +67,7 @@ function suite:testClassPassesThrough()
 end
 
 function suite:testIconIsAMaskByDefault()
-	local html = mbox.render({ title = 'T', icon = 'WikimediaUI-Alert.svg' })
+	local html = mbox.render({ title = 'T', icon = 'CdxIconAlert.svg' })
 	self:assertStringContains('t-icon--mask', html, true)
 	self:assertStringContains('t-mbox__icon', html, true)
 end

@@ -85,7 +85,7 @@ function suite:testSpaceTargetIsTheArticleUnlessTheEntryNamesAPage()
 	local affiliations = locationVocabulary.AFFILIATIONS
 	self:assertEquals('Unclaimed system', locationVocabulary.spaceTarget(affiliations.unc))
 	self:assertEquals('United Empire of Earth', locationVocabulary.spaceTarget(affiliations.uee))
-	self:assertEquals(':Category:Developing systems', locationVocabulary.spaceTarget(affiliations.dev))
+	self:assertEquals('Developing system', locationVocabulary.spaceTarget(affiliations.dev))
 end
 
 function suite:testAffiliationFromTextFreeTextPassesThrough()

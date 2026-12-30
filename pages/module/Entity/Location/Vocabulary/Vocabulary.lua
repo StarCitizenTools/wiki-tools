@@ -25,7 +25,7 @@ p.AFFILIATIONS = {
 	banu = { label = 'Banu Protectorate' },
 	xian = { label = "Xi'an Empire" },
 	vncl = { label = 'Vanduul' },
-	dev = { label = 'Developing', page = ':Category:Developing systems' },
+	dev = { label = 'Developing', page = 'Developing system' },
 }
 
 --- First affiliation entry for a starmap record, or nil. The single accessor

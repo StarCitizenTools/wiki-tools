@@ -1871,8 +1871,8 @@ function suite:testBodyAffiliationIsItsOwnRow()
 	local args = { affiliation = '[[Outsiders]]' }
 	local resolved = bodyResolved(args)
 	self:assertEquals('[[Outsiders]]', Body._internal.affiliationText(apiData, resolved))
-	-- ... and it does not reach the chain, whose first tier links the systems
-	-- category and so must describe the system.
+	-- ... and it does not reach the chain, whose first tier names the space
+	-- the system lies in.
 	local chain = Body._internal.locationChain(apiData, args)
 	self:assertStringContains('UEE space', chain)
 	self:assertEquals(nil, chain:find('Outsiders', 1, true))

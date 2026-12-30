@@ -1998,11 +1998,7 @@ end
 --- compact "UEE space" the Location breadcrumb's first tier shows.
 function suite:testRenderShowsTheAffiliationEyebrow()
 	local html = SystemMap.render('Stanton', 'Stanton system', nil, false, false)
-	self:assertStringContains(
-		'<div class="t-card__eyebrow">[[:Category:United Empire of Earth systems|UEE space]]</div>',
-		html,
-		true
-	)
+	self:assertStringContains('<div class="t-card__eyebrow">[[United Empire of Earth|UEE space]]</div>', html, true)
 	html = SystemMap.render('Pyro', 'Pyro system', nil, false, false)
 	self:assertStringContains('[[Unclaimed system|Unclaimed space]]', html, true)
 end

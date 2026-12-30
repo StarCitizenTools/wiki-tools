@@ -102,9 +102,9 @@ end
 --- leaf resolves differently.
 ---
 --- The first tier is the SYSTEM's affiliation, never the page's, because it
---- links the affiliation's systems and so has to describe the system; a page
---- whose own affiliation differs states it in its own row. The tier shows the
---- COMPACT form ('UEE space', the wording the legacy pages used).
+--- names the space the system lies in; a page whose own affiliation differs
+--- states it in its own row. The tier shows the COMPACT form ('UEE space', the
+--- wording the legacy pages used).
 --- @param starsystem table|nil
 --- @param system string|nil
 --- @param parentName string|nil

@@ -81,10 +81,11 @@ function suite:testAffiliationFromTextMatchesCanonicalSpellings()
 	self:assertEquals(nil, locationVocabulary.affiliationFromText('UEE').display)
 end
 
-function suite:testSpaceTargetPrefersTheEntryPage()
+function suite:testSpaceTargetIsTheArticleUnlessTheEntryNamesAPage()
 	local affiliations = locationVocabulary.AFFILIATIONS
 	self:assertEquals('Unclaimed system', locationVocabulary.spaceTarget(affiliations.unc))
-	self:assertEquals(':Category:United Empire of Earth systems', locationVocabulary.spaceTarget(affiliations.uee))
+	self:assertEquals('United Empire of Earth', locationVocabulary.spaceTarget(affiliations.uee))
+	self:assertEquals(':Category:Developing systems', locationVocabulary.spaceTarget(affiliations.dev))
 end
 
 function suite:testAffiliationFromTextFreeTextPassesThrough()

@@ -81,6 +81,12 @@ function suite:testAffiliationFromTextMatchesCanonicalSpellings()
 	self:assertEquals(nil, locationVocabulary.affiliationFromText('UEE').display)
 end
 
+function suite:testSpaceTargetPrefersTheEntryPage()
+	local affiliations = locationVocabulary.AFFILIATIONS
+	self:assertEquals('Unclaimed system', locationVocabulary.spaceTarget(affiliations.unc))
+	self:assertEquals(':Category:United Empire of Earth systems', locationVocabulary.spaceTarget(affiliations.uee))
+end
+
 function suite:testAffiliationFromTextFreeTextPassesThrough()
 	-- The editor controls linking; label carries the delinked text for the
 	-- category and the stored value.

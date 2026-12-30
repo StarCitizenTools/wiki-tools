@@ -17,10 +17,11 @@ local p = {}
 --- link them as [[label]]. `short` (falling back to label) is the compact
 --- form used in short descriptions AND stored as the `Affiliation` value —
 --- it matches the vocabulary the ~266 pre-Entity pages already store
---- ('UEE', 'Unclaimed'), so queries keep one bucket.
+--- ('UEE', 'Unclaimed'), so queries keep one bucket. `spacePage` is the page the
+--- '<short> space' link opens when it is not the systems category.
 p.AFFILIATIONS = {
 	uee = { label = 'United Empire of Earth', short = 'UEE' },
-	unc = { label = 'Unclaimed' },
+	unc = { label = 'Unclaimed', spacePage = 'Unclaimed system' },
 	banu = { label = 'Banu Protectorate' },
 	xian = { label = "Xi'an Empire" },
 	vncl = { label = 'Vanduul' },
@@ -31,7 +32,7 @@ p.AFFILIATIONS = {
 --- every consumer (link row, categories, structured data, short description) goes
 --- through.
 --- @param starsystem table|nil
---- @return { label: string, short: string|nil }|nil
+--- @return { label: string, short: string|nil, spacePage: string|nil }|nil
 function p.affiliationEntry(starsystem)
 	local affiliation = type(starsystem) == 'table'
 			and type(starsystem.affiliation) == 'table'
@@ -39,6 +40,14 @@ function p.affiliationEntry(starsystem)
 		or nil
 	local code = affiliation and type(affiliation.code) == 'string' and affiliation.code:lower() or nil
 	return code and p.AFFILIATIONS[code] or nil
+end
+
+--- Link target for an entry's '<short> space' text: its `spacePage`, else the
+--- category StarSystem files the affiliation's systems under.
+--- @param entry { label: string, spacePage: string|nil }
+--- @return string
+function p.spaceTarget(entry)
+	return entry.spacePage or (':Category:' .. entry.label .. ' systems')
 end
 
 --- Editorial affiliation text → an AFFILIATIONS-shaped entry. Canonical names

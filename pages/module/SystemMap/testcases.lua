@@ -2004,7 +2004,7 @@ function suite:testRenderShowsTheAffiliationEyebrow()
 		true
 	)
 	html = SystemMap.render('Pyro', 'Pyro system', nil, false, false)
-	self:assertStringContains('[[:Category:Unclaimed systems|Unclaimed space]]', html, true)
+	self:assertStringContains('[[Unclaimed system|Unclaimed space]]', html, true)
 end
 
 -- ---------------------------------------------------------------------------

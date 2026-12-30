@@ -289,6 +289,17 @@ function suite:testResolveSubtypeUnknownFamilyKeepsDefault()
 	self:assertEquals(nil, Location.resolveSubtype({}, { family = 'planet' }))
 end
 
+-- A uuid whose record is missing could be any location, so only a curated
+-- family names its leaf; a blank uuid is no uuid.
+function suite:testResolveSubtypeUnresolvedUuidHasNoDefault()
+	local uuid = '2a8a3554-b2f2-489d-a50c-5adff46cbf1b'
+	self:assertEquals(nil, Location.resolveSubtype({}, { kind = 'Location', uuid = uuid }))
+	self:assertEquals(nil, Location.resolveSubtype({}, { kind = 'Location', uuid = uuid, family = 'planet' }))
+	self:assertEquals(Body, Location.resolveSubtype({}, { kind = 'Location', uuid = uuid, family = 'body' }))
+	self:assertEquals(StarSystem, Location.resolveSubtype({}, { kind = 'Location', uuid = '' }))
+	self:assertEquals(StarSystem, Location.resolveSubtype(solarSystemFixture(), { kind = 'Location', uuid = uuid }))
+end
+
 function suite:testResolveSubtypeUndeclaredWithoutRecordIsNil()
 	self:assertEquals(nil, Location.resolveSubtype({}, {}))
 end

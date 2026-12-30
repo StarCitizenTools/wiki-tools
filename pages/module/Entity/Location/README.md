@@ -10,9 +10,9 @@ Editors never invoke this module directly; it runs inside [Template:Location](ht
 
 - `p.name = 'Location'`: canonical kind name, exposed as `Data.get(args).kind`.
 - `p.editorialMode = true`: a kind-declared page (`{{Location}}` injects `|kind=Location`) with no genuine record renders through the editorial fork, the entry path for lore systems that exist only in the starmap.
-- `p.defaultFamily = 'starsystem'`: the leaf a kind-declared page with no typed record resolves to.
+- `p.defaultFamily = 'starsystem'`: the leaf a kind-declared page with neither a uuid nor a `|family=` resolves to.
 - `p.matches(apiData) → boolean`: true for a location signature (`respawn_location_type`) and a record one of the leaves renders. Jump-point gates are typed `Anomaly`, a token they share with wreck sites, so the type cannot dispatch alone; a gate is recognised by an exact `Jump Point` suffix or prefix in its name. Stanton-side gates typed `JumpPoint` outright match on the token. Place records (outposts, stations, landing zones, points of interest, nav points, quantum-reachable asteroids) match on their type.
-- `p.resolveSubtype(apiData, args) → module|nil`: a typed record decides alone. The private `recordFamily` is three-valued and the distinction is load-bearing: a string names the leaf, `false` marks a typed record no leaf models (a wreck site, a plain asteroid), `nil` means no record at all. Only `nil` falls through to `|family=`, which is what stops a declared kind or a curated arg rescuing a wreck site; collapsing `false` to `nil` would silently let it. With no record a curated `|family=` names the leaf, else a kind-declared page takes `p.defaultFamily` and an undeclared page resolves nothing.
+- `p.resolveSubtype(apiData, args) → module|nil`: a typed record decides alone. The private `recordFamily` is three-valued and the distinction is load-bearing: a string names the leaf, `false` marks a typed record no leaf models (a wreck site, a plain asteroid), `nil` means no record at all. Only `nil` falls through to `|family=`, which is what stops a declared kind or a curated arg rescuing a wreck site; collapsing `false` to `nil` would silently let it. With no record a curated `|family=` names the leaf, else a kind-declared page with no uuid takes `p.defaultFamily`. A uuid whose record is missing could be any location, so the page resolves nothing and renders as a plain location; an undeclared page resolves nothing too.
 - `p.getApiConfigs() → EntityApiConfig[]`: the `locations/%s` identity endpoint.
 - `p.getEditorialManifest() → table`: the kind-level Lore fields every leaf renders, `discoveredin`, `discoveredby`, `historicalnames`.
 
@@ -33,7 +33,7 @@ A further leaf: `pages/module/Entity/Location/<Name>.lua` with `p.parent = 'Enti
 
 ### Gotchas
 
-- A record-less lore system (a kind-declared page with no uuid, or a uuid that never resolves) renders through the editorial fork: `apiData` resets to `{}` and the chain reruns `enrich` from `args` alone, which is how a starmap-only system still gets its bridge.
+- A record-less page (a kind-declared page with no uuid, or a uuid that never resolves) renders through the editorial fork: `apiData` resets to `{}` and the chain reruns `enrich` from `args` alone, which is how a starmap-only system still gets its bridge.
 - `attachStarsystem` namespaces the starmap record as `apiData.starsystem` and never flat-merges it: the two payloads carry colliding `name`/`type`/`description`/`affiliation` keys.
 - `attachCelestialObject` asks for `?include=starsystem` because that is the only reliable way to name an object's system: the starmap code's first segment is a code rather than a name, and the `starsystems` endpoint's `filter[name]` does not accept codes. The included record is compact (`id`, `code`, `name`); the zone and aggregate fields live on the full record `attachStarsystem` fetches.
 - The `Jump Point` name anchors `isJumpPointRecord` matches on are case-sensitive and untrimmed on purpose: the API emits the title-case form with no trailing whitespace on every observed record, and normalising the check would loosen the gate beyond what the data shows.

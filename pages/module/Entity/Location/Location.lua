@@ -54,8 +54,8 @@ local LOCATION_SUBTYPE_MAP = {
 	end,
 }
 
---- The leaf a kind-declared page with no typed record resolves to: the lore
---- star systems that exist only in the starmap. Overridden by |family=.
+--- The leaf a kind-declared page with neither a |uuid= nor a |family= resolves
+--- to: the lore star systems that exist only in the starmap.
 p.defaultFamily = 'starsystem'
 
 --- @return EntityApiConfig[]
@@ -173,8 +173,9 @@ end
 --- or a |family= arg never rescues a wreck site. With no typed record (the
 --- editorial fork), the curated |family= names the leaf when it is one this
 --- kind maps (the starmap-only tunnels declare `jumppoint`); otherwise a
---- kind-declared page takes the StarSystem default, and an undeclared page
---- resolves nothing.
+--- kind-declared page with no |uuid= takes the StarSystem default. A |uuid=
+--- whose record is missing could be any location, so it resolves nothing and the
+--- page renders as a plain location; an undeclared page resolves nothing too.
 --- @param apiData table|nil
 --- @param args table|nil
 --- @return table|nil leaf module
@@ -182,7 +183,12 @@ function p.resolveSubtype(apiData, args)
 	local family = recordFamily(apiData)
 	if family == nil then
 		family = subtypeResolver.familyArg(args)
-		if (family == nil or LOCATION_SUBTYPE_MAP[family] == nil) and type(args) == 'table' and args.kind ~= nil then
+		if
+			(family == nil or LOCATION_SUBTYPE_MAP[family] == nil)
+			and type(args) == 'table'
+			and args.kind ~= nil
+			and (args.uuid == nil or args.uuid == '')
+		then
 			family = p.defaultFamily
 		end
 	end

@@ -98,8 +98,8 @@ local p = {}
 --- @field name string REQUIRED. Canonical kind name, exposed as Data.get(args).kind (enforced by the Registry conformance test)
 --- @field matches fun(apiData: table|nil): boolean REQUIRED. Strict, nil-safe identity predicate: true exactly for the records this kind can render (its own leaf resolves, or the kind itself is the leaf)
 --- @field getApiConfigs fun(): EntityApiConfig[] REQUIRED. [1] is the identity endpoint
---- @field resolveSubtype nil|fun(apiData: table|nil, args: table|nil): table|nil Refine to a subtype leaf module, or nil. Family token from the record, else the curated |family= arg (Module:Entity/SubtypeResolver.familyArg), else the kind's default leaf on kind-declared record-less pages
---- @field defaultFamily string|nil Family token of the leaf a kind-declared page with no record resolves to (Location: 'starsystem'); nil means the kind stays the leaf
+--- @field resolveSubtype nil|fun(apiData: table|nil, args: table|nil): table|nil Refine to a subtype leaf module, or nil. Family token from the record, else the curated |family= arg (Module:Entity/SubtypeResolver.familyArg), else the kind's default leaf on kind-declared pages with no uuid
+--- @field defaultFamily string|nil Family token of the leaf a kind-declared page with no record and no uuid resolves to (Location: 'starsystem'); nil means the kind stays the leaf
 --- @field editorialMode boolean|nil Opt-in: when true the kind renders from editorial args alone (apiData = {}) for planned / not-yet-in-game pages with no genuine API record. See Module:Entity/Data.
 --- @field hasManufacturer boolean|nil When true the kind's pages are expected to name a manufacturer, and one naming none lands in Category:Entities needing a manufacturer. See Module:Entity/Categories.
 

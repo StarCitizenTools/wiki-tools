@@ -102,10 +102,9 @@ end
 --- leaf resolves differently.
 ---
 --- The first tier is the SYSTEM's affiliation, never the page's, because it
---- links the systems category and so has to describe the system; a page whose
---- own affiliation differs states it in its own row. The tier shows the COMPACT
---- form ('UEE space', the wording the legacy pages used) while linking the long
---- form, which is what StarSystem files systems under.
+--- names the space the system lies in; a page whose own affiliation differs
+--- states it in its own row. The tier shows the COMPACT form ('UEE space', the
+--- wording the legacy pages used).
 --- @param starsystem table|nil
 --- @param system string|nil
 --- @param parentName string|nil
@@ -116,7 +115,7 @@ function p.locationChain(starsystem, system, parentName, parentTarget)
 	local affiliation = locationVocabulary.affiliationEntry(starsystem)
 	if affiliation then
 		local text = (affiliation.short or affiliation.label) .. ' space'
-		parts[#parts + 1] = p.tier(text, ':Category:' .. affiliation.label .. ' systems')
+		parts[#parts + 1] = p.tier(text, locationVocabulary.spaceTarget(affiliation))
 	end
 	if system then
 		parts[#parts + 1] = p.tier(system .. ' system', system .. ' system')

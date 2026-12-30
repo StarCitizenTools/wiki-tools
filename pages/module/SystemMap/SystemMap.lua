@@ -96,7 +96,7 @@ function p.annotateExistence(model, exists)
 end
 
 --- "UEE space" over the system: the compact form the Location breadcrumb's first
---- tier shows, linking the category StarSystem files systems under.
+--- tier shows, with the same link target.
 --- @param model table
 --- @return string|nil
 local function eyebrowFor(model)
@@ -104,7 +104,7 @@ local function eyebrowFor(model)
 	if not entry then
 		return nil
 	end
-	return string.format('[[:Category:%s systems|%s space]]', entry.label, entry.short or entry.label)
+	return string.format('[[%s|%s space]]', locationVocabulary.spaceTarget(entry), entry.short or entry.label)
 end
 
 --- Testable core. Everything parser-dependent arrives as an argument.

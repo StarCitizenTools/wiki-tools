@@ -21,6 +21,8 @@ A sibling body template lower on the page can omit `uuid`, once the page has a p
 
 ## Parameters
 
+<!-- templatedata: format=block -->
+
 | Name | Label | Type | Required | Default | Description | Example |
 |------|-------|------|----------|---------|-------------|---------|
 | `uuid` | UUID | string | No | (falls back to the page's stored uuid, unless `kind` is set) | Entity UUID from the game data API. | `80ee3b95-5665-4548-9e2d-d2067895c0ac` |

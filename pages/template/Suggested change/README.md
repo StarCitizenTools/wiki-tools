@@ -4,7 +4,7 @@ Shows a change a reader suggested for an article, on the article's talk page. Th
 
 ## Usage
 
-To close a suggestion, press **Mark done** or **Decline** in it, which verified editors see. A closed one has **Reopen** in its header. Each button also posts a reply. Without the buttons, change `status` to `done` or `declined` and reply to the topic.
+To close a suggestion, press **Mark done** or **Decline** in it, which verified editors see. Both ask for a reply to the reader and post it. Left empty, **Mark done** posts "Done, thank you!"; **Decline** needs a reason. A closed suggestion has **Reopen** in its header. Without the buttons, change `status` to `done` or `declined` and reply to the topic.
 
 ```wikitext
 {{Suggested change

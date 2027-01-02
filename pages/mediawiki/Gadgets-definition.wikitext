@@ -23,5 +23,5 @@
 == suggestions ==
 * suggest[ResourceLoader|default|namespaces=0|actions=view|dependencies=mediawiki.util]|suggest.js
 * suggestDialog[ResourceLoader|hidden|package|dependencies=ext.gadget.suggestCore,mediawiki.util,mediawiki.Title,mediawiki.page.ready|codexIcons=cdxIconClose]|suggestDialog.js|suggest-text.js|suggestDialog.css
-* suggestReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestCore,mediawiki.api,mediawiki.Title]|suggestReview.js|suggestReview-wikitext.js|suggestReview.css
+* suggestReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestCore,mediawiki.api,mediawiki.Title|codexIcons=cdxIconArrowUp]|suggestReview.js|suggestReview-wikitext.js|suggestReview.css
 * suggestCore[ResourceLoader|hidden|package|dependencies=mediawiki.api]|suggestCore.js|suggestCore.css

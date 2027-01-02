@@ -175,7 +175,7 @@ The `README.md` beside a page is the source of its live `/doc` page: `module/Ent
 | [Gadget-quantumUpload](mediawiki/quantumUpload) | Adds an "Add image" button to infoboxes that have no image. |
 | [Gadget-selectionChips](mediawiki/selectionChips) | Shows a small bar beside text you select on a page, with buttons from other gadgets such as Suggest change. |
 | [Gadget-suggest](mediawiki/suggest) | Adds a "Suggest change" button to articles, for readers who spot a mistake but would rather not edit. |
-| [Gadget-suggestCore](mediawiki/suggestCore) | A library shared by Gadget-suggestDialog and Gadget-suggestReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons and fields. |
+| [Gadget-suggestCore](mediawiki/suggestCore) | A library shared by Gadget-suggestDialog and Gadget-suggestReview: it saves an edit, asks the wiki's captcha question when there is one, and styles buttons, fields and boxes. |
 | [Gadget-suggestDialog](mediawiki/suggestDialog) | Suggestion mode, opened by Gadget-suggest. |
 | [Gadget-suggestReview](mediawiki/suggestReview) | Adds Mark done, Decline and Reopen buttons to the suggestions on a talk page. |
 

@@ -80,7 +80,7 @@
 
 .t-dimensions-layer--bottom {
 	--t-dimensions-layer-z: var( --t-dimensions-offset-down );
-	box-shadow: var( --box-shadow-drop-xx-large );
+	box-shadow: var( --box-shadow-large );
 }
 
 .t-dimensions-faces {

@@ -13,7 +13,7 @@
 
 	const text = require( './suggest-text.js' );
 	const icons = require( './icons.json' );
-	const { el, button, saveWithCaptcha } = require( 'ext.gadget.suggestCore' );
+	const { el, button, setIcon, saveWithCaptcha } = require( 'ext.gadget.suggestCore' );
 	const teleportTarget = require( 'mediawiki.page.ready' ).teleportTarget;
 
 	const P = 'gadget-suggest';
@@ -195,23 +195,21 @@
 		const node = el( 'button', {
 			type: 'button',
 			class: `${ P }-button cdx-button cdx-button--weight-quiet cdx-button--icon-only`,
-			'aria-label': 'Close',
-			title: 'Close',
 			onclick: closeForm
 		} );
-		node.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">${ icons.cdxIconClose }</svg>`;
+		setIcon( node, icons.cdxIconClose, 'Close' );
 		return node;
 	}
 
 	function build() {
-		const toast = el( 'div', { class: `${ P }-toast`, role: 'status', hidden: true } );
+		const toast = el( 'div', { class: `${ P }-box ${ P }-toast`, role: 'status', hidden: true } );
 		const pill = button( '', () => openSelection(), 'primary' );
 		pill.classList.add( `${ P }-pill` );
 		pill.hidden = true;
 		// Pressing the button must not clear the selection it acts on.
 		pill.addEventListener( 'pointerdown', ( event ) => event.preventDefault() );
 		pill.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
-		const card = el( 'div', { class: `${ P }-card`, role: 'dialog', 'aria-labelledby': `${ P }-title`, tabindex: -1, hidden: true } );
+		const card = el( 'div', { class: `${ P }-box ${ P }-card`, role: 'dialog', 'aria-labelledby': `${ P }-title`, tabindex: -1, hidden: true } );
 		const layer = el( 'div', { class: `${ P }-layer` }, pill, card, toast );
 		teleportTarget.append( layer );
 		toast.append(

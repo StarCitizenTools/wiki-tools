@@ -14,7 +14,7 @@
 	background-color: var( --background-color-base, #fff );
 	border: 1px solid var( --border-color-base, #a2a9b1 );
 	border-radius: var( --border-radius-large, 12px );
-	box-shadow: var( --box-shadow-drop-medium, 0 2px 8px rgba( 0, 0, 0, 0.25 ) );
+	box-shadow: var( --box-shadow-large, 0 4px 8px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ), 0 0 16px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ) );
 	transition: opacity 150ms ease-out, transform 150ms ease-out, display 150ms allow-discrete;
 }
 

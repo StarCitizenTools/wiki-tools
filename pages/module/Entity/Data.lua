@@ -62,7 +62,8 @@ end
 --- Parses frame arguments into a simple table, merging frame.args with
 --- parent frame args (template invocation). Empty strings become nil.
 --- When `uuid` is absent from both, falls back to the uuid stored in Bucket
---- on a prior link update.
+--- on a prior link update. `storedKind` is set when the stored row describes
+--- the same uuid, for probeKind to try first.
 ---
 --- @param frame table The MediaWiki frame object
 --- @return table args
@@ -83,16 +84,19 @@ function p.parseArgs(frame)
 	-- No uuid in wikitext and no declared kind: fall back to the uuid this page
 	-- stored in Bucket on a previous link update, so sibling renderers can omit
 	-- the arg. An editorial page (|kind=) must not resurrect a stale value.
-	if not args.uuid and not args.kind then
-		args.uuid = store.selfUuid()
+	args.storedKind = nil
+	if not args.kind then
+		local storedUuid, storedKind = store.selfIdentity()
+		args.uuid = args.uuid or storedUuid
 		-- A page with no uuid at all renders from its declared |kind=, which a
 		-- sibling invocation does not carry; recover the kind the infobox stored
 		-- so the sibling resolves the same chain instead of falling back to Item.
 		if not args.uuid then
-			local storedKind = store.selfValue('Kind')
-			if type(storedKind) == 'string' then
-				args.kind = storedKind
-			end
+			args.kind = storedKind
+		elseif args.uuid == storedUuid then
+			-- Not args.kind: that would also opt the page into the editorial fork,
+			-- which hides a failed fetch from the sibling renderers.
+			args.storedKind = storedKind
 		end
 	end
 	return args
@@ -162,15 +166,16 @@ end
 --- gated: the declared kind must claim the fetched record via matches() — a
 --- kind claims exactly the records it can render, jump points included — so a
 --- wrong uuid (a vehicle uuid pasted into {{Location}}) fails the gate and
---- falls through to the probe unchanged, a fetch error included.
+--- falls through to the probe unchanged, a fetch error included. The kind this
+--- page stored for the same uuid is tried the same way, behind the same gate.
 ---
 --- Otherwise probeKindByEndpoint walks the registry. Every fetch, declared or
 --- probed, targets a kind's TYPED endpoint, and that is deliberate: Apiunto
 --- caches by requested URL, so one record lands on one cache key however the
 --- page is invoked — the infobox declares its kind through a facade
---- (Template:Vehicle, Template:Location), sibling renderers cannot and probe,
---- and both end on the same `vehicles/<uuid>` request. The API's `search/<uuid>`
---- resolver is NOT used as a shortcut: its key can never coincide with a typed
+--- (Template:Vehicle, Template:Location), sibling renderers use the stored kind
+--- or probe, and all end on the same `vehicles/<uuid>` request. The API's
+--- `search/<uuid>` resolver is NOT used as a shortcut: its key can never coincide with a typed
 --- fetch of the same record, and upstream it is rate-limited (60/min) and
 --- uncacheable, so purge sweeps fell back to the probe anyway. With no uuid,
 --- nothing is fetched.
@@ -185,7 +190,7 @@ local function probeKind(args)
 		return nil, {}, {}, false
 	end
 
-	local declaredKind = kindByName(args.kind)
+	local declaredKind = kindByName(args.kind or args.storedKind)
 	local declaredConfig = declaredKind and declaredKind.getApiConfigs()[1]
 	if declaredConfig then
 		local data, err = api.fetchApi(declaredConfig, args.uuid)

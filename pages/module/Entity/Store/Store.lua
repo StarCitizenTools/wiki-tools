@@ -53,15 +53,16 @@ p.query = BucketQuery.query
 --- `page_name` is exactly this title is the page's own.
 --- @param title table|nil a mw.title
 --- @param bucket string
---- @param field string
+--- @param ... string fields
 --- @return table|nil
-local function rowFor(title, bucket, field)
+local function rowFor(title, bucket, ...)
 	if not title or title.namespace ~= 0 then
 		return nil
 	end
+	local fields = { ... }
 	local ok, raw = pcall(function()
 		return bucketLib()(bucket)
-			.select('page_name', field)
+			.select('page_name', unpack(fields))
 			.where({ 'page_name', '=', title.text })
 			.limit(CASE_VARIANTS)
 			.run()
@@ -77,24 +78,40 @@ local function rowFor(title, bucket, field)
 	return nil
 end
 
---- The current page's own row from `bucket`; shared by selfUuid, selfValue and
---- selfValues so they do not duplicate the query.
+--- The current page's own row from `bucket`; shared by selfIdentity, selfValue
+--- and selfValues so they do not duplicate the query.
 --- @param bucket string
---- @param field string
+--- @param ... string fields
 --- @return table|nil
-local function selfRow(bucket, field)
-	return rowFor(mw.title.getCurrentTitle(), bucket, field)
+local function selfRow(bucket, ...)
+	return rowFor(mw.title.getCurrentTitle(), bucket, ...)
 end
 
---- The uuid stored for the current page, available after its first link
---- update. Runs on every {{Entity}} invocation.
+--- @param value any
 --- @return string|nil
-function p.selfUuid()
-	local row = selfRow(PRIMARY, 'uuid')
-	if row and type(row.uuid) == 'string' and row.uuid ~= '' then
-		return row.uuid
+local function nonEmptyString(value)
+	if type(value) == 'string' and value ~= '' then
+		return value
 	end
 	return nil
+end
+
+--- The uuid and kind stored for the current page, available after its first
+--- link update. One query for both, as it runs on nearly every Entity
+--- invocation.
+--- @return string|nil uuid
+--- @return string|nil kind
+function p.selfIdentity()
+	local row = selfRow(PRIMARY, 'uuid', 'kind')
+	if not row then
+		return nil, nil
+	end
+	return nonEmptyString(row.uuid), nonEmptyString(row.kind)
+end
+
+--- @return string|nil
+function p.selfUuid()
+	return (p.selfIdentity())
 end
 
 --- The current page's own stored value of `displayName` (resolved through

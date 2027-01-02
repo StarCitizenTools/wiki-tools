@@ -118,6 +118,68 @@ function suite:testArchiveLinkIsMadeSafeButKeptWhole()
 	self:assertStringContains('This is not a link: hello', archive('hello'), true)
 end
 
+function suite:testArchiveDateComesFromTheWaybackLink()
+	local function archived(archiveUrl, archiveDate)
+		return render({ url = 'https://example.org/a', title = 'T', archiveurl = archiveUrl, archivedate = archiveDate }):match(
+			'Archived%](.*)$'
+		)
+	end
+	local copy = 'https://web.archive.org/web/20181031052425/https://example.org/a'
+	self:assertEquals(' 2018-10-31', archived(copy))
+	self:assertEquals(' 2018-10-31', archived('http://web.archive.org/web/20181031052425im_/https://example.org/a'))
+	self:assertEquals(' 2020-01-02', archived(copy, '2020-01-02'))
+	self:assertEquals('', archived('https://web.archive.org/web/2018/https://example.org/a'))
+	self:assertEquals('', archived('https://archive.example/web/20181031052425/'))
+end
+
+function suite:testDeadLinkLeadsToTheCopy()
+	local copy = 'https://web.archive.org/web/20181031052425/https://example.org/a'
+	local expected = '[' .. copy .. ' T] · example.org · Archived 2018-10-31 · [https://example.org/a Original]'
+	for _, name in ipairs({ 'urlstatus', 'url-status' }) do
+		for _, status in ipairs({ 'dead', 'Dead' }) do
+			self:assertEquals(
+				expected,
+				render({ url = 'https://example.org/a', title = 'T', archiveurl = copy, [name] = status })
+			)
+		end
+	end
+	self:assertEquals(
+		'[https://example.org/a T] · example.org · [' .. copy .. ' Archived] 2018-10-31',
+		render({ url = 'https://example.org/a', title = 'T', archiveurl = copy, urlstatus = 'live' })
+	)
+end
+
+--- Runs fn as if the citation were on an article, or on another page.
+local function onPage(isContentPage, fn)
+	local getCurrentTitle = mw.title.getCurrentTitle
+	mw.title.getCurrentTitle = function()
+		return { isContentPage = isContentPage }
+	end
+	local ok, result = pcall(fn)
+	mw.title.getCurrentTitle = getCurrentTitle
+	if not ok then
+		error(result, 0)
+	end
+	return result
+end
+
+function suite:testDeadLinkWithoutACopy()
+	local function dead(isContentPage, archiveUrl)
+		return onPage(isContentPage, function()
+			return render({ url = 'https://example.org/a', title = 'T', archiveurl = archiveUrl, urlstatus = 'dead' })
+		end)
+	end
+	local category = '[[Category:Pages with unarchived dead links]]'
+	local citation = '[https://example.org/a T] · example.org · Dead link'
+	self:assertEquals(citation .. category, dead(true))
+	self:assertEquals(citation, dead(false))
+	self:assertEquals(
+		'[https://example.org/a T] · example.org · This is not a link: hello · Dead link' .. category,
+		dead(true, 'hello')
+	)
+	self:assertNotStringContains(category, dead(true, 'https://archive.example/1'), true)
+end
+
 function suite:testErrors()
 	self:assertStringContains('class="error"', citeWeb.render({}), true)
 	self:assertEquals('The link is missing', render({}))

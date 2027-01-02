@@ -55,6 +55,8 @@ To support another site, create a module that returns the table below and add it
 
 ### Gotchas
 
+- `[[Category:Pages with unarchived dead links]]` is added only on content pages, so the examples on template pages stay out of it.
+- The archive date is read only from links to `web.archive.org` with a full date. Other archives need `archivedate`.
 - Links that differ only in `http`, `www`, a slash at the end, tracking parameters or the order of parameters count as the same page on every site, even one without a module.
 - `Module:CiteWeb/RSI` looks up only Comm-Links and Galactapedia articles, through the `StarCitizenWikiAPI` source of Apiunto. Every other title is guessed from the link, and so are these when the lookup fails. Starmap links hold only codes, so their title is empty.
 - `Module:CiteWeb/YouTube` looks up the title, the channel and the publication date through a source of Apiunto named `YouTube`, whose `baseUrl` is `https://youtube.googleapis.com/youtube/v3/`. It needs an API key for the YouTube Data API, which has a daily quota. When the lookup fails, the title is empty.

@@ -22,7 +22,10 @@ Only the link is required. Without a title, the reader sees a short form of the 
 | `date` | Published | date | No |  | The day the page was published, as YYYY-MM-DD. | `2021-11-24` |  |
 | `accessdate` | Retrieved | date | No |  | The day you read the page, as YYYY-MM-DD. This is not the day it was published. | `2026-03-18` | `access-date` |
 | `archiveurl` | Archive link | url | No |  | The link to an archived copy, for a page that has changed or is gone. | `https://web.archive.org/web/20210101000000/https://example.org/` | `archive-url` |
-| `archivedate` | Archive date | date | No |  | The day the archived copy was made, as YYYY-MM-DD. | `2021-01-01` | `archive-date` |
+| `archivedate` | Archive date | date | No | (taken from a Wayback Machine link) | The day the archived copy was made, as YYYY-MM-DD. | `2021-01-01` | `archive-date` |
+| `urlstatus` | Link status | string | No |  | Write `dead` when the page is gone. The title then leads to the archived copy. | `dead` | `url-status` |
+
+<!-- templatedata: suggestedvalues urlstatus = dead; live -->
 
 ## Behavior
 
@@ -31,6 +34,8 @@ Only the link is required. Without a title, the reader sees a short form of the 
 - A citation of a YouTube video with a publication date shows only that date, not the day it was retrieved.
 - A link that contains an equals sign, such as most YouTube links, needs `url=` in front of it.
 - Tracking parameters such as `utm_source` are removed from the link. Links to YouTube videos, such as `youtu.be` links, all become `youtube.com/watch` links.
+- With `urlstatus=dead` the title leads to the archived copy, and the page itself is linked as "Original". With any other status, or none, the title leads to the page, so an archived copy can be added before the page is gone.
+- A dead link without an archived copy is marked "Dead link" and puts the article in [Category:Pages with unarchived dead links](https://starcitizen.tools/Category:Pages_with_unarchived_dead_links).
 - Citations copied from Wikipedia work, but show only the parameters above.
 
 ## See also

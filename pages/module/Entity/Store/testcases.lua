@@ -78,14 +78,6 @@ function suite:testSelfIdentity()
 	end)
 end
 
-function suite:testSelfUuidReturnsOnlyTheUuid()
-	withManifest(function()
-		bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'abc-123', kind = 'Vehicle' } })
-		self:assertEquals(1, select('#', Store.selfUuid()))
-		self:assertEquals('abc-123', Store.selfUuid())
-	end)
-end
-
 function suite:testSelfIdentityKindWithoutUuid()
 	withManifest(function()
 		bucketLib._setRows('entity', { { page_name = 'Test', uuid = '', kind = 'Vehicle' } })
@@ -101,7 +93,7 @@ function suite:testSelfIdentityMissing()
 	end)
 end
 
---- selfIdentity runs on every {{Entity}} invocation; a Bucket infrastructure
+--- selfIdentity runs on nearly every Entity invocation; a Bucket infrastructure
 --- failure must degrade to nil (already a valid answer), not error the page.
 function suite:testSelfIdentityContainsBucketFailure()
 	withManifest(function()

@@ -1,6 +1,6 @@
 # Module:Entity/Store
 
-Entity's own view of the [Bucket](https://www.mediawiki.org/wiki/Extension:Bucket) store: the current page's uuid, one stored value for the current page, and the uuid-to-page and page-to-summary lookups the Entity renderers need. Everything here roots on the `entity` bucket literally, which is what makes it Entity's rather than shared.
+Entity's own view of the [Bucket](https://www.mediawiki.org/wiki/Extension:Bucket) store: the current page's uuid and kind, one stored value for the current page, and the uuid-to-page and page-to-summary lookups the Entity renderers need. Everything here roots on the `entity` bucket literally, which is what makes it Entity's rather than shared.
 
 The generic layer, which table and column a property lives in and how a query is built from property names, is [Module:BucketQuery](https://starcitizen.tools/Module:BucketQuery).
 
@@ -8,7 +8,7 @@ The generic layer, which table and column a property lives in and how a query is
 
 ### API
 
-- `selfIdentity()`: the uuid and the kind stored for the current page, each nil until its first link update has run. `selfUuid()` returns the uuid alone.
+- `selfIdentity()`: the uuid and the kind stored for the current page, each nil until its first link update has run.
 - `selfValue(displayName, kind)`: the current page's own stored value of one property, nil until its first link update has run.
 - `resolveUuids(list)`: uuid to `{ page, image }` for any number of uuids, queried in batches of 50.
 - `resolvePages(list)`: page title to `{ name, manufacturer, role, image, series, novariant }` for any number of titles, queried in batches of 50, `role`, `series` and `novariant` joined from `vehicle`. A Bucket failure on a batch is contained inside `resolvePages` itself (empty map for that batch), unlike `resolveUuids`, so its callers need no `pcall` of their own.

@@ -1002,7 +1002,7 @@
 		"modules": [
 			"Entity"
 		],
-		"desc": "Entity kind the page resolved to (Vehicle, Location, Item, ...), the same name that routes its Bucket writes. Injected centrally by Module:Entity. Read back by Module:Entity/Data so a sibling renderer on a page with no uuid recovers the kind its infobox declared."
+		"desc": "Entity kind the page resolved to (Vehicle, Location, Item, ...), the same name that routes its Bucket writes. Injected centrally by Module:Entity. Read back by Module:Entity/Data to skip the endpoint probe, and so a sibling renderer on a page with no uuid recovers the kind its infobox declared."
 	},
 	"Jump alignment rate": {
 		"type": "DOUBLE",

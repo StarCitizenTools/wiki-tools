@@ -77,8 +77,8 @@ Consume `Module:Entity/Data` directly:
 
 `Data.get`, called independently by every sibling renderer:
 
-1. `parseArgs` merges `#invoke` args with the parent frame's; with neither `uuid` nor `kind` set, it reads the page's stored uuid, and failing that the page's stored kind.
-2. `probeKind` fetches a declared `kind`'s endpoint behind a `matches()` gate, or else walks `Registry.kinds` until one matches.
+1. `parseArgs` merges `#invoke` args with the parent frame's; with no `kind` set, it reads the page's stored uuid and kind. The uuid fills in a missing one; the kind becomes `storedKind` when the uuids match, or `kind` when the page has no uuid.
+2. `probeKind` fetches the endpoint of the declared `kind`, else of `storedKind`, behind a `matches()` gate, and otherwise walks `Registry.kinds` until one matches.
 3. `resolveLeaf` refines a matched kind to a subtype leaf via `resolveSubtype`, or keeps the kind itself when no subtype resolves; Item is the fallback only when no kind matched at all.
 4. `Assembly.buildChain` walks `p.parent` from the leaf to Base, root-first.
 5. Any chain link's `getApiConfigs` endpoint not already fetched is collected, fetched, and merged into `apiData`.
@@ -140,7 +140,7 @@ A table that holds several rows per page, such as `cargo_grid` (one row per vehi
 
 `Module:Company` and `Module:WearableSet` write the shared `entity` table as well, each from its own manifest through the same put loop. Readers go through `Module:BucketQuery` (or `Module:Entity/Store` for Entity's own lookups), never `mw.ext.bucket` directly.
 
-`Module:Entity` passes the kind that actually matched, not the `Item` fallback `Data.get` exposes as `result.kind`, so a page whose kind never resolved (e.g. no uuid) is stored with no kind: it writes its entity-routable keys and nothing else, rather than writing another kind's columns. That same kind is stored as the `Kind` property, which `Data.parseArgs` reads back on a page with no uuid, so a sibling renderer resolves the kind the infobox declared. `StructuredData.store` and `StructuredData.storeRows` have no other caller.
+`Module:Entity` passes the kind that actually matched, not the `Item` fallback `Data.get` exposes as `result.kind`, so a page whose kind never resolved (e.g. no uuid) is stored with no kind: it writes its entity-routable keys and nothing else, rather than writing another kind's columns. That same kind is stored as the `Kind` property, which `Data.parseArgs` reads back, so a page with a uuid skips the endpoint probe and a sibling renderer on a page without one resolves the kind the infobox declared. `StructuredData.store` and `StructuredData.storeRows` have no other caller.
 
 ### Adding a kind
 

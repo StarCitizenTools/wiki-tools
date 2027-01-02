@@ -81,10 +81,9 @@ function p.parseArgs(frame)
 			end
 		end
 	end
-	-- No uuid in wikitext and no declared kind: fall back to the uuid this page
-	-- stored in Bucket on a previous link update, so sibling renderers can omit
-	-- the arg. An editorial page (|kind=) must not resurrect a stale value.
-	args.storedKind = nil
+	-- A missing uuid falls back to the one this page stored in Bucket on a
+	-- previous link update, so sibling renderers can omit the arg. An editorial
+	-- page (|kind=) must not resurrect a stale value.
 	if not args.kind then
 		local storedUuid, storedKind = store.selfIdentity()
 		args.uuid = args.uuid or storedUuid
@@ -175,10 +174,10 @@ end
 --- page is invoked — the infobox declares its kind through a facade
 --- (Template:Vehicle, Template:Location), sibling renderers use the stored kind
 --- or probe, and all end on the same `vehicles/<uuid>` request. The API's
---- `search/<uuid>` resolver is NOT used as a shortcut: its key can never coincide with a typed
---- fetch of the same record, and upstream it is rate-limited (60/min) and
---- uncacheable, so purge sweeps fell back to the probe anyway. With no uuid,
---- nothing is fetched.
+--- `search/<uuid>` resolver is NOT used as a shortcut: its key can never
+--- coincide with a typed fetch of the same record, and upstream it is
+--- rate-limited (60/min) and uncacheable, so purge sweeps fell back to the
+--- probe anyway. With no uuid, nothing is fetched.
 ---
 --- @param args table
 --- @return table|nil matchedKind
@@ -190,14 +189,14 @@ local function probeKind(args)
 		return nil, {}, {}, false
 	end
 
-	local declaredKind = kindByName(args.kind or args.storedKind)
-	local declaredConfig = declaredKind and declaredKind.getApiConfigs()[1]
-	if declaredConfig then
-		local data, err = api.fetchApi(declaredConfig, args.uuid)
+	local knownKind = kindByName(args.kind or args.storedKind)
+	local knownConfig = knownKind and knownKind.getApiConfigs()[1]
+	if knownConfig then
+		local data, err = api.fetchApi(knownConfig, args.uuid)
 		-- Validity gate (see the docstring). matches() is nil-safe by contract, so a
 		-- failed fetch (data nil) falls straight through.
-		if declaredKind.matches(data) then
-			return declaredKind, data, { [declaredConfig.endpoint] = true }, err ~= nil
+		if knownKind.matches(data) then
+			return knownKind, data, { [knownConfig.endpoint] = true }, err ~= nil
 		end
 	end
 

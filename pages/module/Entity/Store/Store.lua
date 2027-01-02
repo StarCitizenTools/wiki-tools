@@ -1,10 +1,11 @@
 require('strict')
 
 --- @module Entity/Store
---- Entity's own view of the Bucket store: the current page's uuid, one stored
---- value for the current page, and the uuid-to-page and page-to-summary lookups
---- the Entity renderers need. Everything here roots on the `entity` bucket
---- literally, which is what makes it Entity's rather than shared.
+--- Entity's own view of the Bucket store: the current page's uuid and kind,
+--- one stored value for the current page, and the uuid-to-page and
+--- page-to-summary lookups the Entity renderers need. Everything here roots on
+--- the `entity` bucket literally, which is what makes it Entity's rather than
+--- shared.
 ---
 --- The generic layer -- which table and column a property lives in, and how a
 --- query is built from property names -- is Module:BucketQuery. `resolve`,
@@ -102,13 +103,11 @@ end
 --- @return string|nil uuid
 --- @return string|nil kind
 function p.selfIdentity()
-	local row = selfRow(PRIMARY, 'uuid', 'kind')
-	if not row then
-		return nil, nil
-	end
+	local row = selfRow(PRIMARY, 'uuid', 'kind') or {}
 	return nonEmptyString(row.uuid), nonEmptyString(row.kind)
 end
 
+--- Unused here; kept so a wiki still running an older Module:Entity/Data works.
 --- @return string|nil
 function p.selfUuid()
 	return (p.selfIdentity())

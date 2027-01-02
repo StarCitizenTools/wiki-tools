@@ -25,6 +25,7 @@ Each of these writes a file and, with `:diff`, reports how the live wiki differs
 | [`uuidindex`](cmd/uuidindex/README.md) | reconciliation plan for the `UUID:` redirect namespace | the wiki itself (Bucket `entity.uuid` vs `UUID:` pages) |
 | [`itemstubs`](cmd/itemstubs/README.md) | stub-page creation plan for datamined items missing from the wiki | [scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data) `items.json` vs Bucket `entity.uuid` |
 | [`commlinks`](cmd/commlinks/README.md) | page and image plan for the Comm-Links of one RSI series or channel missing from the wiki | the [Star Citizen Wiki API](https://api.star-citizen.wiki) comm-links, RSI's Comm-Link pages and series listing, the Wayback Machine, and the wiki (Bucket `comm_link`) |
+| [`deadlinks`](cmd/deadlinks/README.md) | plan that marks dead links in web citations and adds archived copies | the cited sites, the [Wayback Machine](https://web.archive.org) and the wiki itself |
 
 ### Repository files and checks
 
@@ -96,7 +97,7 @@ Without the warning, an upstream rename would go unnoticed.
 **Refusing to write.** A run aborts if the upstream returns implausibly little
 data (`-min-systems` / `-min-objects` for starmap, `-min-systems` for systemmap,
 `-min-uuids` / `-min-pages` for uuidindex, `-min-items` / `-min-uuids` for
-itemstubs). That is a degraded API, not a real change; overriding the floor is
+itemstubs, `-min-citations` for deadlinks). That is a degraded API, not a real change; overriding the floor is
 almost never the right response.
 
 **Refusing to delete (or create).** `uuidindex` is the only tool whose plan can

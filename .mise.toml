@@ -118,6 +118,16 @@ dir = "scripts"
 run = "go run ./cmd/commlinks -config cmd/commlinks/config.engineering.json -diff"
 description = "Report missing Engineering posts (exit 1 if any, or if a review entry is new). Read-only; changes go through the MediaWiki MCP server."
 
+[tasks.deadlinks]
+dir = "scripts"
+run = "go run ./cmd/deadlinks"
+description = "Check the next links of the web citations and write the plan that marks dead ones to scripts/out/ (gitignored); apply it via the MediaWiki MCP server"
+
+[tasks."deadlinks:diff"]
+dir = "scripts"
+run = "go run ./cmd/deadlinks -diff"
+description = "Check the next links and report dead ones to mark (exit 1 if any). Read-only; changes go through the MediaWiki MCP server."
+
 [tasks.test]
 depends = ["test:lua", "test:go", "test:js"]
 description = "Run all local tests"

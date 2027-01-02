@@ -29,7 +29,8 @@ a new dead link; run the tool again the next day.
 | 429, 5xx or a timeout | `review`, and checked again the next day |
 | 403, a redirect to a home page, a title such as "Page not found", a page without text | `review` |
 | Galactapedia article missing from the Star Citizen Wiki API | `review`: RSI answers 200 for any article, and the API follows it with a delay |
-| Starmap, Issue Council, and sites such as X, Reddit and Discord (`opaqueSites`) | `review`, without a request: the answer is the same for every address |
+| RSI's Starmap API has no such place | `review`: a mistyped code looks the same, and needs a correction |
+| Starmap links without a `location`, Issue Council, and sites such as X, Reddit and Discord (`opaqueSites`) | `review`, without a request: the answer is the same for every address |
 
 ## Which copy is used
 

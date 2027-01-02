@@ -1,6 +1,7 @@
 package deadlinks
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -12,11 +13,14 @@ import (
 const (
 	rsiHost = "robertsspaceindustries.com"
 	wikiAPI = "https://api.star-citizen.wiki/api/"
+	// starmapAPI is where the Starmap looks up its places. It only takes POST.
+	starmapAPI = "https://" + rsiHost + "/api/starmap/"
 )
 
 var (
 	// RSI answers 200 for every address in these sections.
 	shellSection = regexp.MustCompile(`^/(?:[a-z]{2}/)?(?:starmap|galactapedia)\b`)
+	starmap      = regexp.MustCompile(`^/(?:[a-z]{2}/)?starmap\b`)
 	galactapedia = regexp.MustCompile(`/galactapedia/article/(\w+)`)
 	commLink     = regexp.MustCompile(`/comm-link/(?:[^/]+/)?/?\d+`)
 	// Every item of this store answers 404 while the store itself opens, so a
@@ -28,6 +32,13 @@ func rsiProbe(u *url.URL, link string) probe {
 	switch m := galactapedia.FindStringSubmatch(u.Path); {
 	case m != nil:
 		return probe{wikiAPI + "galactapedia/" + m[1], judgeGalactapedia}
+	case starmap.MatchString(u.Path) && u.Query().Get("location") != "":
+		place := u.Query().Get("location")
+		kind := "star-systems/"
+		if strings.Contains(place, ".") { // SOL is a system, SOL.PLANETS.EARTH is in one.
+			kind = "celestial-objects/"
+		}
+		return probe{starmapAPI + kind + url.PathEscape(place), judgeStarmap}
 	case shellSection.MatchString(u.Path):
 		return probe{}
 	}
@@ -50,6 +61,25 @@ func judgeGalactapedia(r Response) Verdict {
 		return unsure("not in the Star Citizen Wiki API")
 	}
 	return unsure("the Star Citizen Wiki API answers %d", r.Code)
+}
+
+func judgeStarmap(r Response) Verdict {
+	var answer struct {
+		Success int
+		Data    struct{ Resultset []json.RawMessage }
+	}
+	if r.Code != http.StatusOK {
+		return unsure("RSI's Starmap API answers %d", r.Code)
+	}
+	if err := json.Unmarshal([]byte(r.Body), &answer); err != nil || answer.Success != 1 {
+		return unsure("RSI's Starmap API gives no result")
+	}
+	if len(answer.Data.Resultset) == 0 {
+		// A mistyped code looks the same as a removed place, and needs a
+		// correction instead of a copy.
+		return unsure("the Starmap has no such place")
+	}
+	return Verdict{Status: Live}
 }
 
 func isCommLink(u *url.URL) bool {

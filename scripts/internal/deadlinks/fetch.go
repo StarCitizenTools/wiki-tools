@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 )
@@ -45,7 +46,11 @@ func (f *Fetcher) Get(ctx context.Context, link string) (Response, error) {
 	if err := f.wait(ctx, u); err != nil {
 		return Response{}, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, nil)
+	method := http.MethodGet
+	if strings.HasPrefix(link, starmapAPI) {
+		method = http.MethodPost
+	}
+	req, err := http.NewRequestWithContext(ctx, method, link, nil)
 	if err != nil {
 		return Response{}, err
 	}

@@ -37,8 +37,9 @@ local function storeStructuredData(chain, facets, ctx, editorialData, kind)
 	if ctx.typeInfo and ctx.typeInfo.name then
 		merged.subject_type = ctx.typeInfo.name
 	end
-	-- The Bucket route itself, so a sibling renderer on a page with no uuid can
-	-- recover the kind this infobox declared (Module:Entity/Data's parseArgs).
+	-- The Bucket route itself. Module:Entity/Data's parseArgs reads it back to
+	-- skip the endpoint probe, and to recover the kind this infobox declared on
+	-- a page with no uuid.
 	if kind then
 		merged.kind = kind
 	end

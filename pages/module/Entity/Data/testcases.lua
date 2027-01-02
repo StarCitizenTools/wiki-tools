@@ -331,15 +331,27 @@ function suite:testParseArgsNoUuidRecoversStoredKind()
 	self:assertEquals('Vehicle', args.kind)
 end
 
-function suite:testParseArgsStoredUuidSkipsStoredKind()
-	-- A page with a uuid resolves its kind from the API, so the stored kind is
-	-- not read, keeping probeKind's endpoint walk as the authority.
+-- The stored kind of a page with a uuid must not become args.kind, which opts
+-- a page into the editorial fork.
+function suite:testParseArgsStoredUuidCarriesStoredKindAsHint()
 	local bucketLib = require('mw.ext.bucket')
 	bucketLib._reset()
 	bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'stored-uuid-1', kind = 'Vehicle' } })
 	local args = Data.parseArgs(makeFrame({}))
 	self:assertEquals('stored-uuid-1', args.uuid)
 	self:assertEquals(nil, args.kind)
+	self:assertEquals('Vehicle', args.storedKind)
+	self:assertEquals(1, #bucketLib._chains)
+end
+
+function suite:testParseArgsExplicitUuidUsesStoredKindOnlyForTheSameUuid()
+	local bucketLib = require('mw.ext.bucket')
+	bucketLib._reset()
+	bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'stored-uuid-1', kind = 'Mission' } })
+	self:assertEquals('Mission', Data.parseArgs(makeFrame({ uuid = 'stored-uuid-1' })).storedKind)
+	local other = Data.parseArgs(makeFrame({ uuid = 'other-uuid' }))
+	self:assertEquals('other-uuid', other.uuid)
+	self:assertEquals(nil, other.storedKind)
 end
 
 function suite:testParseArgsKindSkipsStoredUuid()
@@ -619,6 +631,34 @@ function suite:testDeclaredKindTrustsJumpPointRecordViaMatches()
 		self:assertEquals(require('Module:Entity/Location/JumpPoint'), r.chain[#r.chain])
 		self:assertEquals(true, seen['locations/%s'])
 		self:assertEquals(nil, seen['items/%s']) -- trust path: the probe never ran
+	end)
+end
+
+function suite:testStoredKindSkipsTheProbe()
+	withStubbedFetch({ ['locations/%s'] = solarSystemRecord() }, function(seen)
+		local r = Data.get({ uuid = 'c9c137cf-c520-47ee-9e6d-5d653dfbe201', storedKind = 'Location' })
+		self:assertEquals('Location', r.kind)
+		self:assertEquals(false, r.hasApiError)
+		self:assertEquals(nil, seen['items/%s'])
+	end)
+end
+
+function suite:testWrongStoredKindFallsThroughToProbe()
+	local itemRecord = { uuid = 'abc', class_name = 'BEHR_P4AR', type = 'WeaponPersonal' }
+	withStubbedFetch({ ['items/%s'] = itemRecord }, function()
+		local r = Data.get({ uuid = 'abc', storedKind = 'Vehicle' })
+		self:assertEquals('Item', r.kind)
+		self:assertEquals(false, r.hasApiError)
+	end)
+end
+
+-- Vehicle opts into the editorial fork, which would clear hasApiError and have
+-- the sibling renderers report "none" for data that failed to load.
+function suite:testStoredKindKeepsAFailedFetchAnError()
+	withStubbedFetch({}, function()
+		local r = Data.get({ uuid = 'abc', storedKind = 'Vehicle' })
+		self:assertEquals(true, r.hasApiError)
+		self:assertEquals(false, r.unresolvedReference)
 	end)
 end
 

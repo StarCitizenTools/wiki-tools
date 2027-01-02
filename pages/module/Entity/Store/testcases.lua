@@ -64,35 +64,48 @@ local function withManifest(fn)
 	end
 end
 
-function suite:testSelfUuid()
+function suite:testSelfIdentity()
 	withManifest(function()
-		bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'abc-123' } })
-		self:assertEquals('abc-123', Store.selfUuid())
+		bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'abc-123', kind = 'Vehicle' } })
+		local uuid, kind = Store.selfIdentity()
+		self:assertEquals('abc-123', uuid)
+		self:assertEquals('Vehicle', kind)
+		self:assertEquals(1, #bucketLib._chains)
 		local chain = bucketLib._chains[1]
+		self:assertDeepEquals({ 'page_name', 'uuid', 'kind' }, chain.select)
 		self:assertDeepEquals({ { 'page_name', '=', 'Test' } }, chain.where)
 		self:assertEquals(10, chain.limit)
 	end)
 end
 
-function suite:testSelfUuidMissing()
+function suite:testSelfIdentityKindWithoutUuid()
 	withManifest(function()
-		self:assertEquals(nil, Store.selfUuid())
+		bucketLib._setRows('entity', { { page_name = 'Test', uuid = '', kind = 'Vehicle' } })
+		local uuid, kind = Store.selfIdentity()
+		self:assertEquals(nil, uuid)
+		self:assertEquals('Vehicle', kind)
 	end)
 end
 
---- selfUuid runs on every {{Entity}} invocation; a Bucket infrastructure
+function suite:testSelfIdentityMissing()
+	withManifest(function()
+		self:assertEquals(nil, Store.selfIdentity())
+	end)
+end
+
+--- selfIdentity runs on nearly every Entity invocation; a Bucket infrastructure
 --- failure must degrade to nil (already a valid answer), not error the page.
-function suite:testSelfUuidContainsBucketFailure()
+function suite:testSelfIdentityContainsBucketFailure()
 	withManifest(function()
 		bucketLib._failNext = true
-		self:assertEquals(nil, Store.selfUuid())
+		self:assertEquals(nil, Store.selfIdentity())
 	end)
 end
 
 --- The write side only ever puts rows for main-namespace pages, so a Talk:/
 --- Template:/... page sharing a mainspace entity's title text must not read
 --- that entity's uuid as its own.
-function suite:testSelfUuidNonMainNamespaceIsNil()
+function suite:testSelfIdentityNonMainNamespaceIsNil()
 	withManifest(function()
 		bucketLib._setRows('entity', { { page_name = 'Test', uuid = 'abc-123' } })
 		local originalGetCurrentTitle = mw.title.getCurrentTitle
@@ -100,7 +113,7 @@ function suite:testSelfUuidNonMainNamespaceIsNil()
 			return { namespace = 2, nsText = 'User', text = 'Test', fullText = 'User:Test' }
 		end
 		local ok, err = pcall(function()
-			self:assertEquals(nil, Store.selfUuid())
+			self:assertEquals(nil, Store.selfIdentity())
 			self:assertEquals(0, #bucketLib._chains)
 		end)
 		mw.title.getCurrentTitle = originalGetCurrentTitle
@@ -134,10 +147,10 @@ function suite:testSelfValueSkipsACaseVariantRow()
 	end)
 end
 
-function suite:testSelfUuidIsNilWhenOnlyACaseVariantHasARow()
+function suite:testSelfIdentityIsNilWhenOnlyACaseVariantHasARow()
 	withManifest(function()
 		bucketLib._setRows('entity', { { page_name = 'TEST', uuid = 'abc-123' } })
-		self:assertEquals(nil, Store.selfUuid())
+		self:assertEquals(nil, Store.selfIdentity())
 	end)
 end
 
@@ -147,7 +160,7 @@ function suite:testSelfValueMissing()
 	end)
 end
 
---- selfValue is a best-effort caller like selfUuid: a Bucket infrastructure
+--- selfValue is a best-effort caller like selfIdentity: a Bucket infrastructure
 --- failure must degrade to nil, not error the page.
 function suite:testSelfValueContainsBucketFailure()
 	withManifest(function()
@@ -346,7 +359,7 @@ function suite:testUsesMwExtBucketNotRequire()
 	bucketLib._reset()
 	mw.ext.bucket = secondRecorder
 	local ok, err = pcall(function()
-		Store.selfUuid()
+		Store.selfIdentity()
 		self:assertEquals(1, #secondRecorder._chains)
 		self:assertEquals(0, #bucketLib._chains)
 	end)

@@ -60,5 +60,8 @@ searches for a copy again. Read these links first: one that was mistyped, such
 as `/ccomm-link/`, looks the same, and needs a correction instead. A citation
 that has an archive link already gets only `urlstatus=dead`.
 
+Items of RSI's Subscribers Store are left alone: every one answers 404 while the
+store itself opens, so that does not show that an item is gone.
+
 Links outside these two templates, such as prices in tables and fields of an
 infobox, are not checked.

@@ -12,7 +12,7 @@ import (
 // Citation is one {{Cite web}} or {{Cite RSI}} in a page's wikitext.
 type Citation struct {
 	Raw     string // The whole template call
-	URL     string // As the template resolves it; empty when it is not a link
+	URL     string // As the template resolves it; empty when it is not a link, or one to leave alone
 	Date    string // The access date
 	Archive string
 	Dead    bool // Already marked with urlstatus=dead
@@ -52,6 +52,9 @@ func ParseCitations(text string) []Citation {
 			c.params = append(c.params, readParam(masked[p+1:stop], p+1-m[0]))
 		}
 		c.URL = resolveURL(cmp.Or(c.get("url", "1"), c.positional()), masked[m[2]:m[3]] == "RSI")
+		if subscribersStore.MatchString(c.URL) {
+			c.URL = ""
+		}
 		c.Date = c.get("accessdate", "access-date")
 		c.Archive = c.get("archiveurl", "archive-url")
 		c.Dead = strings.EqualFold(c.get("urlstatus", "url-status"), "dead")

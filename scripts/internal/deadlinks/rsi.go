@@ -19,6 +19,9 @@ var (
 	shellSection = regexp.MustCompile(`^/(?:[a-z]{2}/)?(?:starmap|galactapedia)\b`)
 	galactapedia = regexp.MustCompile(`/galactapedia/article/(\w+)`)
 	commLink     = regexp.MustCompile(`/comm-link/(?:[^/]+/)?/?\d+`)
+	// Every item of this store answers 404 while the store itself opens, so a
+	// 404 does not show that an item is gone.
+	subscribersStore = regexp.MustCompile(`(?i)robertsspaceindustries\.com/(?:[a-z]{2}/)?pledge/subscribers-store/`)
 )
 
 func rsiProbe(u *url.URL, link string) probe {

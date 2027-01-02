@@ -38,6 +38,14 @@ func TestParseCitations(t *testing.T) {
 	}
 }
 
+func TestSubscribersStoreIsLeftAlone(t *testing.T) {
+	const pledge = "https://robertsspaceindustries.com/en/pledge/"
+	got := ParseCitations("{{Cite RSI|url=" + pledge + "Subscribers-Store/A}}{{Cite RSI|url=pledge/Subscribers-Store/A}}{{Cite RSI|url=" + pledge + "Gear/A}}")
+	if len(got) != 3 || got[0].URL != "" || got[1].URL != "" || got[2].URL != pledge+"Gear/A" {
+		t.Errorf("got %+v", got)
+	}
+}
+
 func TestMarkDead(t *testing.T) {
 	const copied = "https://web.archive.org/web/20240101000000/https://a.example/a"
 	for _, c := range []struct{ name, raw, archive, want string }{

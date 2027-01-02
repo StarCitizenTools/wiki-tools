@@ -9,6 +9,8 @@ local Link = require('Module:CiteWeb/Link')
 
 local formatDate, formatError = Layout.formatDate, Layout.formatError
 
+local CATEGORY_DEAD_LINK = '[[Category:Pages with unarchived dead links]]'
+
 local p = {}
 
 --- @param url string
@@ -37,6 +39,13 @@ local function getLinkText(title, label)
 	return (title:gsub('%s+', ' '):gsub('[%[%]]', { ['['] = '&#91;', [']'] = '&#93;' }))
 end
 
+--- @param link string
+--- @return string|nil  The day a Wayback Machine copy was made, as YYYY-MM-DD
+local function getCopyDate(link)
+	local year, month, day = link:match('^https?://web%.archive%.org/web/(%d%d%d%d)(%d%d)(%d%d)')
+	return year and year .. '-' .. month .. '-' .. day
+end
+
 --- @param args table
 --- @return string
 function p.render(args)
@@ -52,7 +61,10 @@ function p.render(args)
 	local title = args.title or args.text or page.title
 	local date = args.accessdate or args['access-date']
 	local archiveUrl = args.archiveurl or args['archive-url']
-	local archiveDate = args.archivedate or args['archive-date']
+	local archiveLink = archiveUrl and Link.escape(archiveUrl)
+	local archiveDate = args.archivedate or args['archive-date'] or archiveLink and getCopyDate(archiveLink)
+	local dead = (args.urlstatus or args['url-status'] or ''):lower() == 'dead'
+	local unarchived = dead and not archiveLink
 
 	local details = {}
 	if args.author then
@@ -70,22 +82,33 @@ function p.render(args)
 	if date and not (args.date and page.unchanging) then
 		details[#details + 1] = formatDate('Retrieved ' .. date)
 	end
-	if archiveUrl then
-		local archiveLink = Link.escape(archiveUrl)
-		if archiveLink then
-			details[#details + 1] = externalLink(archiveLink, 'Archived') .. (archiveDate and ' ' .. archiveDate or '')
-		else
-			details[#details + 1] = notALink(archiveUrl)
-		end
+	if dead and archiveLink then
+		details[#details + 1] = formatDate('Archived' .. (archiveDate and ' ' .. archiveDate or ''))
+		details[#details + 1] = externalLink(page.link, 'Original')
+	elseif archiveLink then
+		details[#details + 1] = externalLink(archiveLink, 'Archived') .. (archiveDate and ' ' .. archiveDate or '')
+	elseif archiveUrl then
+		details[#details + 1] = notALink(archiveUrl)
+	end
+	if unarchived then
+		details[#details + 1] = 'Dead link'
 	end
 
-	return Layout.render({
+	local citation = Layout.render({
 		class = 'web',
 		icon = page.icon,
-		title = externalLink(page.link, title and getLinkText(title, page.label) or mw.text.nowiki(page.short)),
+		title = externalLink(
+			dead and archiveLink or page.link,
+			title and getLinkText(title, page.label) or mw.text.nowiki(page.short)
+		),
 		note = page.time and '(' .. page.time .. ')',
 		details = details,
 	})
+	-- The examples on a template's page are not work for editors.
+	if unarchived and mw.title.getCurrentTitle().isContentPage then
+		citation = citation .. CATEGORY_DEAD_LINK
+	end
+	return citation
 end
 
 --- @param frame table

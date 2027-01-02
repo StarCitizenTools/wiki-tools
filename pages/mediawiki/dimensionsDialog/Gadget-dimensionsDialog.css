@@ -42,7 +42,7 @@
 	font-family: var( --font-family-base, sans-serif );
 	font-size: 0.875rem;
 	line-height: 1.4;
-	box-shadow: var( --box-shadow-drop-xx-large, 0 24px 64px rgba( 0, 0, 0, 0.5 ) );
+	box-shadow: var( --box-shadow-large, 0 4px 8px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ), 0 0 16px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ) );
 }
 
 /* The scrim of Citizen's share dialog. No scroll lock either: Citizen's own

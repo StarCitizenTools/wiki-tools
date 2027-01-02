@@ -15,31 +15,178 @@
 	margin-inline-start: auto;
 }
 
-.gadget-suggestreview--asking {
-	flex: 1 1 auto;
-}
-
-/* Needs to outrank the display the template gives its links. */
-[data-gadget-suggestreview-buttons] > .gadget-suggestreview.gadget-suggestreview--asking + * {
-	display: none;
-}
-
 @media ( max-width: 640px ) {
 	.gadget-suggestreview + * {
 		margin-inline-start: 0;
 	}
 }
 
-.gadget-suggestreview-reason {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	width: 100%;
+.gadget-suggestreview-opener--open.gadget-suggest-button.cdx-button:enabled {
+	background-color: var( --background-color-interactive-subtle--active, #dadde3 );
 }
 
-.gadget-suggestreview-reason .gadget-suggest-input {
-	flex: 1 1 220px;
-	width: auto;
+.gadget-suggestreview-popover {
+	--gadget-suggestreview-width: min( 23rem, calc( 100vw - 32px ) );
+	width: var( --gadget-suggestreview-width );
+	/* Clear of a sticky header, and of the navigation bar several skins put
+	 * along the bottom edge, when it is scrolled into view. */
+	scroll-margin: 72px 0 76px;
+	padding: 8px;
+	color: var( --color-base, #202122 );
+	font-size: var( --font-size-small, 0.875rem );
+	line-height: var( --line-height-small, 1.375rem );
+}
+
+/* The gadget sets where the button is; the stylesheet keeps the box on screen. */
+.gadget-suggestreview-popover[ popover ] {
+	position: absolute;
+	inset: auto;
+	top: calc( var( --gadget-suggestreview-top ) + 8px );
+	left: max( 16px, min( var( --gadget-suggestreview-left ), calc( 100vw - var( --gadget-suggestreview-width ) - 16px ) ) );
+	margin: 0;
+	opacity: 0;
+	translate: 0 -4px;
+	transition: opacity 150ms ease-out, translate 150ms ease-out, display 150ms allow-discrete, overlay 150ms allow-discrete;
+}
+
+.gadget-suggestreview-popover:popover-open {
+	opacity: 1;
+	translate: 0 0;
+}
+
+/* As wide as the page's text, and so as the suggestion. */
+@media ( max-width: 640px ) {
+	.gadget-suggestreview-popover {
+		--gadget-suggestreview-width: calc( 100vw - 32px );
+	}
+}
+
+@starting-style {
+	.gadget-suggestreview-popover:popover-open {
+		opacity: 0;
+		translate: 0 -4px;
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.gadget-suggestreview-popover[ popover ] {
+		transition: none;
+	}
+}
+
+.gadget-suggestreview-popover:focus {
+	outline: 0;
+}
+
+/* The arrow sits beside the field, or under the reasons when there are any. */
+.gadget-suggestreview-composer {
+	display: grid;
+	grid-template-columns: minmax( 0, 1fr ) auto;
+	align-items: end;
+	column-gap: 8px;
+}
+
+.gadget-suggestreview-input {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	max-height: 10rem;
+	margin: 0;
+	padding: 3px 4px;
+	background: none;
+	color: inherit;
+	border: 0;
+	font: inherit;
+	resize: none;
+}
+
+/* The caret shows the focus; the field is all there is to the box. */
+.gadget-suggestreview-input:focus {
+	outline: 0;
+	box-shadow: none;
+}
+
+.gadget-suggestreview-input::placeholder {
+	color: var( --color-placeholder, #72777d );
+	opacity: 1;
+}
+
+.gadget-suggestreview-input:disabled {
+	opacity: 0.6;
+}
+
+.gadget-suggestreview-composer .gadget-suggest-label {
+	grid-column: 1 / -1;
+	margin: 0;
+	padding: 3px 4px 0;
+}
+
+.gadget-suggestreview-popover .gadget-suggest-error {
+	padding-inline: 4px;
+	font-size: var( --font-size-x-small, 0.75rem );
+	line-height: 1rem;
+}
+
+.gadget-suggestreview-composer .gadget-suggest-error {
+	order: 1;
+	grid-column: 1 / -1;
+}
+
+.gadget-suggestreview-composer .gadget-suggest-error:not( :empty ) {
+	margin-block: 4px;
+}
+
+.gadget-suggestreview-reasons {
+	display: flex;
+	flex-wrap: wrap;
+	grid-column: 1 / -1;
+	gap: 4px;
+	margin: 5px 4px 8px;
+}
+
+.gadget-suggestreview-reasons ~ .gadget-suggest-error {
+	order: 0;
+	grid-column: 1;
+}
+
+.gadget-suggestreview-reason {
+	position: relative;
+	height: 24px;
+	margin: 0;
+	padding: 0 7px;
+	background: none;
+	color: inherit;
+	border: 1px solid var( --border-color-interactive, #72777d );
+	border-radius: var( --border-radius-pill, 9999px );
+	font: inherit;
+	font-size: var( --font-size-x-small, 0.75rem );
+	line-height: 1rem;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.gadget-suggestreview-reason:hover {
+	background-color: var( --background-color-button-quiet--hover, rgba( 0, 24, 73, 0.027 ) );
+}
+
+.gadget-suggestreview-reason:active {
+	background-color: var( --background-color-button-quiet--active, rgba( 0, 24, 73, 0.082 ) );
+}
+
+.gadget-suggestreview-reason:focus-visible {
+	outline: 2px solid var( --border-color-progressive--focus, #36c );
+}
+
+.gadget-suggestreview-reason:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.gadget-suggestreview-send.cdx-button {
+	position: relative;
+	min-width: 28px;
+	min-height: 28px;
+	overflow: visible;
 }
 
 /* Small enough to leave the header's height alone. */
@@ -52,5 +199,33 @@
 	.gadget-suggestreview-reopen.gadget-suggest-button.cdx-button {
 		min-height: 36px;
 		padding-inline: 12px;
+	}
+
+	/* iOS zooms the page when a field with smaller text gets focus. */
+	.gadget-suggestreview-input {
+		padding-block: 6px;
+		font-size: 16px;
+		line-height: 24px;
+	}
+
+	.gadget-suggestreview-reason {
+		height: 32px;
+	}
+
+	.gadget-suggestreview-send.cdx-button {
+		min-width: 36px;
+		min-height: 36px;
+	}
+
+	/* 44px to press, without the size to look at. */
+	.gadget-suggestreview-reason::after,
+	.gadget-suggestreview-send::after {
+		content: '';
+		position: absolute;
+		inset: -6px 0;
+	}
+
+	.gadget-suggestreview-send::after {
+		inset: -4px;
 	}
 }

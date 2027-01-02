@@ -1,7 +1,7 @@
 /*
  * Gadget: suggestCore — what suggestDialog and suggestReview
  * share: saving to a talk page, the captcha question when the wiki asks one,
- * and the look of the buttons and fields. Hidden.
+ * and the look of the buttons, fields and boxes. Hidden.
  *
  * [[MediaWiki:Gadget-suggestCore.js]]
  * [[MediaWiki:Gadget-suggestCore.css]]
@@ -41,15 +41,33 @@
 	 *
 	 * @param {string} label
 	 * @param {Function|null} onclick null for the button that submits a form
-	 * @param {string} [kind] 'primary' or 'quiet'
+	 * @param {string|false} [kind] 'primary' for the main action
 	 * @return {HTMLElement}
 	 */
 	function button( label, onclick, kind ) {
 		return el( 'button', {
 			type: onclick ? 'button' : 'submit',
-			class: `${ P }-button cdx-button${ kind ? ` cdx-button--weight-${ kind }` : '' }${ kind === 'primary' ? ' cdx-button--action-progressive' : '' }`,
+			class: `${ P }-button cdx-button${ kind ? ' cdx-button--weight-primary cdx-button--action-progressive' : '' }`,
 			onclick
 		}, label );
+	}
+
+	function setLabel( node, label ) {
+		node.title = label;
+		node.setAttribute( 'aria-label', label );
+	}
+
+	/**
+	 * Makes an icon the only content of a button.
+	 *
+	 * @param {HTMLElement} node
+	 * @param {string} icon from the calling gadget's icons.json
+	 * @param {string} label
+	 * @param {number} [size]
+	 */
+	function setIcon( node, icon, label, size = 20 ) {
+		node.innerHTML = `<svg width="${ size }" height="${ size }" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">${ icon }</svg>`;
+		setLabel( node, label );
 	}
 
 	/**
@@ -88,6 +106,24 @@
 	}
 
 	/**
+	 * @param {string} question
+	 * @param {string} error '' the first time
+	 * @return {{form: HTMLElement, input: HTMLElement, send: HTMLElement}}
+	 */
+	function captchaForm( question, error ) {
+		const input = el( 'input', { type: 'text', id: `${ P }-captcha`, class: `${ P }-input`, autocomplete: 'off' } );
+		const send = button( 'Send', null, 'primary' );
+		const form = el( 'form', null,
+			el( 'label', { for: input.id, class: `${ P }-label` }, question ),
+			input,
+			el( 'p', { class: `${ P }-hint` }, 'One quick question to keep spam bots out.' ),
+			el( 'div', { class: `${ P }-error`, role: 'alert' }, error ),
+			el( 'div', { class: `${ P }-actions` }, send )
+		);
+		return { form, input, send };
+	}
+
+	/**
 	 * Saves, asking the wiki's captcha question in between when there is one.
 	 * Whether there is one follows the user's rights (skipcaptcha) and is the
 	 * wiki's decision alone.
@@ -95,38 +131,31 @@
 	 * @param {Object} params for action=edit
 	 * @param {function(HTMLElement, HTMLElement)} show puts the question form on
 	 *  screen; gets the form and the field to focus
+	 * @param {function(string, string): Object} [build] makes a form of another look,
+	 *  with the parameters and the result of captchaForm
 	 * @return {Promise<Object>} the API's edit result
 	 */
-	function saveWithCaptcha( params, show ) {
+	function saveWithCaptcha( params, show, build = captchaForm ) {
 		const attempt = ( extra ) => save( Object.assign( {}, params, extra ) ).then( ( result ) => {
 			if ( result.edit ) {
 				return result.edit;
 			}
 			return new Promise( ( resolve, reject ) => {
-				const status = el( 'div', { class: `${ P }-error`, role: 'alert' }, extra && 'That was not right. Here is another try.' );
-				const input = el( 'input', { type: 'text', id: `${ P }-captcha`, class: `${ P }-input`, autocomplete: 'off' } );
-				const send = button( 'Send', null, 'primary' );
-				show( el( 'form', {
-					onsubmit: ( event ) => {
-						event.preventDefault();
-						if ( !input.value.trim() ) {
-							input.focus();
-							return;
-						}
-						send.disabled = true;
-						attempt( { captchaid: result.captcha.id, captchaword: input.value.trim() } ).then( resolve, reject );
+				const { form, input, send } = build( result.captcha.question, extra ? 'That was not right. Here is another try.' : '' );
+				form.addEventListener( 'submit', ( event ) => {
+					event.preventDefault();
+					if ( !input.value.trim() ) {
+						input.focus();
+						return;
 					}
-				},
-				el( 'label', { for: input.id, class: `${ P }-label` }, result.captcha.question ),
-				input,
-				el( 'p', { class: `${ P }-hint` }, 'One quick question to keep spam bots out.' ),
-				status,
-				el( 'div', { class: `${ P }-actions` }, send )
-				), input );
+					send.disabled = true;
+					attempt( { captchaid: result.captcha.id, captchaword: input.value.trim() } ).then( resolve, reject );
+				} );
+				show( form, input );
 			} );
 		} );
 		return attempt();
 	}
 
-	module.exports = { el, button, saveWithCaptcha };
+	module.exports = { el, button, setLabel, setIcon, saveWithCaptcha };
 }() );

@@ -1,10 +1,19 @@
 /*
- * Gadget: suggestCore — buttons and fields shared by suggestDialog
- * and suggestReview.
+ * Gadget: suggestCore — buttons, fields and boxes shared by
+ * suggestDialog and suggestReview.
  *
  * [[MediaWiki:Gadget-suggestCore.js]]
  * [[MediaWiki:Gadget-suggestCore.css]]
  */
+
+/* A box over the page: a form, a message or a popover. */
+.gadget-suggest-box {
+	box-sizing: border-box;
+	background-color: var( --background-color-base, #fff );
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: var( --border-radius-base, 2px );
+	box-shadow: var( --box-shadow-large, 0 4px 8px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ), 0 0 16px 0 var( --box-shadow-color-alpha-base, rgba( 0, 0, 0, 0.06 ) ) );
+}
 
 /* Codex sets a size of its own; these follow the box they are in. */
 .gadget-suggest-button.cdx-button {

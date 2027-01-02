@@ -1,6 +1,6 @@
 # Gadget-suggestReview
 
-Adds **Mark done**, **Decline** and **Reopen** buttons to the suggestions on a talk page. Each button changes the suggestion's status and posts a signed reply in one edit.
+Adds **Mark done**, **Decline** and **Reopen** buttons to the suggestions on a talk page. Each button changes the suggestion's status and posts a signed reply in one edit. **Mark done** and **Decline** first open a popover to write the reply in.
 
 ## Installation
 
@@ -8,7 +8,7 @@ Adds **Mark done**, **Decline** and **Reopen** buttons to the suggestions on a t
 2. Add this line to `MediaWiki:Gadgets-definition`:
 
 ```text
-* suggestReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestCore,mediawiki.api,mediawiki.Title]|suggestReview.js|suggestReview-wikitext.js|suggestReview.css
+* suggestReview[ResourceLoader|default|hidden|package|namespaces=1|categories=Open suggestions,Closed suggestions|actions=view|rights=verified-edit|dependencies=ext.gadget.suggestCore,mediawiki.api,mediawiki.Title|codexIcons=cdxIconArrowUp]|suggestReview.js|suggestReview-wikitext.js|suggestReview.css
 ```
 
 Before you use it:
